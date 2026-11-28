@@ -3220,7 +3220,7 @@ async function main() {
         ink.lineCap = 'round';
         for (const light of PICTURE) {
           const [x, y] = [place.x + light.x * place.side, place.y + light.y * place.side];
-          if (light.kind === 'stamp') {
+          if (light.kind === 'dot') {
             ink.setTransform(dense, 0, 0, dense, 0, 0);
             ink.beginPath();
             ink.arc(x, y, light.r * place.side + 26, 0, Math.PI * 2);
