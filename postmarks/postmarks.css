@@ -850,7 +850,7 @@ button.go { font-family: var(--font-text); }
 @keyframes finale-in { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes finale-rise { from { transform: translateY(0.6rem); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes stamp-down { from { transform: rotate(8deg) scale(2.4); opacity: 0; } to { transform: rotate(-14deg) scale(1); opacity: 1; } }
-/* (its own name: "hop" is Penny's, in styles.css) */
+/* (its own name: "hop" is Vee's, in styles.css) */
 @keyframes finale-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-0.55rem); } }
 @keyframes sweep-hand { from { transform: rotate(0); } to { transform: rotate(720deg); } }
 @keyframes letter-open { 0% { transform: scale(0.5) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.15) rotate(4deg); opacity: 1; } 100% { transform: none; } }

@@ -1,35 +1,36 @@
-// Where Dot is found (/?dot): the first adventure after the first places.
+// Where Stamp is found (/?stamp): the first adventure after the first places.
 //
 // The owner's scene (28 November 2026; the story doc, "The first adventure
 // after the tutorial"), beat by beat:
 //
-//   The place. Penny comes into somewhere eerie, under signs she cannot read.
+//   The place. Vee comes into somewhere eerie, under signs she cannot read.
 //     A sound comes out of a corrupted portal under the biggest of them.
-//   The lamp. You tap the lamp. It breaks open, and its gust blows Penny into
-//     the portal.
+//   The jar. A jar of wind rattles on a post, and the portal pulls at
+//     everything. You open the jar, and its wind rushes to the portal, through
+//     Vee, and takes her in.
 //   Inside. A small game of the game itself, Postmarks (the owner: "The easy
-//     game is the Queens puzzle game"), with Dot caught in its green, heard
-//     asking for help, muffled. The green post found, Dot is free; the whole
+//     game is the Queens puzzle game"), with Stamp caught in its green, heard
+//     asking for help, muffled. The green post found, Stamp is free; the whole
 //     map solved, the way out opens (the owner: "Release Dot on green but the
 //     whole puzzle needs to be solved to release the portal back out"),
 //     coming apart more the nearer it is, and the two of them jump in
-//     (penny/caught.js).
-//   Out. They are spat back out. Penny tells Dot everything, in hums no one
-//     else can follow; Dot answers, in words, as subtitles. Dot reads the
-//     sign and says what happened, and as Dot reads, the words come out of
-//     the scrawl, lit from Dot: with Dot beside her, Penny can read.
-//   The fight. Penny remembers the gust, and who tapped the lamp, and comes at
+//     (vee/caught.js).
+//   Out. They are spat back out. Vee tells Stamp everything, in hums no one
+//     else can follow; Stamp answers, in words, as subtitles. Stamp reads the
+//     sign and says what happened, and as Stamp reads, the words come out of
+//     the scrawl, lit from Stamp: with Stamp beside her, Vee can read.
+//   The fight. Vee remembers the gust, and who opened the jar, and comes at
 //     the glass at you: it is the fright she felt, let out (the owner). You
-//     tap to push her off. Dot, to you: "Not cool..." and "...but thank you."
-//   The address. Penny asks Dot to read her address. It is on her back, the
+//     tap to push her off. Stamp, to you: "Not cool..." and "...but thank you."
+//   The address. Vee asks Stamp to read her address. It is on her back, the
 //     front of the envelope, where she cannot see it (the owner: "She can't
-//     see her back"). Dot glimpses behind Penny. The scene ends there.
+//     see her back"). Stamp glimpses behind Vee. The scene ends there.
 //
 // Then, in the dark, a portal on to a game of your own, with the two of them.
 //
-// Penny is "her" here (the owner, same day: "feels more natural to say her
-// than it"). Penny never speaks: she hums, and nobody watching can follow it.
-// Dot's words, and the signs', are drafts, in the fewest words, for the owner
+// Vee is "her" here (the owner, same day: "feels more natural to say her
+// than it"). Vee never speaks: she hums, and nobody watching can follow it.
+// Stamp's words, and the signs', are drafts, in the fewest words, for the owner
 // to rewrite.
 //
 // A beat can be gone to directly (`&at=inside`, `out`, `fight`, `address`).
@@ -37,14 +38,14 @@
 import { audio, isMuted, noise, play as sfx, tone } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
 import { MAP, certain, crossedBy, inGreen, isPost } from './caught.js';
-import { ALARM, ASK, HELLO, LET_GO, NO_NO, OOPS, PLEASE, SAG, TRILL, WONDER, createVoice, reach, setDot } from './penny.js';
+import { ALARM, ASK, HELLO, LET_GO, NO_NO, OOPS, PLEASE, SAG, TRILL, WONDER, createVoice, reach, setStamp } from './vee.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ENVELOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg>';
 
-// Penny, as she is drawn everywhere else (penny/pal.js), with two small brows
+// Vee, as she is drawn everywhere else (vee/pal.js), with two small brows
 // for when she is cross. (Her address is on her back: it is not drawn.) Her feet are at 0 0.
-const PENNY = `
+const VEE = `
   <ellipse class="shade" cx="90" cy="78.4" rx="27" ry="3"/>
   <g class="act"><g class="idle">
     <path class="foot" d="M76 76.6 q4 -4 8 0z"/><path class="foot" d="M96 76.6 q4 -4 8 0z"/>
@@ -64,11 +65,11 @@ const PENNY = `
     <path class="mouth m-wavy" d="M86.2 66.7 q1.9 -1.9 3.8 0 t3.8 0"/>
     <circle class="mouth m-o" cx="90" cy="66.5" r="1.7"/>
   </g></g>`;
-const PENNY_FEET = 'translate(-90 -78.4)';
+const VEE_FEET = 'translate(-90 -78.4)';
 
-// Dot, a stamp, as drawn beside Penny everywhere (penny/pal.js), with a light
-// behind for when Dot reads. Its feet are at 0 0.
-const DOT = `
+// Stamp, a stamp, as drawn beside Vee everywhere (vee/pal.js), with a light
+// behind for when Stamp reads. Its feet are at 0 0.
+const STAMP = `
   <circle class="halo" cx="33" cy="60" r="26"/>
   <ellipse class="shade" cx="33" cy="78.6" rx="15" ry="2.6"/>
   <g class="act"><g class="idle">
@@ -80,12 +81,12 @@ const DOT = `
     <path class="mouth m-wavy" d="M29.6 64.4 q1.6 -1.6 3.2 0 t3.2 0"/>
     <circle class="mouth m-o" cx="33" cy="64.4" r="1.5"/>
   </g></g>`;
-const DOT_FEET = 'translate(-33 -78.6)';
+const STAMP_FEET = 'translate(-33 -78.6)';
 
 // Where things stand, in the scene's units (from 20 to 180 across, every bit of which
 // is on every phone; 300 down, the ground at 236).
 const GROUND = 236;
-const HOME = { penny: { x: 60, y: GROUND, s: 0.62 }, dot: { x: 91, y: GROUND, s: 0.82 } };
+const HOME = { vee: { x: 60, y: GROUND, s: 0.62 }, stamp: { x: 91, y: GROUND, s: 0.82 } };
 const PORTAL = { x: 120, y: 190 };
 
 // What the signs say. (Drafts: the owner's to write.)
@@ -93,7 +94,7 @@ const SIGNS = {
   big: { words: 'THE CROSSING', x: 63, y: 107, w: 108, size: 9 },
   small: { words: 'KEEP CLEAR', x: 125, y: 134.6, w: 34, size: 5 },
 };
-// What Dot says (drafts, in the fewest words), and what the screen reader is told of what is shown.
+// What Stamp says (drafts, in the fewest words), and what the screen reader is told of what is shown.
 const LINES = {
   slowly: 'Slow down.',
   blown: 'Blown in? By them?',
@@ -122,23 +123,24 @@ const scrawl = (letter, w, h) => SCRAWLS[(letter.charCodeAt(0) * 7) % SCRAWLS.le
 
 export function mount(root, life) {
   document.title = 'correspondence.lol';
-  reach('dot'); // (where play goes on from: penny/penny.js)
+  reach('stamp'); // (where play goes on from: vee/vee.js)
   const $ = (id) => root.querySelector(`#${id}`);
-  const main = root.querySelector('.dot');
-  const stage = root.querySelector('.dot-stage');
+  const main = root.querySelector('.stamp');
+  const stage = root.querySelector('.stamp-stage');
   const portal = stage.querySelector('.d-portal');
-  const tear = root.querySelector('#dot-tear .tear-shift');
-  const lampButton = $('dot-lamp');
+  const tear = root.querySelector('#stamp-tear .tear-shift');
+  const lampButton = $('stamp-lamp');
   const lamp = stage.querySelector('.d-lamp');
-  const inside = root.querySelector('.dot-inside');
-  const board = $('dot-board');
-  const exit = root.querySelector('.dot-exit');
-  const caught = root.querySelector('.dot-caught');
-  const small = root.querySelector('.dot-small');
-  const fend = $('dot-fend');
-  const onward = $('dot-portal');
-  const sub = $('dot-sub');
-  const said = $('dot-said');
+  const inside = root.querySelector('.stamp-inside');
+  const board = $('stamp-board');
+  const exit = root.querySelector('.stamp-exit');
+  const caught = root.querySelector('.stamp-caught');
+  const revealer = root.querySelector('.stamp-reveal');
+  const small = root.querySelector('.stamp-small');
+  const fend = $('stamp-fend');
+  const onward = $('stamp-portal');
+  const sub = $('stamp-sub');
+  const said = $('stamp-said');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const query = new URLSearchParams(location.search);
   const from = ['inside', 'out', 'fight', 'address'].includes(query.get('at')) ? query.get('at') : 'place';
@@ -150,14 +152,15 @@ export function mount(root, life) {
     g.innerHTML = `<g transform="${feet}">${art}</g>`;
     return g;
   };
-  const penny = figure(PENNY, PENNY_FEET, 'penny');
-  const dot = figure(DOT, DOT_FEET, 'dot');
-  stage.querySelector('.d-figures').append(dot, penny);
-  // (and small, inside the portal: Penny beside the map, Dot caught in it)
-  small.innerHTML = `<g class="d-penny" transform="translate(36 82)"><g transform="${PENNY_FEET}">${PENNY}</g></g>`;
-  caught.innerHTML = DOT;
+  const vee = figure(VEE, VEE_FEET, 'vee');
+  const stamp = figure(STAMP, STAMP_FEET, 'stamp');
+  stage.querySelector('.d-figures').append(stamp, vee);
+  // (and small, inside the portal: Vee beside the map, Stamp caught in it)
+  small.innerHTML = `<g class="d-vee" transform="translate(36 82)"><g transform="${VEE_FEET}">${VEE}</g></g>`;
+  caught.innerHTML = STAMP;
+  root.querySelector('.stamp-reveal .posed').innerHTML = STAMP; // (the reveal: Stamp in a pose)
 
-  const seal = penny.querySelector('.seal');
+  const seal = vee.querySelector('.seal');
   const voice = createVoice(life, {
     alone: true,
     onNote(pitch, dur) {
@@ -172,8 +175,8 @@ export function mount(root, life) {
   const hum = (phrase, level = 0.8) => voice.sing(phrase, level);
 
   // Where one of them stands, and how big: nearer is bigger and lower, and only by moving.
-  const at = { penny: { ...HOME.penny }, dot: { ...HOME.dot } };
-  const who = (name) => (name === 'dot' ? dot : penny);
+  const at = { vee: { ...HOME.vee }, stamp: { ...HOME.stamp } };
+  const who = (name) => (name === 'stamp' ? stamp : vee);
   function place(name, to, ms = 0) {
     Object.assign(at[name], to);
     const { x, y, s } = at[name];
@@ -183,19 +186,19 @@ export function mount(root, life) {
   }
   // A face: eyes (open, happy, closed, big), a mouth, and whether she is cross.
   function face(name, { eyes = 'open', mouth = 'smile', cross = false } = {}) {
-    for (const el of name === 'penny' ? [penny, small.querySelector('.d-penny')] : [dot, caught]) {
+    for (const el of name === 'vee' ? [vee, small.querySelector('.d-vee')] : [stamp, caught]) {
       el.dataset.eyes = eyes;
       el.dataset.mouth = mouth;
       el.classList.toggle('cross', cross);
     }
   }
   const look = (name, dx = 0, dy = 0) => {
-    for (const el of name === 'penny' ? [penny, small] : [dot, caught]) {
+    for (const el of name === 'vee' ? [vee, small] : [stamp, caught]) {
       const eyes = el.querySelector('.eyes');
       if (eyes) eyes.style.translate = `${dx}px ${dy}px`;
     }
   };
-  // One movement, of Penny's or Dot's.
+  // One movement, of Vee's or Stamp's.
   function act(name, move, el = who(name)) {
     const body = el.querySelector('.act');
     body.classList.remove('hop', 'shake', 'nod', 'start', 'spin', 'bonk', 'flinch', 'jump');
@@ -203,7 +206,7 @@ export function mount(root, life) {
     body.classList.add(move);
   }
 
-  // --- Words: what the screen reader is told, and Dot's, as subtitles ----------------
+  // --- Words: what the screen reader is told, and Stamp's, as subtitles ----------------
   const tell = (words) => { if (said.textContent !== words) said.textContent = words; };
   class Left extends Error {}
   const rest = (ms) => new Promise((done, stop) => {
@@ -213,13 +216,13 @@ export function mount(root, life) {
   });
   const sounding = () => Boolean(audio()) && !isMuted();
   const BELLS = [783.99, 659.25, 523.25, 587.33]; // a bell for each word, falling: a thing said comes down
-  // Dot says a line, a word at a time; it stays up until the next.
+  // Stamp says a line, a word at a time; it stays up until the next.
   async function says(line, { muffled = false } = {}) {
     sub.classList.toggle('muffled', muffled);
     const words = line.split(' ');
-    sub.innerHTML = `<span class="sr-only">${muffled ? 'A muffled voice' : 'Dot'}: </span>${words.map((word) => `<span>${word}</span>`).join(' ')}`;
+    sub.innerHTML = `<span class="sr-only">${muffled ? 'A muffled voice' : 'Stamp'}: </span>${words.map((word) => `<span>${word}</span>`).join(' ')}`;
     const spans = [...sub.querySelectorAll('span:not(.sr-only)')];
-    if (!muffled && beat !== 'inside') act('dot', 'nod');
+    if (!muffled && beat !== 'inside') act('stamp', 'nod');
     for (const [i, span] of spans.entries()) {
       span.classList.add('said');
       if (!muffled && sounding()) tone({ freq: BELLS[i % BELLS.length], dur: 0.2, type: 'sine', gain: 0.08 });
@@ -280,9 +283,9 @@ export function mount(root, life) {
     const wall = through(700);
     tone({ freq: 330, to: 290, dur: 0.55, type: 'triangle', gain: 0.14, into: wall });
     tone({ at: 0.6, freq: 250, to: 300, dur: 0.7, type: 'triangle', gain: 0.12, into: wall });
-    noise({ at: 0.1, dur: 0.9, from: 2400, to: 1200, q: 3, gain: 0.025 });
+    life.setTimeout(() => breaking(0.35), 300);
   }
-  // Dot, caught in the map: "help", muffled.
+  // Stamp, caught in the map: "help", muffled.
   function help() {
     if (!sounding()) return;
     const wall = through(520);
@@ -293,33 +296,117 @@ export function mount(root, life) {
   const gust = () => { if (sounding()) { noise({ dur: 1.7, from: 240, to: 2000, q: 0.6, gain: 0.14 }); noise({ at: 0.3, dur: 1.2, from: 600, to: 3200, q: 0.9, gain: 0.07 }); } };
   const thud = () => { if (sounding()) { noise({ dur: 0.26, from: 220, to: 90, q: 1, gain: 0.26 }); tone({ freq: 120, to: 70, dur: 0.2, gain: 0.18 }); } };
   const bonk = () => { if (sounding()) { noise({ dur: 0.16, from: 300, to: 140, q: 1.2, gain: 0.18 }); tone({ freq: 150, to: 95, dur: 0.14, gain: 0.16 }); } };
-  const crackle = (level = 1) => { if (sounding()) noise({ dur: 0.35, from: 3200, to: 900, q: 4, gain: 0.03 * level }); };
+  // As the opening's glimpse sounds: a scrap of Vee's hello, crushed and stuttering, falling away, over something low.
+  function breaking(force = 1) {
+    if (!sounding()) return;
+    const { ctx, mix } = audio();
+    const t0 = ctx.currentTime + 0.01;
+    const crush = ctx.createWaveShaper(); // (a few steps only, where a voice has hundreds)
+    const curve = new Float32Array(512);
+    for (let i = 0; i < curve.length; i++) curve[i] = Math.round(((i / (curve.length - 1)) * 2 - 1) * 3) / 3;
+    crush.curve = curve;
+    const level = ctx.createGain();
+    level.gain.value = 0.045 * Math.min(1.4, force);
+    crush.connect(level).connect(mix);
+    const blip = (at, freq, dur, type = 'square') => {
+      const osc = ctx.createOscillator();
+      const amp = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0 + at);
+      amp.gain.setValueAtTime(0.0001, t0 + at);
+      amp.gain.exponentialRampToValueAtTime(0.9, t0 + at + 0.004);
+      amp.gain.setValueAtTime(0.9, t0 + at + dur - 0.006);
+      amp.gain.exponentialRampToValueAtTime(0.0001, t0 + at + dur);
+      osc.connect(amp).connect(crush);
+      osc.start(t0 + at);
+      osc.stop(t0 + at + dur + 0.02);
+    };
+    const long = 0.22 + 0.12 * force;
+    for (let k = 0, t = 0; t < long; k++, t += 0.045) blip(t, (k % 3 === 2 ? 587.33 : 783.99) / 2 ** (k * 0.35 * force), 0.032);
+    blip(0, 55 + Math.random() * 20, long, 'sawtooth');
+    noise({ dur: long, from: 3200, to: 900, q: 0.5, gain: 0.035 * force });
+  }
+  const crackle = (level = 1) => breaking(0.4 * level);
 
   // --- The portal, and how unstable it is ------------------------------------------
-  // Unstable is 0 (as it is) to 1 (coming apart). It tears the picture of it
-  // a little, and more, now and then; solving the map makes it worse.
+  // The portal is the glimpse of the opening (vee/hello.js), made to stay:
+  // the same tearing into bands that slip sideways, the same colours coming
+  // apart, the same blocks gone dark or wrong, never bright (the owner, 28
+  // November 2026: "more muted and aesthetically similar to the early opening
+  // distortion in chapter 1. Maybe one grows into the other"). How the one
+  // grows into the other is not decided. Unstable is 0 (as it is) to 1
+  // (coming apart); solving the map makes it worse.
+  const tearNoise = root.querySelector('#stamp-tear .tear-noise');
+  const tearSplit = root.querySelector('#stamp-tear .tear-split');
+  const bandsIn = stage.querySelector('.d-portal .static');
+  const staticLayer = root.querySelector('.stamp-static');
   let unstable = 0.25;
   const setUnstable = (to) => {
     unstable = to;
     main.style.setProperty('--unstable', to);
   };
   setUnstable(0.25);
+  const r2 = (x) => Math.round(x * 100) / 100;
+  // One frame of the tear: where it tears, how far it slips, how far its colours come apart.
+  function tearFrame(force) {
+    const n = Math.random;
+    tearNoise.setAttribute('seed', String(Math.floor(n() * 1000)));
+    tearNoise.setAttribute('baseFrequency', `0 ${r2(0.02 + n() * 0.06)}`);
+    tear.setAttribute('scale', String(Math.round((4 + n() * 30) * force)));
+    tearSplit.setAttribute('dx', String(r2((n() < 0.5 ? -1 : 1) * (0.6 + n() * 2.2) * force)));
+  }
+  // The bands inside the portal: dark, or a colour gone wrong; mostly thin.
+  function portalBands() {
+    const n = Math.random;
+    const count = 2 + Math.floor(n() * (2 + unstable * 5));
+    bandsIn.innerHTML = Array.from({ length: count }, () => {
+      const kind = ['dark', 'wrong', 'dark', 'smear'][Math.floor(n() * 4)];
+      const tall = n() < 0.75 ? 0.5 + n() * 2.5 : 3 + n() * 6;
+      const x = 98 + n() * 26;
+      return `<rect class="${kind}" x="${r2(x)}" y="${r2(162 + n() * 54)}" width="${r2(8 + n() * 36)}" height="${r2(tall)}"/>`;
+    }).join('');
+  }
   if (!still) {
     life.setInterval(() => {
-      const jolt = Math.random() < 0.18 + unstable * 0.5 ? 1 : 0.25;
-      tear.setAttribute('scale', String(Math.round((8 + unstable * 40) * jolt * Math.random())));
-    }, 140);
+      const jolt = Math.random() < 0.15 + unstable * 0.5 ? 1 : 0.3;
+      tearFrame(jolt * (0.3 + unstable));
+      portalBands();
+    }, 160);
+  } else {
+    portalBands();
   }
-  // The whole screen, torn for a moment: a way in or out of the portal.
-  async function torn(ms = 520) {
+  // The whole screen, torn for a moment, as the opening's glimpse tears it: a way in or out of the portal.
+  function screenBands(force) {
+    const n = Math.random;
+    const bands = [];
+    const count = 2 + Math.floor(n() * 4 * force);
+    for (let i = 0; i < count; i++) {
+      const band = document.createElement('div');
+      band.className = `band ${['dark', 'wrong', 'smear', 'wrong'][Math.floor(n() * 4)]}`;
+      const tall = n() < 0.7 ? 0.4 + n() * 2.5 : 3 + n() * 9;
+      Object.assign(band.style, { top: `${r2(n() * 100)}%`, height: `${r2(tall)}%` });
+      if (n() < 0.45) Object.assign(band.style, { left: `${r2(n() * 60)}%`, right: `${r2(n() * 30)}%` });
+      bands.push(band);
+    }
+    staticLayer.replaceChildren(...bands);
+  }
+  async function torn() {
+    breaking(1);
     main.classList.add('tearing');
-    crackle(1.4);
-    await rest(ms);
+    for (const [frames, force] of [[3, 0.6], [4, 1]]) {
+      for (let f = 0; f < (still ? 1 : frames); f++) {
+        tearFrame(force);
+        screenBands(force);
+        await rest(70);
+      }
+      staticLayer.replaceChildren();
+      await rest(still ? 0 : 160);
+    }
     main.classList.remove('tearing');
   }
 
   // --- The signs -------------------------------------------------------------------
-  // Each letter twice: as it is, and as a scrawl over it. Until Dot reads them,
+  // Each letter twice: as it is, and as a scrawl over it. Until Stamp reads them,
   // only the scrawl shows; then, a letter at a time, the words come through.
   for (const [name, sign] of Object.entries(SIGNS)) {
     const g = stage.querySelector(`.d-sign-${name} .words`);
@@ -344,9 +431,23 @@ export function mount(root, life) {
     });
   }
 
-  // --- The lamp, and the button over it --------------------------------------------
+  // --- The jar of wind, and the button over it ---------------------------------------
+  // What is pressed has to say why it does what it does (the owner: "It's not
+  // clear what the user presses and why that triggers Vee being blown into the
+  // portal"). So before anything is pressed: the portal is seen to pull (wisps
+  // of the fog stream into it, all the time), and the jar is seen to hold a
+  // wind that wants out (it swirls, and rattles its cork). Vee stands on the
+  // line between the two. Open the jar, and its wind goes where everything
+  // here goes: into the portal, through Vee.
+  const clink = () => { if (sounding()) for (const [i, freq] of [2093, 2349, 1976].entries()) tone({ at: i * 0.09, freq, dur: 0.07, type: 'sine', gain: 0.05 }); };
+  function rattle() {
+    lamp.classList.remove('rattle');
+    void lamp.getBoundingClientRect();
+    lamp.classList.add('rattle');
+    clink();
+  }
   function fit() {
-    const globe = stage.querySelector('.d-globe').getBoundingClientRect();
+    const globe = stage.querySelector('.d-jar-glass').getBoundingClientRect();
     const frame = main.getBoundingClientRect();
     const side = Math.max(48, globe.width * 1.6);
     lampButton.style.width = `${side}px`;
@@ -363,88 +464,95 @@ export function mount(root, life) {
   // The place: eerie, signs she cannot read, and a sound out of the portal.
   async function arriving() {
     setBeat('place');
-    place('penny', { x: -10, y: GROUND, s: 0.62 });
-    face('penny', { mouth: 'o' });
+    place('vee', { x: -10, y: GROUND, s: 0.62 });
+    face('vee', { mouth: 'o' });
     await rest(400);
-    tell('Penny comes into a strange, quiet place. The signs are in letters she cannot read');
-    place('penny', { x: 48 }, 1100);
-    act('penny', 'hop');
+    tell('Vee comes into a strange, quiet place. The signs are in letters she cannot read');
+    place('vee', { x: 48 }, 1100);
+    act('vee', 'hop');
     await rest(1200);
     // the big sign: she looks up at it, and cannot read it
-    look('penny', 1, -2.4);
-    face('penny', { mouth: 'wavy' });
+    look('vee', 1, -2.4);
+    face('vee', { mouth: 'wavy' });
     await rest(900);
     hum(ASK, 0.55);
-    act('penny', 'shake');
+    act('vee', 'shake');
     await rest(1400);
-    look('penny', -1.2, -1);
-    face('penny', { eyes: 'big', mouth: 'wavy' });
+    look('vee', -1.2, -1);
+    face('vee', { eyes: 'big', mouth: 'wavy' });
     await rest(1100);
     // and out of the portal, a sound
     fromPortal();
     portal.classList.add('calling');
     tell('A sound comes out of the portal under the sign');
-    act('penny', 'start');
-    face('penny', { eyes: 'big', mouth: 'o' });
-    look('penny', 2, 0);
+    act('vee', 'start');
+    face('vee', { eyes: 'big', mouth: 'o' });
+    look('vee', 2, 0);
     await rest(1500);
     portal.classList.remove('calling');
-    place('penny', { x: 62 }, 1300);
-    face('penny', { mouth: 'wavy' });
+    place('vee', { x: 62 }, 1300);
+    face('vee', { mouth: 'wavy' });
     await rest(1500);
     fromPortal();
     portal.classList.add('calling');
-    act('penny', 'start');
+    act('vee', 'start');
     await rest(1200);
     portal.classList.remove('calling');
     hum(ASK, 0.45);
-    // the lamp: it can be pressed now
+    // the jar behind her rattles: a wind in it, wanting out
+    rattle();
+    act('vee', 'start');
+    look('vee', -2.4, -1.4);
+    face('vee', { eyes: 'big', mouth: 'o' });
+    tell('Behind Vee, a jar on a post rattles: there is a wind inside it. Everything here drifts into the portal');
+    await rest(1200);
+    look('vee', 2, 0);
+    face('vee', { mouth: 'wavy' });
+    await rest(700);
+    // it can be opened now
     lamp.classList.add('ready');
     lampButton.hidden = false;
     fit();
     setBeat('lamp');
-    tell('Beside Penny, an old lamp, full of a swirl of light');
   }
-  // Left waiting at the lamp: Penny glances at it, and at you; the portal calls.
+  // Left waiting at the jar: it rattles, Vee glances at it and at you, and the portal calls.
   let alone = 0;
   life.on(window, 'pointerdown', () => { alone = 0; });
   life.setInterval(() => {
     if (document.visibilityState !== 'visible') return;
     alone += 1;
     if (beat === 'lamp' && alone % 8 === 5) {
-      look('penny', -2.4, -1.4);
-      lamp.classList.remove('called');
-      void lamp.getBoundingClientRect();
-      lamp.classList.add('called');
-      life.setTimeout(() => look('penny', 0, 1.2), 1200);
-      life.setTimeout(() => { if (beat === 'lamp') { fromPortal(); look('penny', 2, 0); } }, 3000);
+      look('vee', -2.4, -1.4);
+      rattle();
+      life.setTimeout(() => look('vee', 0, 1.2), 1200);
+      life.setTimeout(() => { if (beat === 'lamp') { fromPortal(); look('vee', 2, 0); } }, 3000);
     }
   }, 1000);
 
-  // The gust: out of the lamp, and Penny with it, into the portal.
+  // The gust: out of the jar, along the portal's pull, and Vee with it.
   async function blown() {
     setBeat('gust');
     lampButton.hidden = true;
     lamp.classList.add('broken');
     stage.classList.add('windy');
     gust();
-    tell('The lamp breaks open. A gust blows Penny into the portal');
-    face('penny', { eyes: 'big', mouth: 'o' });
-    act('penny', 'start');
+    tell('The cork pops. The wind in the jar rushes to the portal, and takes Vee with it');
+    face('vee', { eyes: 'big', mouth: 'o' });
+    act('vee', 'start');
     hum(ALARM, 0.9);
     await rest(500);
-    place('penny', { x: 82, y: GROUND - 6 }, 700);
+    place('vee', { x: 82, y: GROUND - 6 }, 700);
     await rest(700);
-    act('penny', 'spin');
-    place('penny', { x: PORTAL.x, y: PORTAL.y + 12, s: 0.08 }, 800);
+    act('vee', 'spin');
+    place('vee', { x: PORTAL.x, y: PORTAL.y + 12, s: 0.08 }, 800);
     await rest(820);
-    penny.classList.add('gone');
+    vee.classList.add('gone');
     stage.classList.remove('windy');
     await rest(500);
     await torn(600);
   }
 
-  // Inside: a small game of the game, and Dot caught in its green.
+  // Inside: a small game of the game, and Stamp caught in its green.
   // A double tap opens a square, a tap crosses one out (and takes the cross
   // off again), as in the game; from a keyboard, a press opens it.
   const n = MAP.n;
@@ -476,19 +584,8 @@ export function mount(root, life) {
     button.style.setProperty('--d', `${delay}ms`);
     button.classList.add(fx);
   }
-  // Dot, dim, over the middle of the green it is caught in.
-  function placeCaught() {
-    if (freedYet) return;
-    const greens = tiles.filter((_, cell) => inGreen(cell)).map((tile) => tile.getBoundingClientRect());
-    const cage = caught.parentElement.getBoundingClientRect();
-    if (!greens.length || !cage.width) return;
-    const [x, y] = [greens.reduce((sum, box) => sum + box.left + box.width / 2, 0) / greens.length, greens.reduce((sum, box) => sum + box.top + box.height / 2, 0) / greens.length];
-    caught.style.left = `${x - cage.left}px`;
-    caught.style.top = `${y - cage.top}px`;
-  }
-  life.on(window, 'resize', placeCaught);
   let stuck = 0; // seconds since a post was last found, while the map is up
-  const smallPenny = () => small.querySelector('.d-penny');
+  const smallVee = () => small.querySelector('.d-vee');
   function cross(cell) {
     if (cells[cell] === 'empty') {
       cells[cell] = 'cross';
@@ -503,7 +600,7 @@ export function mount(root, life) {
     }
   }
   function open(cell) {
-    if (beat !== 'inside' || found.length === n || ['letter', 'miss'].includes(cells[cell])) return;
+    if (beat !== 'inside' || revealing || found.length === n || ['letter', 'miss'].includes(cells[cell])) return;
     if (cells[cell] === 'cross' && !byHand.has(cell)) { // (the rules have taken it out already)
       paint(cell, 'fx-miss');
       return;
@@ -516,8 +613,8 @@ export function mount(root, life) {
       misses.push(cell);
       sfx('miss');
       paint(cell, 'fx-miss');
-      act('penny', 'flinch', smallPenny());
-      face('penny', { eyes: 'big', mouth: 'wavy' });
+      act('vee', 'flinch', smallVee());
+      face('vee', { eyes: 'big', mouth: 'wavy' });
       return;
     }
     cells[cell] = 'letter';
@@ -534,19 +631,19 @@ export function mount(root, life) {
       paint(other, 'fx-cross', 120 + i * 35);
     });
     if (delays.length) sfx('cascade', { delays });
-    act('penny', 'hop', smallPenny());
-    face('penny', { eyes: 'happy', mouth: 'grin' });
+    act('vee', 'hop', smallVee());
+    face('vee', { eyes: 'happy', mouth: 'grin' });
     // the nearer it is to solved, the more the way out comes apart
     setUnstable(0.3 + 0.7 * (found.length / n));
     crackle(0.5 + unstable);
-    if (inGreen(cell)) free();
-    else if (freedYet) { act('dot', 'hop', caught); sfx('squeak'); }
-    if (found.length === n) solved();
+    if (inGreen(cell)) free().catch((error) => { if (!(error instanceof Left)) console.error(error); });
+    else if (freedYet) { act('stamp', 'hop', caught); sfx('squeak'); }
+    if (found.length === n) life.setTimeout(() => (revealing ? freedNow : Promise.resolve()).then(solved), 0);
   }
   // Two taps on a square, close together, open it; one crosses it out.
   let lastTap = { cell: -1, at: 0 };
   tiles.forEach((tile, cell) => tile.addEventListener('click', (event) => {
-    if (beat !== 'inside') return;
+    if (beat !== 'inside' || revealing) return;
     if (event.detail === 0) { open(cell); return; } // (a key: it opens)
     const now = performance.now();
     if (lastTap.cell === cell && now - lastTap.at < 380) {
@@ -558,22 +655,54 @@ export function mount(root, life) {
     lastTap = { cell, at: now };
     cross(cell);
   }));
-  // Dot, out of the green.
-  function free() {
+  // Stamp, out of the green: unseen until now (the owner: "Stamp shouldn't be
+  // visible in the game until Stamp is uncovered"), and then a reveal, as an
+  // anime gives a character its entrance (the owner: "an anime-styled
+  // character reveal beat when Stamp is uncovered"): a cut-in on the eyes,
+  // focus lines, the pose, the name.
+  let revealing = false;
+  let unrevealed = null;
+  const freedNow = new Promise((done) => { unrevealed = done; });
+  const holdReveal = query.get('reveal') === 'hold';
+  function fanfare() {
+    if (!sounding()) return;
+    noise({ dur: 0.5, from: 300, to: 4200, q: 0.7, gain: 0.08 });
+    for (const [i, freq] of [523.25, 659.25, 783.99, 1046.5].entries()) {
+      tone({ at: 0.55 + i * 0.07, freq, dur: 1.1, type: 'triangle', gain: 0.05 });
+      tone({ at: 0.55 + i * 0.07, freq: freq * 2, dur: 0.5, type: 'sine', gain: 0.025 });
+    }
+  }
+  async function reveal() {
+    revealing = true;
+    for (const each of tiles) each.classList.remove('hint');
+    revealer.hidden = false;
+    revealer.className = 'stamp-reveal cut';
+    fanfare();
+    await rest(950);
+    revealer.className = 'stamp-reveal pose';
+    tell('Stamp!');
+    if (holdReveal) await new Promise((done, stop) => life.onEnd(() => stop(new Left())));
+    await rest(2100);
+    revealer.className = 'stamp-reveal pose going';
+    await rest(450);
+    revealer.hidden = true;
+    revealing = false;
+    unrevealed();
+  }
+  async function free() {
     freedYet = true;
-    setDot();
+    setStamp();
     hush();
-    tell('The green post is found, and Dot is free. The way out is still shut');
+    await reveal();
+    tell('The green post is found, and Stamp is free. The way out is still shut');
     caught.classList.add('out');
-    caught.style.left = '';
-    caught.style.top = '';
-    face('dot', { eyes: 'big', mouth: 'smile' });
-    act('dot', 'jump', caught);
+    face('stamp', { eyes: 'happy', mouth: 'smile' });
+    act('stamp', 'jump', caught);
     sfx('squeak');
     hum(TRILL, 0.9);
   }
   // Left a while, or after a guess that found nothing: the square the rules make certain glows.
-  // Until Dot is out, Dot is heard now and then, through the map.
+  // Until Stamp is out, Stamp is heard now and then, through the map.
   life.setInterval(() => {
     if (beat !== 'inside' || found.length === n || document.visibilityState !== 'visible') return;
     stuck += 1;
@@ -591,10 +720,9 @@ export function mount(root, life) {
     setBeat('inside');
     inside.hidden = false;
     tiles.forEach((_, cell) => paint(cell));
-    placeCaught();
-    face('penny', { eyes: 'big', mouth: 'o' });
-    face('dot', { mouth: 'wavy' });
-    tell('Inside the portal: a small map of colours, and someone caught in its green. A double tap opens a square; a tap crosses one out');
+    face('vee', { eyes: 'big', mouth: 'o' });
+    face('stamp', { mouth: 'wavy' });
+    tell('Inside the portal: a small map of colours. From somewhere in its green, a muffled voice. A double tap opens a square; a tap crosses one out');
     await rest(900);
     help();
     if (!freedYet) await says('…help…', { muffled: true });
@@ -619,91 +747,91 @@ export function mount(root, life) {
     setBeat('out');
     setUnstable(0.55);
     stage.classList.add('found');
-    penny.classList.remove('gone');
-    for (const name of ['penny', 'dot']) place(name, { x: PORTAL.x, y: PORTAL.y, s: 0.1 });
+    vee.classList.remove('gone');
+    for (const name of ['vee', 'stamp']) place(name, { x: PORTAL.x, y: PORTAL.y, s: 0.1 });
     portal.classList.add('spits');
     crackle(1.4);
     await rest(80);
-    act('penny', 'spin');
-    place('penny', { ...HOME.penny }, 650);
-    face('penny', { eyes: 'closed', mouth: 'wavy' });
+    act('vee', 'spin');
+    place('vee', { ...HOME.vee }, 650);
+    face('vee', { eyes: 'closed', mouth: 'wavy' });
     await rest(420);
-    act('dot', 'spin');
-    place('dot', { ...HOME.dot }, 650);
-    face('dot', { eyes: 'closed', mouth: 'wavy' });
+    act('stamp', 'spin');
+    place('stamp', { ...HOME.stamp }, 650);
+    face('stamp', { eyes: 'closed', mouth: 'wavy' });
     await rest(300);
     thud();
-    act('penny', 'flinch');
+    act('vee', 'flinch');
     await rest(350);
     thud();
     sfx('squeak');
-    act('dot', 'flinch');
+    act('stamp', 'flinch');
     portal.classList.remove('spits');
     tell('The portal spits them both out, onto the ground');
     await rest(1100);
-    face('dot', { mouth: 'smile' });
-    face('penny', { eyes: 'open', mouth: 'o' });
-    look('penny', 2, 0);
-    look('dot', -1.6, 0);
+    face('stamp', { mouth: 'smile' });
+    face('vee', { eyes: 'open', mouth: 'o' });
+    look('vee', 2, 0);
+    look('stamp', -1.6, 0);
     await rest(700);
 
-    // Penny tells Dot everything, all at once, in hums
-    tell('Penny tells Dot everything at once, in hums: the lamp, the wind, the portal, and you');
-    face('penny', { eyes: 'big', mouth: 'o' });
-    act('penny', 'hop');
+    // Vee tells Stamp everything, all at once, in hums
+    tell('Vee tells Stamp everything at once, in hums: the jar, the wind, the portal, and you');
+    face('vee', { eyes: 'big', mouth: 'o' });
+    act('vee', 'hop');
     await hum(HELLO, 0.9);
-    look('penny', -2.6, -1);
+    look('vee', -2.6, -1);
     await hum(ALARM, 0.8);
-    act('penny', 'spin');
+    act('vee', 'spin');
     await hum(OOPS, 0.8);
-    look('penny', 0, 1.4);
-    act('penny', 'shake');
+    look('vee', 0, 1.4);
+    act('vee', 'shake');
     await hum(ASK, 0.8);
-    look('penny', 2, 0);
-    face('dot', { eyes: 'happy', mouth: 'smile' });
+    look('vee', 2, 0);
+    face('stamp', { eyes: 'happy', mouth: 'smile' });
     await says(LINES.slowly);
-    face('penny', { mouth: 'wavy' });
+    face('vee', { mouth: 'wavy' });
     await hum(SAG, 0.6);
-    look('penny', 0, 1.4); // at you
-    act('penny', 'nod');
+    look('vee', 0, 1.4); // at you
+    act('vee', 'nod');
     await rest(500);
-    look('dot', 0, 1.2);
-    face('dot', { mouth: 'o' });
+    look('stamp', 0, 1.2);
+    face('stamp', { mouth: 'o' });
     await says(LINES.blown);
-    face('dot', { mouth: 'smile' });
+    face('stamp', { mouth: 'smile' });
     await says(LINES.out);
-    look('dot', -1.6, 0);
+    look('stamp', -1.6, 0);
     await rest(400);
 
-    // Dot reads the sign, and the words come out of the scrawl, lit from Dot
-    face('penny', { eyes: 'open', mouth: 'o' });
-    look('dot', 1, -2.6);
-    look('penny', 1.4, -2.6);
+    // Stamp reads the sign, and the words come out of the scrawl, lit from Stamp
+    face('vee', { eyes: 'open', mouth: 'o' });
+    look('stamp', 1, -2.6);
+    look('vee', 1.4, -2.6);
     await rest(700);
-    dot.classList.add('reading');
+    stamp.classList.add('reading');
     stage.classList.add('lit');
-    tell('Dot reads the sign. With Dot beside her, the letters come clear for Penny too: The Crossing. Keep clear');
+    tell('Stamp reads the sign. With Stamp beside her, the letters come clear for Vee too: The Crossing. Keep clear');
     if (sounding()) for (const [i, freq] of [523.25, 659.25, 783.99, 1046.5].entries()) tone({ at: i * 0.14, freq, dur: 0.5, type: 'sine', gain: 0.07 });
     await rest(900);
     stage.querySelectorAll('.d-sign').forEach((sign) => sign.classList.add('read'));
     await rest(1300);
-    face('penny', { eyes: 'big', mouth: 'grin' });
-    act('penny', 'jump');
+    face('vee', { eyes: 'big', mouth: 'grin' });
+    act('vee', 'jump');
     hum(WONDER, 0.8);
     await says(LINES.reads);
-    look('dot', -1.6, 0);
+    look('stamp', -1.6, 0);
     await says(LINES.was);
-    face('dot', { mouth: 'wavy' });
-    look('dot', 2, -0.4);
+    face('stamp', { mouth: 'wavy' });
+    look('stamp', 2, -0.4);
     await says(LINES.then);
-    face('penny', { eyes: 'big', mouth: 'o' });
+    face('vee', { eyes: 'big', mouth: 'o' });
     await says(LINES.me);
     hush();
-    dot.classList.remove('reading');
+    stamp.classList.remove('reading');
     await rest(600);
   }
 
-  // The fight: Penny remembers who tapped the lamp.
+  // The fight: Vee remembers who opened the jar.
   // Every tap counts, at the glass or while she is on her way back to it; each is played out in turn.
   let pushes = 0;
   let shoves = 0;
@@ -711,36 +839,36 @@ export function mount(root, life) {
   const shoved = () => new Promise((done) => { if (shoves > pushes) done(); else nudge = done; });
   async function fight() {
     setBeat('fight');
-    face('dot', { mouth: 'smile' });
+    face('stamp', { mouth: 'smile' });
     // the gust comes back to her, and the fright of it
-    look('penny', -2.6, -1); // the lamp
-    face('penny', { eyes: 'big', mouth: 'wavy' });
-    tell('Penny looks at the broken lamp. The fright of the gust comes back to her');
-    act('penny', 'shake');
+    look('vee', -2.6, -1); // the jar
+    face('vee', { eyes: 'big', mouth: 'wavy' });
+    tell('Vee looks at the empty jar. The fright of the gust comes back to her');
+    act('vee', 'shake');
     await rest(1100);
-    act('penny', 'shake');
+    act('vee', 'shake');
     await rest(700);
     // and it comes out, at you
-    look('penny', 0, 1.4);
-    face('penny', { mouth: 'frown', cross: true });
-    tell('Then she looks at you, who tapped the lamp');
+    look('vee', 0, 1.4);
+    face('vee', { mouth: 'frown', cross: true });
+    tell('Then she looks at you, who opened it');
     hum(NO_NO, 0.9);
-    act('penny', 'start');
+    act('vee', 'start');
     await rest(1000);
     // and she comes at the glass
     for (const [s, y, x] of [[1.1, 252, 74], [1.9, 276, 90], [3, 304, 100]]) {
-      act('penny', 'hop');
-      place('penny', { x, y, s }, 520);
+      act('vee', 'hop');
+      place('vee', { x, y, s }, 520);
       await rest(620);
     }
     fend.hidden = false;
-    tell('Penny comes at the glass. Push her back');
+    tell('Vee comes at the glass. Push her back');
     while (pushes < 3) {
       // she bonks the glass, again and again, until pushed
       let bonking = true;
       (async () => {
         while (bonking && !life.over) {
-          act('penny', 'bonk');
+          act('vee', 'bonk');
           main.classList.remove('thud');
           void main.offsetWidth;
           main.classList.add('thud');
@@ -751,36 +879,36 @@ export function mount(root, life) {
       await shoved();
       bonking = false;
       pushes += 1;
-      act('penny', 'flinch');
-      face('penny', { eyes: 'closed', mouth: 'frown', cross: true });
+      act('vee', 'flinch');
+      face('vee', { eyes: 'closed', mouth: 'frown', cross: true });
       hum(OOPS, 0.7);
-      const back = [[2.1, 282, 94], [1.3, 258, 78], [HOME.penny.s, GROUND, HOME.penny.x]][pushes - 1];
-      place('penny', { s: back[0], y: back[1], x: back[2] }, 420);
+      const back = [[2.1, 282, 94], [1.3, 258, 78], [HOME.vee.s, GROUND, HOME.vee.x]][pushes - 1];
+      place('vee', { s: back[0], y: back[1], x: back[2] }, 420);
       await rest(520);
-      face('penny', { mouth: 'frown', cross: true });
+      face('vee', { mouth: 'frown', cross: true });
       if (pushes < 3) {
         await rest(600);
-        act('penny', 'hop');
-        place('penny', { s: 3, y: 304, x: 100 }, 480);
+        act('vee', 'hop');
+        place('vee', { s: 3, y: 304, x: 100 }, 480);
         await rest(520);
       }
     }
     fend.hidden = true;
-    tell('Penny gives up, and sits back down. The fright is out of her');
-    face('penny', { eyes: 'closed', mouth: 'flat' });
+    tell('Vee gives up, and sits back down. The fright is out of her');
+    face('vee', { eyes: 'closed', mouth: 'flat' });
     hum(SAG, 0.5);
     await rest(1200);
-    face('penny', { eyes: 'closed', mouth: 'wavy' });
-    act('penny', 'nod');
+    face('vee', { eyes: 'closed', mouth: 'wavy' });
+    act('vee', 'nod');
     await rest(700);
-    look('dot', 0, 1.2);
-    face('dot', { mouth: 'wavy' });
+    look('stamp', 0, 1.2);
+    face('stamp', { mouth: 'wavy' });
     await says(LINES.notCool);
-    face('dot', { eyes: 'happy', mouth: 'smile' });
-    act('dot', 'hop');
+    face('stamp', { eyes: 'happy', mouth: 'smile' });
+    act('stamp', 'hop');
     await says(LINES.thanks);
     hush();
-    face('penny', { eyes: 'open', mouth: 'smile' });
+    face('vee', { eyes: 'open', mouth: 'smile' });
     hum(LET_GO, 0.5);
     await rest(700);
   }
@@ -791,54 +919,54 @@ export function mount(root, life) {
     nudge = null;
   });
 
-  // The address: Penny asks Dot to read it; Dot glances behind her.
+  // The address: Vee asks Stamp to read it; Stamp glances behind her.
   async function address() {
     setBeat('address');
-    look('penny', 1.8, 0);
-    look('dot', -1.6, 0);
-    face('penny', { eyes: 'big', mouth: 'wavy' });
-    tell('Penny asks Dot to read her address. It is on her back, where she cannot see it');
+    look('vee', 1.8, 0);
+    look('stamp', -1.6, 0);
+    face('vee', { eyes: 'big', mouth: 'wavy' });
+    tell('Vee asks Stamp to read her address. It is on her back, where she cannot see it');
     await hum(PLEASE, 0.7);
     // she tries to see it herself, and cannot
-    look('penny', -2.4, 0);
-    act('penny', 'spin');
+    look('vee', -2.4, 0);
+    act('vee', 'spin');
     await rest(800);
-    look('penny', 1.8, 0);
-    face('penny', { eyes: 'open', mouth: 'wavy' });
+    look('vee', 1.8, 0);
+    face('vee', { eyes: 'open', mouth: 'wavy' });
     await hum(ASK, 0.6);
-    face('dot', { mouth: 'smile' });
+    face('stamp', { mouth: 'smile' });
     await says(LINES.address);
     hush();
     // round behind her, to look
-    look('dot', -2, 0);
-    act('dot', 'hop');
-    place('dot', { x: 40 }, 1400);
+    look('stamp', -2, 0);
+    act('stamp', 'hop');
+    place('stamp', { x: 40 }, 1400);
     await rest(1500);
-    look('dot', 2.4, 0);
-    face('dot', { mouth: 'o' });
-    tell('Dot glimpses behind Penny, at her back');
+    look('stamp', 2.4, 0);
+    face('stamp', { mouth: 'o' });
+    tell('Stamp glimpses behind Vee, at her back');
     await rest(900);
-    face('dot', { eyes: 'big', mouth: 'o' });
-    act('dot', 'start');
+    face('stamp', { eyes: 'big', mouth: 'o' });
+    act('stamp', 'start');
     await rest(1400);
     main.classList.add('ending');
     await rest(2400);
     setBeat('end');
     onward.hidden = false;
-    tell('A portal, on to a game of your own, with Penny and Dot');
+    tell('A portal, on to a game of your own, with Vee and Stamp');
   }
   onward.addEventListener('click', () => { if (beat === 'end') go('/postmarks/'); });
 
   // --- From the beginning, or from a beat ----------------------------------------------
   const lit = new Promise((done) => { lampButton.addEventListener('click', () => { if (beat === 'lamp') done(); }); });
   drone();
-  if (from !== 'place') penny.classList.toggle('gone', from === 'inside');
+  if (from !== 'place') vee.classList.toggle('gone', from === 'inside');
   if (['out', 'fight', 'address'].includes(from)) {
     stage.classList.add('found');
     lamp.classList.add('broken');
-    for (const name of ['penny', 'dot']) place(name, { ...HOME[name] });
-    face('penny', { mouth: 'smile' });
-    face('dot', { mouth: 'smile' });
+    for (const name of ['vee', 'stamp']) place(name, { ...HOME[name] });
+    face('vee', { mouth: 'smile' });
+    face('stamp', { mouth: 'smile' });
   }
   if (['fight', 'address'].includes(from)) {
     stage.querySelectorAll('.d-sign').forEach((sign) => sign.classList.add('read'));

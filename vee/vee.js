@@ -1,4 +1,4 @@
-// Penny: its voice, and what it remembers.
+// Vee: its voice, and what it remembers.
 //
 // It cannot speak, read or write. What it has is a closed-mouth hum that
 // comes from its seal, on the five notes the rest of the app keeps to. Every
@@ -35,8 +35,8 @@ export const LONGING = [[E5, 0.5, G5], [G5, 0.5, E5]]; // up, and back down: aft
 
 // Whether the walk through the first places has been finished on this device,
 // and which place comes next.
-const WALKED_KEY = 'penny:walked:v1';
-const PLACE_KEY = 'penny:place:v1';
+const WALKED_KEY = 'vee:walked:v1';
+const PLACE_KEY = 'vee:place:v1';
 export const hasWalked = () => load(WALKED_KEY) === true;
 export const setWalked = () => save(WALKED_KEY, true);
 export const placeReached = () => {
@@ -44,25 +44,25 @@ export const placeReached = () => {
   return Number.isInteger(place) && place >= 0 ? place : 0; // whatever has got into storage
 };
 export const setPlaceReached = (index) => save(PLACE_KEY, index);
-// Whether Dot has been found yet. Penny sets out alone: Dot is met a quarter
+// Whether Stamp has been found yet. Vee sets out alone: Stamp is met a quarter
 // of the way through, after the first places, inside a corrupted portal
-// (penny/dot.js), and stays from then on.
-const DOT_KEY = 'penny:dot:v1';
-export const hasDot = () => load(DOT_KEY) === true;
-export const setDot = () => save(DOT_KEY, true);
+// (vee/stamp.js), and stays from then on.
+const STAMP_KEY = 'vee:stamp:v1';
+export const hasStamp = () => load(STAMP_KEY) === true;
+export const setStamp = () => save(STAMP_KEY, true);
 
 // How far into the story this device has been: the furthest of its scenes
 // reached, in order. The portal on the home page always goes back to the
 // beginning; play goes on from here (home.js), and once the first places have
 // been walked, play is a board of your own.
-const STORY_KEY = 'penny:story:v1';
+const STORY_KEY = 'vee:story:v1';
 // Scene one, the Dead Letter Office (/?office), is out of it for now: it is not
 // ready, and is reached from the stamp in the home page's corner (the owner, 27
 // November 2026: "remove office from the story flow. I don't think it's ready.
 // Make it accessible from somewhere else"). The introduction's portal leads
 // straight to scene two, and anybody left in the office goes on from there.
-export const STORY = ['hello', 'slow', 'walk', 'dot'];
-const STORY_AT = { hello: '/?hello', slow: '/?slow', walk: '/?walk', dot: '/?dot' };
+export const STORY = ['hello', 'slow', 'walk', 'stamp'];
+const STORY_AT = { hello: '/?hello', slow: '/?slow', walk: '/?walk', stamp: '/?stamp' };
 export const BEGINNING = STORY_AT.hello;
 // (somebody part of the way along the walk before this was kept is on the walk)
 export const storyReached = () => {
@@ -73,21 +73,21 @@ export function reach(scene) {
   if (STORY.indexOf(scene) > STORY.indexOf(storyReached())) save(STORY_KEY, scene);
 }
 // Where play goes: on with the story from where it was left; once the first
-// places are walked, to Dot (the first adventure after them); and once Dot is
-// found, a board. (Somebody who found Dot on the walk, before Dot had a scene
-// of its own, has walked and found Dot both: a board.)
-export const playAt = () => (hasWalked() && hasDot() ? '/postmarks/' : hasWalked() ? STORY_AT.dot : STORY_AT[storyReached() ?? 'hello']);
+// places are walked, to Stamp (the first adventure after them); and once Stamp is
+// found, a board. (Somebody who found Stamp on the walk, before Stamp had a scene
+// of its own, has walked and found Stamp both: a board.)
+export const playAt = () => (hasWalked() && hasStamp() ? '/postmarks/' : hasWalked() ? STORY_AT.stamp : STORY_AT[storyReached() ?? 'hello']);
 
 // Starting the story over (the owner, 26 November 2026; from the profile
 // sheet, shared/profile.js). Everything the story and its walkthroughs keep on
 // the device is forgotten: how far the story has got, the first places walked,
-// Dot found, the pieces of the sound heard, the night found in the game, the
+// Stamp found, the pieces of the sound heard, the night found in the game, the
 // radio shown and its story told, the first game's how-to; and energy, with
 // what it brought (the meadow, worn or not, and the thanks on the second bar).
 // What was made stays: games, rooms, beats, what the radio has learnt of your
 // taste, and settings.
 const STORY_KEYS = [
-  STORY_KEY, WALKED_KEY, PLACE_KEY, DOT_KEY, 'penny:sound:v1', 'tags:found:v1', 'radio:taught:v1', 'radio:story:v1', 'postmarks:howto-solo:v1',
+  STORY_KEY, WALKED_KEY, PLACE_KEY, STAMP_KEY, 'vee:sound:v1', 'tags:found:v1', 'radio:taught:v1', 'radio:story:v1', 'postmarks:howto-solo:v1',
   'correspondence:energy:v1', 'correspondence:meadow:v1', 'correspondence:thanks:v1', // (the owner: "reset the energy too")
   WATCHED_KEY, // (Marcus Pell's reel, watched: with the energy gone, it is to be found again)
   FOLLOW_KEY, // (and Marcus followed: he is met again before he is in the world)

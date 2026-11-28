@@ -1,29 +1,29 @@
-// Walking the map with Penny (/?walk): the first quarter of the adventure.
+// Walking the map with Vee (/?walk): the first quarter of the adventure.
 //
 // The screen is the map, seen from far above: a few districts lit, the rest
-// faint all round, the places already walked lying flat below. Penny is not
-// on the map. Penny stands at the bottom edge with you (penny/pal.js), as big
-// as life, and the two of you look at the map together. Penny is searching it
+// faint all round, the places already walked lying flat below. Vee is not
+// on the map. Vee stands at the bottom edge with you (vee/pal.js), as big
+// as life, and the two of you look at the map together. Vee is searching it
 // for a sound: every post has a sound inside, and one of them is the one
-// Penny is after (penny/mail.js). The way on is always up the map.
+// Vee is after (vee/mail.js). The way on is always up the map.
 //
 // Nothing here is told, and no gesture is shown to be copied: no ring, no
 // arrow, no rhythm in a hum. You play, on five places, all by the game's own
-// rules, each there to show one thing, and Penny is beside you while you do.
-// Penny does not know where the posts are. All Penny can give you is how it
+// rules, each there to show one thing, and Vee is beside you while you do.
+// Vee does not know where the posts are. All Vee can give you is how it
 // feels about the square your finger is on, and that comes from its head and
-// its ear and nothing else (penny/places.js):
+// its ear and nothing else (vee/places.js):
 //
-//   What Penny knows, it knows at once: a shake of the head and a glance at
+//   What Vee knows, it knows at once: a shake of the head and a glance at
 //   the post that says no, or a yes it is sure of.
-//   What Penny can only hear takes a moment: eyes shut, listening, and then
-//   the post is right here, or close by on that side, or far off, or Penny
+//   What Vee can only hear takes a moment: eyes shut, listening, and then
+//   the post is right here, or close by on that side, or far off, or Vee
 //   cannot tell, and says so.
 //
-// The difference between the two is how a rule gets learnt: the squares Penny
+// The difference between the two is how a rule gets learnt: the squares Vee
 // used to have to listen at, it now simply knows. So that difference is put
 // where the eyes are, on the squares, and the two look nothing alike: what is
-// heard is an amber warmth under your finger; what is known is Penny's own
+// heard is an amber warmth under your finger; what is known is Vee's own
 // red seal, stamped on a square nobody touched, the moment a rule settles it.
 // (The map is never dimmed for any of this: a board gone dark reads as a
 // board that has stopped working.)
@@ -31,34 +31,34 @@
 // The hand has three things it can do, the same three as in the game. A
 // double tap opens a square. From the second place on, a quick tap crosses
 // one out, and takes the cross off again. And a finger held on a square, or
-// slid across the map, asks Penny to listen there. (In the first place, which
+// slid across the map, asks Vee to listen there. (In the first place, which
 // is one square, a tap leaves it ajar for as long as a second would count, and
-// if Penny thinks there is a post in it, Penny holds its breath that long.)
+// if Vee thinks there is a post in it, Vee holds its breath that long.)
 //
-// Penny cannot take a cross off. A cross over a post it has heard, or is sure
+// Vee cannot take a cross off. A cross over a post it has heard, or is sure
 // of, frightens it; one that leaves a colour with nowhere troubles it. In the
-// last place Penny hears nothing, a slide makes crosses too, and there your
-// crosses are Penny's memory: one it can see the reason for gets a nod, one
+// last place Vee hears nothing, a slide makes crosses too, and there your
+// crosses are Vee's memory: one it can see the reason for gets a nod, one
 // it cannot gets its doubt.
 //
-// Left alone, Penny does not point. If the rules have made a square certain
+// Left alone, Vee does not point. If the rules have made a square certain
 // its eyes find the square, and later it goes and stands underneath.
 // Otherwise it waits for your finger; and now and then a loud post stirs of
 // its own accord.
 //
-// Penny feels all of this hard, and it shows on the map as well as on Penny,
+// Vee feels all of this hard, and it shows on the map as well as on Vee,
 // in proportion to what has happened between the two of you. A post found is
-// the big thing: the map floods with light. A cross is a small thing: Penny
+// the big thing: the map floods with light. A cross is a small thing: Vee
 // watches, or nods if it can see why. A guess that finds nothing drains the
 // colour for a moment. And every sound ends. A post is heard once; a piece of the
-// sound Penny is after is over almost as it begins, and Penny holds on to it
+// sound Vee is after is over almost as it begins, and Vee holds on to it
 // a moment longer than it lasts. One day passes over the five places, early
 // in the first and evening by the last, and it only goes one way.
 //
-// Dot is not on the walk (the owner, 28 November 2026: "implied is remove Dot
-// from the tutorial"). The portal out of the last place leads to where Dot is
-// found, the first adventure after these places (penny/dot.js); once Dot has
-// been found, Dot is beside Penny here from the start, and that portal leads
+// Stamp is not on the walk (the owner, 28 November 2026: "implied is remove Stamp
+// from the tutorial"). The portal out of the last place leads to where Stamp is
+// found, the first adventure after these places (vee/stamp.js); once Stamp has
+// been found, Stamp is beside Vee here from the start, and that portal leads
 // to a board.
 
 import { audio, isMuted, play as sfx, noise } from '/postmarks/sound.js';
@@ -68,8 +68,8 @@ import { claim } from './pal.js';
 import { heard, murmur, playMail, remembered, soundSoFar } from './mail.js';
 import {
   ALARM, ASK, FAR, GASP, HELLO, LET_GO, LONGING, MM, NEAR, NO_NO, OOPS, RELIEF, SAG, THIS_WAY, TRILL, WONDER, YES,
-  hasDot, hasWalked, placeReached, reach, setPlaceReached, setWalked,
-} from './penny.js';
+  hasStamp, hasWalked, placeReached, reach, setPlaceReached, setWalked,
+} from './vee.js';
 
 const ENVELOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg>';
 // Where each place lies on the map: the [column, row] of its bottom-left
@@ -83,7 +83,7 @@ const STIRS = [6, 9, 14, 20, 0];
 
 export function mount(root, life) {
   document.title = 'correspondence.lol';
-  reach('walk'); // (where play goes on from: penny/penny.js)
+  reach('walk'); // (where play goes on from: vee/vee.js)
   const $ = (id) => root.querySelector(`#${id}`);
   const main = root.querySelector('.walk');
   const board = $('walk-board');
@@ -98,8 +98,8 @@ export function mount(root, life) {
   // On a phone held sideways there is no room under the map: it stands at its right-hand end instead.
   const sideways = matchMedia('(max-height: 30rem) and (orientation: landscape)');
   const spot = () => (sideways.matches ? 0.88 : 0.5);
-  // What it feels colours the map (pal.js). Dot is beside it only once found.
-  const pal = claim(life, { x: spot(), height: 'face', mood: 'calm', colours: true, dot: hasDot() });
+  // What it feels colours the map (pal.js). Stamp is beside it only once found.
+  const pal = claim(life, { x: spot(), height: 'face', mood: 'calm', colours: true, stamp: hasStamp() });
   // Standing under a thing and looking up at it; sideways, only looking.
   const show = (target) => (sideways.matches ? pal.look(target) : pal.pointAt(target));
 
@@ -196,7 +196,7 @@ export function mount(root, life) {
     known.replaceChildren(...tiles);
   }
   life.on(window, 'resize', lay);
-  // turned on its side, or back: Penny goes to where there is room
+  // turned on its side, or back: Vee goes to where there is room
   life.on(sideways, 'change', () => {
     pal.goTo(spot());
     lay();
@@ -298,14 +298,14 @@ export function mount(root, life) {
     lowering = life.setTimeout(() => { if (!busy || done) pal.height('face'); }, ms);
   }
 
-  // --- What Penny knows, on the map ---------------------------------------------------
-  // This is what the places are for. There are two ways Penny can come to
+  // --- What Vee knows, on the map ---------------------------------------------------
+  // This is what the places are for. There are two ways Vee can come to
   // think a post is in a square, and they are made to look nothing alike.
   //
   //   Heard: your finger has to be there. The square waits, then warms: an
   //   amber glow, soft, stronger the closer the sound is (warm(), below).
   //   Known: nobody has to touch anything. The moment a rule leaves a colour,
-  //   a row or a column with one square, Penny stamps that square with its
+  //   a row or a column with one square, Vee stamps that square with its
   //   own seal: red, crisp, and at once.
   //
   // So when a post is opened and its crosses spread, and then a seal lands on
@@ -313,7 +313,7 @@ export function mount(root, life) {
   // seal lands straight away; later it holds back a while, to leave the
   // working out to you.
   const SEAL_AFTER = [0, 700, 1200, 2600, 4200];
-  let sealed = new Set(); // squares that have Penny's seal on them
+  let sealed = new Set(); // squares that have Vee's seal on them
   let sealing = new Map(); // and those about to: square -> timer
   function seals() {
     const sure = new Set(done ? [] : sureOnes());
@@ -338,12 +338,12 @@ export function mount(root, life) {
         sealed.add(cell);
         flash(tile(cell), 'known');
         if (touching === null) {
-          // Penny, certain: no listening, no warmth. It simply knows
+          // Vee, certain: no listening, no warmth. It simply knows
           rise(1600);
           pal.mood('sure').look(tile(cell)).gesture('hop');
           hum(YES, 0.75, 'knows');
         }
-        say('Penny knows there is a post in one square: the rules leave nowhere else');
+        say('Vee knows there is a post in one square: the rules leave nowhere else');
       }, (found.length ? SEAL_AFTER[index] : 200) + 500)); // (what is certain before anything is found is marked at once: it is where to begin)
     }
   }
@@ -353,7 +353,7 @@ export function mount(root, life) {
   let asked = { times: 0 }; // how often it has had to say it cannot tell, here
   // `pressed` is false for a pointer or the keyboard's focus only resting on
   // the square: then it feels the same, without a sound.
-  // What Penny hears is shown on the square itself as well as on Penny, since
+  // What Vee hears is shown on the square itself as well as on Vee, since
   // the square under the finger is where anyone is looking: its warmth falls
   // on it, a faint edge for something far off, a glow for something close, a
   // beating light for a post right there, and a moment's greying for nothing.
@@ -400,13 +400,13 @@ export function mount(root, life) {
         pal.gesture('nod');
         hum(YES, 0.7, `yes ${cell}`);
       }
-      say('Penny is sure of this one');
+      say('Vee is sure of this one');
       return;
     }
     if (mine.is === 'room') {
       // (the last place, a pointer resting) it can see it would leave something with nowhere
       pal.mood('no');
-      say('Penny does not think so');
+      say('Vee does not think so');
       return;
     }
     if (!place.listen) {
@@ -420,7 +420,7 @@ export function mount(root, life) {
     // otherwise it has to listen: eyes shut, quite still, and the square waits with it
     pal.mood('listening');
     tile(cell).classList.add('asking');
-    say('Penny is listening');
+    say('Vee is listening');
     listening = life.setTimeout(() => {
       const { strength, side } = hear(place, found, cell);
       if (strength === 1) {
@@ -432,12 +432,12 @@ export function mount(root, life) {
         rise(1500);
         pal.mood('hopeful').lean(side).glow(0.7).gesture('hop');
         if (pressed) hum(NEAR, 0.7, 'near');
-        say(side < 0 ? 'Penny hears something close, to the left' : side > 0 ? 'Penny hears something close, to the right' : 'Penny hears something close');
+        say(side < 0 ? 'Vee hears something close, to the left' : side > 0 ? 'Vee hears something close, to the right' : 'Vee hears something close');
       } else if (strength > 0) {
         warm(cell, 0.25);
         pal.mood('curious').lean(side).glow(0.35).gesture('nod');
         if (pressed) hum(FAR, 0.55, 'far');
-        say('Penny hears something far off');
+        say('Vee hears something far off');
       } else {
         warm(cell, 0);
         cannotTell(pressed);
@@ -452,7 +452,7 @@ export function mount(root, life) {
       pal.gesture('jump');
       hum(GASP, 0.95, 'here');
     }
-    say('Penny hears something right here');
+    say('Vee hears something right here');
   }
   // It does not know, and says so: to you, not to the map. It is not a no.
   function cannotTell(pressed) {
@@ -461,12 +461,12 @@ export function mount(root, life) {
       asked.times += 1;
       pal.sing(ASK, 0.45, { breath: 0 });
     }
-    say('Penny cannot tell');
+    say('Vee cannot tell');
   }
   // The rules say no. A shake of the head, and a glance at the post that says so.
   function no(mine, pressed) {
     pal.mood('no');
-    say('Penny shakes its head');
+    say('Vee shakes her head');
     if (!pressed) return;
     pal.gesture('shake');
     hum(NO_NO, 0.5, 'no');
@@ -493,7 +493,7 @@ export function mount(root, life) {
     const thinksSo = positive.has(cell) || squares[cell].is === 'sure';
     if (thinksSo) {
       pal.mood('holding').look(tile(cell)).glow(0.5).glow(1, Math.min(forHowLong, 950));
-      say('Penny is holding its breath');
+      say('Vee is holding her breath');
     }
     if (forHowLong === Infinity) return;
     closing = life.setTimeout(() => {
@@ -578,12 +578,12 @@ export function mount(root, life) {
           tile(other).style.setProperty('--d', `${i * 70}ms`);
         });
         life.setTimeout(() => { if (!busy) pal.look(tile(mine.post)); }, 300);
-        say('Penny shows why not');
+        say('Vee shows why not');
       } else if (hadHoped) {
         // it had been hoping too, on the strength of your crosses
         pal.mood('worried').gesture('start');
         hum(OOPS, 0.6, 'miss');
-        say('Penny is shaken');
+        say('Vee is shaken');
         life.setTimeout(() => { if (!busy && touching === null) trouble(); }, 1200);
       } else {
         // it goes right through it, and is gone again as fast
@@ -609,17 +609,17 @@ export function mount(root, life) {
     rise(2600);
     if (thoughtSo) {
       pal.mood('thrilled').gesture('jump');
-      say('Penny is overjoyed');
+      say('Vee is overjoyed');
     } else {
       // it had no idea. For a moment it only looks at you
       pal.mood('surprised').look(null).gesture('jump');
       pal.sing(GASP, 0.9, { breath: 2 });
-      say('Penny is amazed');
+      say('Vee is amazed');
     }
 
     // What the post takes away: everything the game's rules say it does. The
     // rule this place is there to show goes first and slowly, square by
-    // square, lit as it goes, so that it is seen as a shape, and Penny's eyes
+    // square, lit as it goes, so that it is seen as a shape, and Vee's eyes
     // follow it. The rest follows quickly.
     const { n, regions, rules } = place;
     const shown = place.shows ?? null;
@@ -657,7 +657,7 @@ export function mount(root, life) {
     for (const other of [...byHand]) if (ruled[other].is === 'out') byHand.delete(other);
     if (delays.length) sfx('cascade', { delays });
     know();
-    if (!frightened().length && !stuck.length) uneasy = false; // (the cross that frightened Penny may just have been opened instead)
+    if (!frightened().length && !stuck.length) uneasy = false; // (the cross that frightened Vee may just have been opened instead)
     done = found.length === place.posts.length;
 
     // And what was inside it. Every time, this could be the one: it can
@@ -667,19 +667,19 @@ export function mount(root, life) {
     pal.mood('holding').look(tile(cell));
     await wait(420);
     pal.mood('listening');
-    say('Penny listens to what was inside');
+    say('Vee listens to what was inside');
     await playMail(life, mail, () => ring(cell, mail.friend));
     if (life.over) return;
     if (mail.friend) {
-      // That is part of the sound. Penny knows it at once, and it goes
-      // through Penny like light; Penny hums it back.
+      // That is part of the sound. Vee knows it at once, and it goes
+      // through Vee like light; Vee hums it back.
       heard(mail);
       showTrail();
       pal.mood('surprised').gesture('start');
       await wait(260);
       rise(5200);
       pal.mood('thrilled').look(null).gesture('jump').hearts(3);
-      say('It is part of the sound it is looking for');
+      say('It is part of the sound she is looking for');
       await wait(280);
       await pal.sing(mail.echo, 1);
       // And then it is over, as everything it hears is. It holds on to
@@ -689,11 +689,11 @@ export function mount(root, life) {
       pal.mood('hopeful').look({ x: window.innerWidth / 2, y: 0 });
       await pal.sing(LONGING, 0.55);
     } else {
-      // Somebody else's. A post found is a good thing, and Penny is glad
+      // Somebody else's. A post found is a good thing, and Vee is glad
       // of it with you: that comes first and it is the larger part. That it
-      // was not the sound Penny is after is one breath, a glance up the map,
-      // and gone. (Nobody watching knows yet what Penny is looking for; a
-      // Penny that slumped at every find would only seem sad that you had
+      // was not the sound Vee is after is one breath, a glance up the map,
+      // and gone. (Nobody watching knows yet what Vee is looking for; a
+      // Vee that slumped at every find would only seem sad that you had
       // done well.)
       pal.mood('curious').look({ x: window.innerWidth / 2, y: 0 });
       hum(LET_GO, 0.3, 'not it');
@@ -738,7 +738,7 @@ export function mount(root, life) {
     if (!stuck.length) return false;
     pal.mood('sad');
     hum(SAG, 0.5, 'troubled');
-    say('Penny is troubled: something has nowhere left to go');
+    say('Vee is troubled: something has nowhere left to go');
     const doubtful = stuck[0].filter((cell) => byHand.has(cell) && !good.has(cell));
     doubtful.forEach((cell, i) => life.setTimeout(() => {
       if (busy || touching !== null) return;
@@ -749,7 +749,7 @@ export function mount(root, life) {
   }
   // What it makes of the crosses just made or rubbed out. It waits for the
   // stroke to end, and a little longer in case it was half of a double tap.
-  let pending = null; // crosses made since Penny last had the time to look: { to, cells }
+  let pending = null; // crosses made since Vee last had the time to look: { to, cells }
   function judge(strokeCells, to) {
     // a second stroke straight after the first is judged with it, not instead of it
     pending = pending?.to === to ? { to, cells: [...new Set([...pending.cells, ...strokeCells])] } : { to, cells: strokeCells };
@@ -758,7 +758,7 @@ export function mount(root, life) {
       const changed = pending.cells;
       pending = null;
       const before = { squares, good };
-      know(); // (whatever else is going on, what Penny knows keeps up with what is drawn)
+      know(); // (whatever else is going on, what Vee knows keeps up with what is drawn)
       if (busy || done) return;
       // where it has an ear, a cross is listened under: a post right there is heard
       if (to === 'cross' && place.listen) {
@@ -770,7 +770,7 @@ export function mount(root, life) {
         rise(1500);
         pal.mood('worried').look(tile(changed.find((cell) => afraid.includes(cell)))).gesture('start');
         pal.sing(ALARM, 0.85, { breath: 0 });
-        say('Penny is alarmed: there is a post under that cross');
+        say('Vee is alarmed: there is a post under that cross');
         uneasy = true;
         return;
       }
@@ -787,7 +787,7 @@ export function mount(root, life) {
         uneasy = false;
         pal.mood('hopeful').look(null);
         hum(RELIEF, 0.6, 'relief');
-        say('Penny is relieved');
+        say('Vee is relieved');
         return;
       }
       if (to !== 'cross') {
@@ -803,7 +803,7 @@ export function mount(root, life) {
         // it can see why
         pal.mood('calm').look(tile(agreed[0] ?? late[0])).gesture('nod');
         hum(MM, 0.45, 'agree');
-        say('Penny agrees');
+        say('Vee agrees');
       } else if (place.listen) {
         // it hears nothing under it, and has no quarrel with it: it watches, no more
         pal.mood('curious').look(tile(changed[0]));
@@ -813,7 +813,7 @@ export function mount(root, life) {
         // the first cross it has had to think about: it marvels at it
         pal.mood('surprised').look(tile(changed[0])).gesture('hop');
         pal.sing(WONDER, 0.6, { breath: 0 });
-        say('Penny marvels at the cross');
+        say('Vee marvels at the cross');
       } else {
         // it cannot see the reason. That is not the same as thinking it wrong
         pal.mood('unsure').look(tile(changed[0]));
@@ -822,7 +822,7 @@ export function mount(root, life) {
           pal.sing(ASK, 0.4, { breath: 0 });
         }
         life.setTimeout(() => { if (!busy && touching === null) pal.look(null); }, 700);
-        say('Penny is not sure about that cross');
+        say('Vee is not sure about that cross');
       }
     }, 390);
   }
@@ -882,7 +882,7 @@ export function mount(root, life) {
         const group = squares[cell].group.filter((other) => other !== cell);
         group.forEach((other, i) => life.setTimeout(() => { if (!busy && touching === null) pal.look(tile(other)); }, i * 180));
         life.setTimeout(() => { if (!busy && touching === null && squares[cell]?.is === 'sure') pal.mood('sure').look(tile(cell)); }, group.length * 180 + 120);
-        say('Penny has noticed something');
+        say('Vee has noticed something');
       } else if (alone === patience + 5 && shown === cell) {
         pal.mood('sure');
         show(tile(cell));
@@ -907,7 +907,7 @@ export function mount(root, life) {
         life.setTimeout(() => { if (!busy && touching === null) pal.mood('unsure').look(null); }, open(tight).length * 400 + 500);
       }
     }
-    // a loud post, not yet found, stirs: the map calling, not Penny knowing
+    // a loud post, not yet found, stirs: the map calling, not Vee knowing
     const first = STIRS[index];
     const loud = place.loud.filter((post) => !found.includes(post));
     if (first && loud.length && stirs < 3 && alone >= first && (alone - first) % 16 === 0) {
@@ -1085,7 +1085,7 @@ export function mount(root, life) {
     }
   });
 
-  // A tap on Penny itself. If the rules have made something certain, its
+  // A tap on Vee itself. If the rules have made something certain, its
   // eyes go to it. Otherwise it tries to hear for itself, and cannot.
   pal.onTap(() => {
     if (busy) return;
@@ -1104,14 +1104,14 @@ export function mount(root, life) {
       cannotHear();
     }
   });
-  pal.onTap(() => pal.gesture('hop', 'dot').hearts(1, 'dot'), 'dot');
+  pal.onTap(() => pal.gesture('hop', 'stamp').hearts(1, 'stamp'), 'stamp');
 
   // --- Through the portal ---------------------------------------------------------------------
   portal.addEventListener('click', async () => {
     if (busy || portal.hidden || main.classList.contains('through')) return; // (busy: the sound so far is being played back)
     if (index === PLACES.length - 1) {
       setWalked();
-      go(hasDot() ? '/postmarks/' : '/?dot'); // (on to where Dot is found, the first time: penny/dot.js)
+      go(hasStamp() ? '/postmarks/' : '/?stamp'); // (on to where Stamp is found, the first time: vee/stamp.js)
       return;
     }
     // the map rushes up through the portal, and settles, from high above, on the next place

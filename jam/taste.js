@@ -1,4 +1,4 @@
-// Penny's Radio (/jam/?taste). It is a work in a gallery that keeps music: a
+// Vee's Radio (/jam/?taste). It is a work in a gallery that keeps music: a
 // small portable radio on a pale plinth under a light, with the gallery's
 // label on the plinth (index.html, jam/taste.css). To whoever is using it, it
 // is a radio: two stations on the dial, a swipe to tune from one to the other,
@@ -21,23 +21,23 @@
 // however many stations are kept, and whatever the experiment makes of them.)
 //
 // On that side hangs a tag with a flask on it. It has been in plain sight all
-// along, and it is not the gallery's: the label does not mention it. Penny,
+// along, and it is not the gallery's: the label does not mention it. Vee,
 // who watched the lesson from under the edge, looks at the label, which it
 // cannot read, and then sees the tag, which is a picture. It tries to get you
 // to notice: goes and stands under it, throws its fingertip of light at it,
-// jumps for it. Then it tries to say what it is, and cannot: Penny has no
-// words. So it tells Dot, in hums. Dot is a stamp, and knows words: it turns
-// to you and says what Penny means, "You're part of an experiment.", as the
+// jumps for it. Then it tries to say what it is, and cannot: Vee has no
+// words. So it tells Stamp, in hums. Stamp is a stamp, and knows words: it turns
+// to you and says what Vee means, "You're part of an experiment.", as the
 // audio guide would, and the reading opens.
 //
-// Without Dot (who is found after the walk, a quarter of the way through) there is
-// nobody to say it: Penny tries, cannot, and rests. The tag can be pressed at
+// Without Stamp (who is found after the walk, a quarter of the way through) there is
+// nobody to say it: Vee tries, cannot, and rests. The tag can be pressed at
 // any time by anybody, and that opens the reading too; the telling waits for a
-// visit when Dot is there. How far the story has got is kept on the device
-// (radio:story:v1): not yet seen; 'seen' (Penny has noticed the tag); 'found'
-// (the reading was opened from the tag, with no Dot to say it); 'told'.
+// visit when Stamp is there. How far the story has got is kept on the device
+// (radio:story:v1): not yet seen; 'seen' (Vee has noticed the tag); 'found'
+// (the reading was opened from the tag, with no Stamp to say it); 'told'.
 //
-// Afterwards Penny only keeps time: one small hop at the top of each bar, the
+// Afterwards Vee only keeps time: one small hop at the top of each bar, the
 // same whatever is playing, so that it gives no opinion of a station. Nothing
 // anybody on this screen does says which station to keep.
 //
@@ -46,7 +46,7 @@
 // station kept is a label; what is measured about a loop, the model, and the
 // test of whether the model can really tell are in jam/taste-model.js. The
 // reading asks the question the piece asks before it shows any of that, and
-// leaves it open (README, "The question Penny's Radio asks"): nothing on this
+// leaves it open (README, "The question Vee's Radio asks"): nothing on this
 // screen answers it.
 //
 // One thing of the experiment's is on the face of the set, without a word: a
@@ -54,7 +54,7 @@
 // a log scale up to the ×20 that is significance, with a lamp beside it that
 // lights there. It moves after a station is kept and at no other time, and
 // nothing on the set shows what the model expects of the pair that is up (see
-// "The meter", below). Penny takes no notice of it.
+// "The meter", below). Vee takes no notice of it.
 //
 // Two things are done for the sake of the experiment and not of the radio. A
 // station cannot be kept until both have been listened to. And which of the
@@ -67,14 +67,14 @@ import { ask } from '/shared/ask.js';
 import { decode, encode } from './beat.js';
 import { LAYERS, ROWS, STEPS, createLoop } from './engine.js';
 import { arrange } from './form.js';
-import { claim as callPal } from '/penny/pal.js';
-import { ASK, G4, GASP, PLEASE, RELIEF, SIGH, THIS_WAY, WONDER, hasDot } from '/penny/penny.js';
+import { claim as callPal } from '/vee/pal.js';
+import { ASK, G4, GASP, PLEASE, RELIEF, SIGH, THIS_WAY, WONDER, hasStamp } from '/vee/vee.js';
 import { NEEDED, REIGN, TOP, WARMUP, begin, choose, fit, leanings, meter, pairVector, standing, startOver } from './taste-model.js';
 
 const KEY = 'jam:taste:v1';
 const TAUGHT_KEY = 'radio:taught:v1'; // it has been shown how, on this device
 const STORY_KEY = 'radio:story:v1'; // how far the story has got: nothing yet, 'seen', 'found' or 'told'
-const STUCK = [[G4, 0.1], [0, 0.14], [G4, 0.08]]; // Penny, trying to say it: two starts on one low note, and nothing
+const STUCK = [[G4, 0.1], [0, 0.14], [G4, 0.08]]; // Vee, trying to say it: two starts on one low note, and nothing
 const SLOTS = 5; // presets on the set
 const LISTEN_MS = 1500; // how long a side has to have been heard before a pick counts
 const SIDES = ['front', 'back'];
@@ -153,7 +153,7 @@ export function mount(root, life) {
   const el = {
     card: $('taste-card'), note: $('taste-note'), flip: $('taste-flip'), pick: $('taste-pick'), play: $('taste-play'),
     freq: $('radio-freq'), tag: $('radio-tag'), signal: $('radio-signal'), behind: $('taste-behind'), reading: root.querySelector('#taste-behind .taste-lab'),
-    presetsOpen: $('taste-presets-open'), presets: $('taste-presets'), presetsNone: $('presets-none'), dotTold: $('dot-told'),
+    presetsOpen: $('taste-presets-open'), presets: $('taste-presets'), presetsNone: $('presets-none'), stampTold: $('stamp-told'),
     lamps: [...root.querySelectorAll('#taste-presets .preset-lamps i')],
     picks: $('lab-picks'), called: $('lab-called'), habits: $('lab-habits'), coin: $('lab-coin'), stake: $('lab-stake'), meter: $('lab-meter'),
     carried: $('lab-carried'), carriedRow: $('lab-carried-row'),
@@ -432,11 +432,11 @@ export function mount(root, life) {
   const world = root.querySelector('.radio-world');
   const labTag = $('taste-behind-open');
   const label = root.querySelector('.gallery-label'); // the gallery's, on the plinth
-  const [dashEl, sign, orders, bubble, ray, aloud] = [$('radio-dash'), $('dash-sign'), $('dash-says'), $('dot-says'), $('radio-ray'), $('radio-story')];
+  const [dashEl, sign, orders, bubble, ray, aloud] = [$('radio-dash'), $('dash-sign'), $('dash-says'), $('stamp-says'), $('radio-ray'), $('radio-story')];
   const [cue, reticle] = [root.querySelector('.radio .cue'), root.querySelector('.radio .reticle')];
-  const withDot = hasDot(); // Dot is found after the walk (penny/dot.js): without it there is nobody to say what Penny means
-  const HOME = 0.2; // where Penny stands when nothing is going on
-  const pal = callPal(life, { x: HOME, height: 'low', mood: 'calm', dot: withDot });
+  const withStamp = hasStamp(); // Stamp is found after the walk (vee/stamp.js): without it there is nobody to say what Vee means
+  const HOME = 0.2; // where Vee stands when nothing is going on
+  const pal = callPal(life, { x: HOME, height: 'low', mood: 'calm', stamp: withStamp });
   const told = () => load(STORY_KEY) ?? null;
   const say$ = (text) => { aloud.textContent = text; }; // for a screen reader: what is happening, in words
   // do a thing over again from its start (a class that plays once), and take it off afterwards
@@ -561,10 +561,10 @@ export function mount(root, life) {
       point(pointing);
       life.setTimeout(() => { if (dash.on) dash.look('you'); }, 1000);
     }
-    // Penny, from under the edge: it watches that one; and while a station is being listened to, it listens
+    // Vee, from under the edge: it watches that one; and while a station is being listened to, it listens
     if (listening) pal.height('peek').mood('listening').look(null);
     else pal.height('peek').mood('unsure').look(dashEl);
-    pal.look(dashEl, 'dot');
+    pal.look(dashEl, 'stamp');
     lesson.timer = life.setTimeout(order, listening || (lesson.step === 'listen' && !started) ? 1600 : 3800);
   }
   // It comes to stand by the set, a while from now, and gives its order. (A scene like any other: if it is cut
@@ -572,8 +572,8 @@ export function mount(root, life) {
   function sendFor(after) {
     lesson.called = scene;
     run([
-      [after, () => { dash.arrive(); say$('An express letter in an attendant’s cap has come to stand by the radio, and hangs a sign over its label. Penny watches it from under the edge.'); }],
-      [260, () => { pal.height('peek').mood('unsure').look(dashEl); pal.look(dashEl, 'dot'); }],
+      [after, () => { dash.arrive(); say$('An express letter in an attendant’s cap has come to stand by the radio, and hangs a sign over its label. Vee watches it from under the edge.'); }],
+      [260, () => { pal.height('peek').mood('unsure').look(dashEl); pal.look(dashEl, 'stamp'); }],
       [540, order],
     ]);
   }
@@ -585,17 +585,17 @@ export function mount(root, life) {
     sendFor(900);
   }
 
-  // -- the tag, and what Penny does about it
-  const ring = () => once(labTag, 'shown', still ? 1400 : 720); // warm: Penny's
+  // -- the tag, and what Vee does about it
+  const ring = () => once(labTag, 'shown', still ? 1400 : 720); // warm: Vee's
   const glint = () => once(labTag, 'glint', 540); // cold: the lab's
-  // the fingertip of light, from Penny's seal to the tag
+  // the fingertip of light, from Vee's seal to the tag
   function throwAt(fast = false) {
     if (still) {
       ring();
       return;
     }
     const base = world.getBoundingClientRect();
-    const from = pal.penny.querySelector('.seal').getBoundingClientRect();
+    const from = pal.vee.querySelector('.seal').getBoundingClientRect();
     const to = labTag.querySelector('.lab-plate').getBoundingClientRect();
     const [fx, fy] = [from.left + from.width / 2 - base.left, from.top + from.height / 2 - base.top];
     const [tx, ty] = [to.left + to.width / 2 - base.left, to.top + to.height / 2 - base.top];
@@ -606,24 +606,24 @@ export function mount(root, life) {
     ], { duration: ms, easing: 'ease-in-out' });
     life.setTimeout(ring, ms - 40);
   }
-  // how long Penny takes to walk to x (penny/pal.js: half a second, and more the further it is)
+  // how long Vee takes to walk to x (vee/pal.js: half a second, and more the further it is)
   const walk = (x) => (still ? 0 : 500 + Math.abs(Math.max(0.12, Math.min(0.88, x)) - pal.x) * 1600);
   const upThere = () => ({ x: window.innerWidth * 0.92, y: 0 }); // the way that one went
   const goHome = () => [
-    [0, () => { pal.lean(0).mood('calm').look(null).goTo(HOME); pal.look(null, 'dot'); }],
+    [0, () => { pal.lean(0).mood('calm').look(null).goTo(HOME); pal.look(null, 'stamp'); }],
     [walk(HOME) + 100, () => { pal.settle('peek'); story.running = false; world.dataset.story = 'done'; }],
   ];
 
-  // It notices. First the label, which is words, and Penny cannot read; then the tag, which is a picture.
+  // It notices. First the label, which is words, and Vee cannot read; then the tag, which is a picture.
   function notice() {
     cut();
     story.running = true;
     world.dataset.story = 'noticed';
     if (told() === null) save(STORY_KEY, 'seen');
     run([
-      [0, () => { pal.mood('unsure').look(label); pal.look(label, 'dot'); say$('Penny looks at the label on the plinth, and cannot read it.'); }],
-      [1100, () => { glint(); say$('On the side of the radio hangs a tag with a flask on it. Penny has seen it.'); }],
-      [400, () => { pal.rise().mood('curious').look(labTag); pal.sing(GASP, 0.45); pal.look(labTag, 'dot'); }],
+      [0, () => { pal.mood('unsure').look(label); pal.look(label, 'stamp'); say$('Vee looks at the label on the plinth, and cannot read it.'); }],
+      [1100, () => { glint(); say$('On the side of the radio hangs a tag with a flask on it. Vee has seen it.'); }],
+      [400, () => { pal.rise().mood('curious').look(labTag); pal.sing(GASP, 0.45); pal.look(labTag, 'stamp'); }],
       [1000, () => pal.look(null)], // did you see?
       [500, () => pal.look(labTag)],
       [700, () => attempt(true)],
@@ -634,8 +634,8 @@ export function mount(root, life) {
     const under = pal.under(labTag);
     world.dataset.story = 'trying';
     run([
-      [0, () => { pal.mood('hopeful').goTo(under); say$('Penny goes to stand under the tag, and looks at you.'); }],
-      [walk(under) + 150, () => { pal.rise().look(labTag); pal.look(labTag, 'dot'); }],
+      [0, () => { pal.mood('hopeful').goTo(under); say$('Vee goes to stand under the tag, and looks at you.'); }],
+      [walk(under) + 150, () => { pal.rise().look(labTag); pal.look(labTag, 'stamp'); }],
       [450, () => { throwAt(); pal.sing(ASK, 0.5); }],
       [900, () => pal.look(null).gesture('hop')],
       ...(twice ? [
@@ -653,60 +653,60 @@ export function mount(root, life) {
   function cannot() {
     world.dataset.story = 'stuck';
     run([
-      [0, () => { pal.look(null).mood('holding').glow(1, 300); say$('Penny tries to say what it is, and cannot.'); }],
+      [0, () => { pal.look(null).mood('holding').glow(1, 300); say$('Vee tries to say what it is, and cannot.'); }],
       [150, () => pal.sing(STUCK, 0.35)],
       [650, () => { pal.mood('sad').gesture('sink').glow(0.1, 500); pal.sing(SIGH, 0.45); }],
-      [900, () => (withDot ? tell() : rest())],
+      [900, () => (withStamp ? tell() : rest())],
     ]);
   }
   // Nobody to say it for it. It rests there a while, tries once more, and goes back.
   function rest() {
     world.dataset.story = 'waiting';
     run([
-      [0, () => { pal.mood('unsure').look(labTag); say$('Penny cannot say what it is. The tag on the side of the radio can be pressed.'); }],
+      [0, () => { pal.mood('unsure').look(labTag); say$('Vee cannot say what it is. The tag on the side of the radio can be pressed.'); }],
       [5000, () => { pal.look(labTag); throwAt(); }],
       [900, () => pal.look(null)],
       [5200, () => {}],
       ...goHome(),
     ]);
   }
-  // It tells Dot: the one that left, the tag, you.
+  // It tells Stamp: the one that left, the tag, you.
   function tell() {
     world.dataset.story = 'telling';
     hush(true);
     run([
-      [0, () => { pal.mood('worried').look(pal.dot).lean(-1); pal.look(pal.penny, 'dot'); say$('Penny turns to Dot and hums: the one that left, the tag, you.'); }],
+      [0, () => { pal.mood('worried').look(pal.stamp).lean(-1); pal.look(pal.vee, 'stamp'); say$('Vee turns to Stamp and hums: the one that left, the tag, you.'); }],
       [450, () => { pal.look(upThere()); pal.sing(THIS_WAY, 0.55); }],
-      [1100, () => { pal.look(labTag); throwAt(); pal.sing(WONDER, 0.55); pal.look(labTag, 'dot'); }],
-      [380, () => pal.look(pal.penny, 'dot')], // (a glance at it, no more: Dot is listening to Penny)
-      [520, () => { pal.look(pal.dot).mood('pleading').gesture('hop'); pal.sing(PLEASE, 0.6); }],
+      [1100, () => { pal.look(labTag); throwAt(); pal.sing(WONDER, 0.55); pal.look(labTag, 'stamp'); }],
+      [380, () => pal.look(pal.vee, 'stamp')], // (a glance at it, no more: Stamp is listening to Vee)
+      [520, () => { pal.look(pal.stamp).mood('pleading').gesture('hop'); pal.sing(PLEASE, 0.6); }],
       [650, () => pal.look(null)], // tell them
-      [320, () => pal.look(pal.dot)],
-      [330, () => pal.gesture('nod', 'dot')], // Dot has it
+      [320, () => pal.look(pal.stamp)],
+      [330, () => pal.gesture('nod', 'stamp')], // Stamp has it
       [550, says],
     ]);
   }
-  // Dot says what Penny means.
+  // Stamp says what Vee means.
   const LINE = ['You’re part', 'of an', 'experiment.'];
   function says() {
     world.dataset.story = 'said';
     save(STORY_KEY, 'told');
     const word = (index, freq, dur) => () => {
       bubble.querySelectorAll('span:not(.sr-only)')[index]?.classList.add('said');
-      pal.gesture('nod', 'dot');
+      pal.gesture('nod', 'stamp');
       if (audio()) tone({ freq, dur, type: 'sine', gain: 0.1 }); // a bell for each, falling: a thing said comes down
     };
     run([
       [0, () => {
-        pal.lean(0).mood('holding').look(pal.dot);
-        pal.look(null, 'dot');
-        pal.gesture('start', 'dot');
+        pal.lean(0).mood('holding').look(pal.stamp);
+        pal.look(null, 'stamp');
+        pal.gesture('start', 'stamp');
         sfx('squeak');
-        if (!pal.inTheWay) pal.height('face'); // (so that Dot's mouth is above the edge)
+        if (!pal.inTheWay) pal.height('face'); // (so that Stamp's mouth is above the edge)
       }],
       [520, () => {
         // the whole line goes into the bubble at once (so it is read out once); how it arrives is only how it is shown
-        bubble.innerHTML = `<span class="sr-only">Dot says: </span>${LINE.map((part) => `<span>${part}</span>`).join(' ')}`;
+        bubble.innerHTML = `<span class="sr-only">Stamp says: </span>${LINE.map((part) => `<span>${part}</span>`).join(' ')}`;
         if (still) bubble.querySelectorAll('span').forEach((span) => span.classList.add('said'));
         placeBubble();
       }],
@@ -716,20 +716,20 @@ export function mount(root, life) {
       [1500, unasked],
     ]);
   }
-  // Beside Dot, on the side away from Penny, never off the screen, and never
-  // under Dot: Penny and Dot are in a layer above the page, so anything of
+  // Beside Stamp, on the side away from Vee, never off the screen, and never
+  // under Stamp: Vee and Stamp are in a layer above the page, so anything of
   // the page's that they overlap is hidden. It is as wide as the room there is.
   // And not over the gallery's label: it goes below it, over the floor, as far
   // as there is the room. (Its size is read as it is laid out, not as it is
   // drawn: it is drawn growing.)
   function placeBubble() {
     const base = world.getBoundingClientRect();
-    const dot = pal.dot.getBoundingClientRect();
-    const room = dot.left - base.left - 12 - 16; // from the edge of the screen to Dot, less a margin and the tail
+    const stamp = pal.stamp.getBoundingClientRect();
+    const room = stamp.left - base.left - 12 - 16; // from the edge of the screen to Stamp, less a margin and the tail
     bubble.style.maxWidth = `${Math.max(112, Math.round(room))}px`;
     const [wide, high] = [bubble.offsetWidth, bubble.offsetHeight];
-    const left = Math.max(12, dot.left - base.left - 16 - wide);
-    let top = Math.max(12, Math.min(dot.top - base.top + dot.height * 0.3 - high, base.height - high - 12));
+    const left = Math.max(12, stamp.left - base.left - 16 - wide);
+    let top = Math.max(12, Math.min(stamp.top - base.top + stamp.height * 0.3 - high, base.height - high - 12));
     const words = label.getBoundingClientRect();
     const [above, below] = [words.top - base.top - 6, words.bottom - base.top + 6];
     if (top < below && top + high > above) top = Math.max(12, Math.min(below, base.height - high - 8));
@@ -755,7 +755,7 @@ export function mount(root, life) {
       hush(false);
       return;
     }
-    pal.gesture('hop', 'dot');
+    pal.gesture('hop', 'stamp');
     ring();
     bubble.replaceChildren();
     openSheet();
@@ -763,24 +763,24 @@ export function mount(root, life) {
   // The reading opens at its top, with its title focused (autofocus), whatever was read of it last time.
   function openSheet() {
     notes();
-    el.dotTold.hidden = !(withDot && told() === 'told'); // Dot's line goes with you into the reading: the audio guide's stop
+    el.stampTold.hidden = !(withStamp && told() === 'told'); // Stamp's line goes with you into the reading: the audio guide's stop
     if (el.behind.open) return;
     el.reading.scrollTop = 0;
     el.behind.showModal();
     looked('reading');
   }
-  // The tag is pressed: you saw it. Whatever Penny was in the middle of, that is what it wanted.
+  // The tag is pressed: you saw it. Whatever Vee was in the middle of, that is what it wanted.
   labTag.addEventListener('click', () => {
     const wanted = story.running || told() === null || told() === 'seen';
     cut();
     bubble.replaceChildren();
-    if (withDot) save(STORY_KEY, 'told');
+    if (withStamp) save(STORY_KEY, 'told');
     else if (told() !== 'told') save(STORY_KEY, 'found');
     if (wanted && lesson.step === null) {
       story.running = true;
       ring();
       pal.rise().lean(0).mood('thrilled').look(null).gesture('jump').hearts(3);
-      pal.gesture('hop', 'dot');
+      pal.gesture('hop', 'stamp');
     }
     openSheet();
   });
@@ -790,7 +790,7 @@ export function mount(root, life) {
       if (!dash.on && lesson.called !== scene) sendFor(600);
       return;
     }
-    // (and if the tag cut short what was to come after the first station was kept, Penny goes back all the same)
+    // (and if the tag cut short what was to come after the first station was kept, Vee goes back all the same)
     if (story.running || world.dataset.story === 'said' || world.dataset.story === 'taken') run([[300, () => pal.mood('glad').look(null)], [500, () => {}], ...goHome()]);
   });
 
@@ -807,7 +807,7 @@ export function mount(root, life) {
         if (lesson.step === 'tune') {
           lesson.step = 'listen';
           if (dash.on) dash.tick(); // processed, not cheered
-          pal.look(null).gesture('nod'); // (Penny is on your side, whichever station it is)
+          pal.look(null).gesture('nod'); // (Vee is on your side, whichever station it is)
         } else if (lesson.step === 'listen' && bothHeard) {
           lesson.step = 'keep';
         }
@@ -834,17 +834,17 @@ export function mount(root, life) {
         life.setTimeout(() => { if (done()) dash.look('you'); }, 450);
         life.setTimeout(() => { if (done()) dash.leave(); }, 800);
         run([
-          [800, () => { pal.mood('surprised').look(upThere()); pal.look(upThere(), 'dot'); }],
+          [800, () => { pal.mood('surprised').look(upThere()); pal.look(upThere(), 'stamp'); }],
           [500, () => {
             if (told() === null) notice();
-            else if (told() === 'found' && withDot) again$();
+            else if (told() === 'found' && withStamp) again$();
             else run(goHome());
           }],
         ]);
       }
       return;
     }
-    if (story.running) return; // (Penny does not break off what it is telling you to nod at a station)
+    if (story.running) return; // (Vee does not break off what it is telling you to nod at a station)
     if (what === 'keep') {
       // it is glad of a station kept, the same every time, and gladder of a preset
       pal.rise().mood(saved ? 'thrilled' : 'glad').look(null).gesture(saved ? 'jump' : 'nod');
@@ -870,7 +870,7 @@ export function mount(root, life) {
     clearTimeout(lesson.timer);
     lesson.timer = life.setTimeout(() => { if (!story.running) pal.mood('calm').look(null).settle('peek'); }, 900);
   };
-  // The top of a bar: when nothing else is going on, Penny keeps time, the same whatever is playing.
+  // The top of a bar: when nothing else is going on, Vee keeps time, the same whatever is playing.
   story.beat = () => {
     if (lesson.step === null && !story.running && !still) pal.gesture('hop');
   };
@@ -889,7 +889,7 @@ export function mount(root, life) {
     story.opens = true;
     teach();
   };
-  // Somebody who found the tag before there was a Dot to say it, back with Dot: it is said now. They have read the sheet.
+  // Somebody who found the tag before there was a Stamp to say it, back with Stamp: it is said now. They have read the sheet.
   function again$() {
     cut();
     story.running = true;
@@ -1001,7 +1001,7 @@ export function mount(root, life) {
     if (picked && m.reached && litShown === false) {
       // The one moment it marks: a station kept has taken it to ×20. As the needle gets there the lamp
       // warms up and a soft glow spreads from it, once, with one low bell; the same for whoever it is and
-      // whatever was kept. (Penny gives no opinion of a station, and takes no notice of this either.)
+      // whatever was kept. (Vee gives no opinion of a station, and takes no notice of this either.)
       clearTimeout(lighting);
       mark(gauge, 'lighting', true);
       lighting = life.setTimeout(() => mark(gauge, 'lighting', false), 3400);
@@ -1039,7 +1039,7 @@ export function mount(root, life) {
   // Where the story is taken up, on arriving.
   if (told() === null) teach(); // not seen yet: all of it, from the one who shows how (even to somebody who knows how)
   else if (told() === 'seen') life.setTimeout(() => { if (!life.over && lesson.step === null) { story.running = true; attempt(false); } }, 1500);
-  else if (told() === 'found' && withDot) life.setTimeout(() => { if (!life.over) again$(); }, 1500);
+  else if (told() === 'found' && withStamp) life.setTimeout(() => { if (!life.over) again$(); }, 1500);
   else life.setTimeout(() => { if (!story.running) pal.mood('calm').look(null).settle('peek'); }, 1200);
 
   // The hand: a swipe across tunes to the other station; two taps close together keep this one.
@@ -1120,7 +1120,7 @@ export function mount(root, life) {
   const times = (value) => `×${value >= 10 ? value.toFixed(0) : value.toFixed(2)}`;
   const OUT = '<svg class="out" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13.5M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
   // (Nothing outside the reading follows how the experiment stands, but the meter on the set, which is the
-  // experiment's own: not the light, not the room, not Penny.)
+  // experiment's own: not the light, not the room, not Vee.)
   function notes() {
     const now = standing(state.trials, state.carried, state.restarts);
     el.picks.textContent = String(now.picks);
@@ -1135,7 +1135,7 @@ export function mount(root, life) {
     el.meter.setAttribute('aria-label', `The furthest the stake has got: ${times(Math.max(now.best, 1))}, of the ×${NEEDED} that is significant`);
     // Its caption says what is measured, and never answers anything: no "yes", no "not yet", nothing that waits for a
     // result as if it must come, and nothing that counts down. Set the same however it stands: no state is given more
-    // weight than another (README, "The question Penny's Radio asks").
+    // weight than another (README, "The question Vee's Radio asks").
     el.meter.classList.toggle('done', now.significant);
     if (now.significant) { // (it may have got there before the experiment was started over: once reached, it stays so)
       const where = now.reachedAt ? `at choice ${now.reachedAt}` : now.reached?.pick ? `at choice ${now.reached.pick}, before it was started over` : 'before it was started over';

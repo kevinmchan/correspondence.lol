@@ -283,7 +283,7 @@ export function twoWorlds(root, life, portal) {
   }
   // Whether something the page did changed what it looks like. (Every few seconds the room's poll puts back what is
   // already there: the same people, the same games. Copying the whole page again for that is all cost and no change.)
-  // (Nor is the night's hidden mark (penny/tags.js), put down and moved on its own clock once the page has settled
+  // (Nor is the night's hidden mark (vee/tags.js), put down and moved on its own clock once the page has settled
   // and again after a scroll: it is no part of the room. Where it lies, and its glint, are put on its twin in the copy
   // as they change (mirror, below); anything else of it the copy can do without for the length of a crossing.)
   const night = (node) => node?.nodeType === 1 && Boolean(node.closest('.tag-hidden'));

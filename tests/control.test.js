@@ -34,7 +34,7 @@ test('the browser suites are left out only when nothing but words is changed', (
   assert.equal(onlyWords(['README.md']), true);
   assert.equal(onlyWords(['README.md', 'CLAUDE.md']), true);
   assert.equal(onlyWords(['README.md', 'jam/taste.js']), false);
-  assert.equal(onlyWords(['tests/browser/penny.e2e.cjs']), false);
+  assert.equal(onlyWords(['tests/browser/vee.e2e.cjs']), false);
   assert.equal(onlyWords(['.github/workflows/pr-control.yml']), false);
   assert.equal(onlyWords([]), false, 'nothing changed is not known to be words');
   assert.equal(onlyWords(null), false, 'not known: run');
@@ -42,7 +42,7 @@ test('the browser suites are left out only when nothing but words is changed', (
 
 test('new test screens are asked only of a pull request that changes a page or a stylesheet of the app', () => {
   const same = { before: ['a', 'b'], after: ['a', 'b'], suites: passing };
-  assert.equal(verdict({ ...same, changed: ['tests/browser/penny.e2e.cjs', 'jam/taste.js', 'README.md'] }).passes, true, 'a check, a rule and the README');
+  assert.equal(verdict({ ...same, changed: ['tests/browser/vee.e2e.cjs', 'jam/taste.js', 'README.md'] }).passes, true, 'a check, a rule and the README');
   assert.match(verdict({ ...same, changed: ['jam/taste.js'] }).lines.join('\n'), /NOT ASKED: new test screens/);
   assert.equal(verdict({ ...same, changed: ['jam/taste.js', 'room/room.css'] }).passes, false, 'a stylesheet');
   assert.equal(verdict({ ...same, changed: ['index.html'] }).passes, false, 'a page');

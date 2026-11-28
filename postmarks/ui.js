@@ -16,9 +16,9 @@ import { isMusicOff, isMuted, play as sfx, setMusicOff, setMuted } from './sound
 import { avatar, openProfile } from '/shared/profile.js';
 import { BAR, ENERGY_KEY, held, played, read as readEnergy } from '/shared/energy.js';
 import { watchPresence } from '/shared/push.js';
-import { claim as callPal } from '/penny/pal.js';
-import { hide as hideTag } from '/penny/tags.js';
-import { ASK, GASP, LONGING, OOPS, SAG, THIS_WAY, TRILL, WONDER, YES, hasDot } from '/penny/penny.js';
+import { claim as callPal } from '/vee/pal.js';
+import { hide as hideTag } from '/vee/tags.js';
+import { ASK, GASP, LONGING, OOPS, SAG, THIS_WAY, TRILL, WONDER, YES, hasStamp } from '/vee/vee.js';
 
 // A game's screen. mount() puts it to work in `root`, a fresh copy of its
 // template; everything it starts ends with `life` (see shared/screen.js).
@@ -35,16 +35,16 @@ export function mount(root, life) {
   const $ = (id) => root.querySelector(`#${id}`);
   const { setTimeout, setInterval } = life; // timers that stop when the screen leaves
 
-  // --- Penny, and the map ---------------------------------------------------------
-  // The game looks the way the walk with Penny does (penny/walk.js): the board
-  // is a few lit districts of a much larger map, faint all round, and Penny
-  // stands at the bottom edge of the window, with Dot once Dot has been
-  // found. Penny has no part in the play here and gives nothing away: it is
+  // --- Vee, and the map ---------------------------------------------------------
+  // The game looks the way the walk with Vee does (vee/walk.js): the board
+  // is a few lit districts of a much larger map, faint all round, and Vee
+  // stands at the bottom edge of the window, with Stamp once Stamp has been
+  // found. Vee has no part in the play here and gives nothing away: it is
   // glad when a post is found, flinches at a miss, and feels how the game
   // ends. A race it takes as play: it is all for the start, as glad of a
   // finish that comes last as of one that comes first, pleased when a hint is
   // asked for, and not cast down when the hearts run out. It keeps low, out of the way of everything there is to press.
-  const pal = callPal(life, { x: 0.74, height: 'low', mood: 'calm', dot: hasDot(), colours: true });
+  const pal = callPal(life, { x: 0.74, height: 'low', mood: 'calm', stamp: hasStamp(), colours: true });
   let calming = null;
   const calm = (after) => {
     clearTimeout(calming);
@@ -52,7 +52,7 @@ export function mount(root, life) {
   };
   calm(600);
   // A pass phrase is the one place here where the story is: a letter somebody
-  // wrote, face down, and Penny cannot read. So it does there what you do for
+  // wrote, face down, and Vee cannot read. So it does there what you do for
   // it on the walk, the other way round: you cannot hear what is in a post,
   // and it listens for you; it cannot read what is on a card, and you read
   // for it. It looks the cards over when they are first put down. Each time
@@ -110,7 +110,7 @@ export function mount(root, life) {
   }
   life.on(window, 'resize', layMap);
   // One of the map's faint squares, away from the board, is not like the rest:
-  // a tag, hidden, for whoever notices it (penny/tags.js). Which square changes
+  // a tag, hidden, for whoever notices it (vee/tags.js). Which square changes
   // from game to game. It is not there while a race is being run.
   const hidden = hideTag(life, {
     main: map.parentElement,
@@ -819,7 +819,7 @@ export function mount(root, life) {
     if (!game || game.status !== 'playing') return;
     hint = findHint(game) ?? { kind: 'none', cells: [], because: [], text: 'Nothing left to work out.' };
     sfx('pick');
-    if (online?.mode === 'trial') { // asking for help in a race: Penny thinks that is a fine idea
+    if (online?.mode === 'trial') { // asking for help in a race: Vee thinks that is a fine idea
       pal.rise().mood('glad').look(null).gesture('nod');
       pal.sing(YES, 0.5);
       calm(1600);
@@ -1368,7 +1368,7 @@ export function mount(root, life) {
       accept(await rpc('postmarks_trial_start', { p_game: online.id, p_token: myToken() }));
       if (online.mode === 'trial') {
         sfx('start');
-        // a race, and Penny is all for it: this is a game, not a hurry
+        // a race, and Vee is all for it: this is a game, not a hurry
         pal.rise().mood('thrilled').look(null).gesture('wiggle');
         pal.sing(THIS_WAY, 0.6);
         calm(1500);

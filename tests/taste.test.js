@@ -328,7 +328,7 @@ test('×20 reached at any point of the one carried test stays reached: after sta
   assert.deepEqual([now.significant, now.reachedAt, now.reached, now.best, now.peak], [false, null, null, 9, 2]);
 });
 
-// The owner's own radio: saved on the device by Penny's Radio as it was on main (v1.1.58), before the meter and
+// The owner's own radio: saved on the device by Vee's Radio as it was on main (v1.1.58), before the meter and
 // before there were eight phantoms (tests/fixtures/radio-saved-v1.1.58.json, written by main's radio itself).
 const FIXTURE = JSON.parse(readFileSync(new URL('./fixtures/radio-saved-v1.1.58.json', import.meta.url), 'utf8'));
 // What jam/taste.js makes of a save when the radio comes up (restore()).

@@ -1,26 +1,26 @@
-// The pal: Penny at life size.
+// The pal: Vee at life size.
 //
-// The screen is a map seen from far above, and Penny is not on the map. Penny
+// The screen is a map seen from far above, and Vee is not on the map. Vee
 // stands at the bottom edge of the window, in the viewer's own space, as big
-// as a letter held up next to you, looking up at the map with you. Penny is
+// as a letter held up next to you, looking up at the map with you. Vee is
 // one layer over the whole app, not part of any screen: screens slide past,
-// Penny stays.
+// Vee stays.
 //
-// Penny cannot speak, so everything Penny has to say is a feeling, and Penny
+// Vee cannot speak, so everything Vee has to say is a feeling, and Vee
 // feels things hard. A mood sets its face and how it holds itself; a gesture
 // is one movement; it looks at things, leans towards them, walks along the
 // edge to stand under them, comes further up or ducks down; its seal glows
 // with how warm it is; and it hums. Where a screen asks for it, the feeling
-// goes further than Penny and colours the world it is looking at.
+// goes further than Vee and colours the world it is looking at.
 //
-// Penny sets out alone. Dot, a stamp, is found a quarter of the way through,
-// after the first places (penny/dot.js), and from then on stands tucked in
-// beside Penny.
+// Vee sets out alone. Stamp, a stamp, is found a quarter of the way through,
+// after the first places (vee/stamp.js), and from then on stands tucked in
+// beside Vee.
 //
-// A screen that wants Penny asks with claim(). Penny goes back under the edge
+// A screen that wants Vee asks with claim(). Vee goes back under the edge
 // when that screen has gone and no other has asked.
 
-import { createVoice } from './penny.js';
+import { createVoice } from './vee.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -49,7 +49,7 @@ const MOODS = {
   sleepy: { mouth: 'flat', eyes: 'closed', eye: 1, brow: 1.02, cheek: 0.4, glow: 0.05, idle: 'breathe', tilt: 0 },
 };
 
-// Penny feels things hard, and what it feels gets into what it sees. Where a
+// Vee feels things hard, and what it feels gets into what it sees. Where a
 // screen asks for it (the map does), its mood colours the world: a light the
 // colour of the feeling rises from where it stands, and for the strongest
 // feelings the map itself goes richer, or drains. Each is [the colour, how
@@ -70,14 +70,14 @@ const AIR = {
   sleepy: ['96 84 150', 0.16, 0.9, 0.97],
 };
 
-// How far up Penny comes: all of it standing on the edge; its whole face; its
+// How far up Vee comes: all of it standing on the edge; its whole face; its
 // eyes over it; the top of its flap only; or gone. Coming up is itself a
 // feeling, so it rests low and rises for what matters.
 const HEIGHTS = ['up', 'face', 'peek', 'low', 'gone'];
 const SHOWING = { up: 1, face: 0.81, peek: 0.68, low: 0.44, gone: 0 }; // how much of its drawing each leaves above the edge
 const GESTURES = ['hop', 'jump', 'shake', 'nod', 'wiggle', 'sink', 'start'];
 
-const PENNY = `
+const VEE = `
   <ellipse class="shade" cx="90" cy="78.6" rx="27" ry="3"/>
   <g class="lean"><g class="act">
     <path class="foot" d="M76 76.6 q4 -4 8 0z"/><path class="foot" d="M96 76.6 q4 -4 8 0z"/>
@@ -99,7 +99,7 @@ const PENNY = `
     </g>
   </g></g>`;
 
-const DOT = `
+const STAMP = `
   <ellipse class="shade" cx="33" cy="78.6" rx="15" ry="2.6"/>
   <g class="act"><g class="idle">
     <rect class="stamp" x="17" y="43" width="32" height="34" rx="3"/>
@@ -119,18 +119,18 @@ function build() {
   layer.className = 'pal';
   layer.dataset.height = 'gone';
   layer.setAttribute('aria-hidden', 'true');
-  const dot = document.createElementNS(SVG, 'svg');
-  dot.setAttribute('class', 'pal-dot');
-  dot.setAttribute('viewBox', '13 34 40 48');
-  dot.innerHTML = DOT;
-  const penny = document.createElementNS(SVG, 'svg');
-  penny.setAttribute('class', 'pal-penny');
-  penny.setAttribute('viewBox', '54 20 72 62');
-  penny.innerHTML = PENNY;
-  // the two of them stand together: where it goes along the edge, Dot goes, tucked in behind it
+  const stamp = document.createElementNS(SVG, 'svg');
+  stamp.setAttribute('class', 'pal-stamp');
+  stamp.setAttribute('viewBox', '13 34 40 48');
+  stamp.innerHTML = STAMP;
+  const vee = document.createElementNS(SVG, 'svg');
+  vee.setAttribute('class', 'pal-vee');
+  vee.setAttribute('viewBox', '54 20 72 62');
+  vee.innerHTML = VEE;
+  // the two of them stand together: where it goes along the edge, Stamp goes, tucked in behind it
   const stand = document.createElement('div');
   stand.className = 'pal-stand';
-  stand.append(dot, penny);
+  stand.append(stamp, vee);
   layer.append(stand);
   air = document.createElement('div');
   air.className = 'pal-air';
@@ -145,8 +145,8 @@ function build() {
 
   // A change of screen. A field that was being typed in may have gone with
   // the old screen without ever saying it had lost the focus, so that is
-  // looked at afresh. And a screen that has not asked for Penny does not get
-  // it: Penny is gone as soon as that screen arrives, and the screen before
+  // looked at afresh. And a screen that has not asked for Vee does not get
+  // it: Vee is gone as soon as that screen arrives, and the screen before
   // has no more say, though it takes a moment longer to finish leaving.
   window.addEventListener('screen', (event) => {
     typing = field(document.activeElement);
@@ -182,7 +182,7 @@ function build() {
 }
 
 // What of the page can be pressed: it keeps out of its way. (Not a hidden
-// tag, penny/tags.js, which is nothing it knows about: where it stands over
+// tag, vee/tags.js, which is nothing it knows about: where it stands over
 // one, it is simply in front of it.)
 const PRESSABLE = 'a[href], button:not([disabled]):not(.tag-hidden), input, textarea, select, summary, label';
 // The thing of the page's under a point of the window, if it can be pressed.
@@ -192,8 +192,8 @@ const beneath = (x, y) => document.elementsFromPoint(x, y).find((element) => !el
 // edge to that right one, for a screen on which it steps about. `most`: how
 // much of a thing may be under it, as a share of that thing, before it counts;
 // by default any of it does.)
-function crowded(penny, share, span = null, most = 0) {
-  const at = penny.getBoundingClientRect();
+function crowded(vee, share, span = null, most = 0) {
+  const at = vee.getBoundingClientRect();
   const box = span ? { left: span[0], right: span[1], width: at.width, height: at.height } : at;
   const lift = parseFloat(getComputedStyle(layer).scrollMarginBottom) || 0; // how far an iPhone's home bar lifts it (pal.css measures that)
   const top = window.innerHeight - lift - box.height * share;
@@ -214,19 +214,19 @@ const again = (element, name, all) => {
 
 // Ask for the pal, for as long as `life` lasts. Returns the handle the screen
 // moves it with. Options: where it starts (x: 0 to 1 across the window;
-// height: one of HEIGHTS), its first mood, and whether Dot is with it.
-export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = false, colours = false } = {}) {
+// height: one of HEIGHTS), its first mood, and whether Stamp is with it.
+export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', stamp = false, colours = false } = {}) {
   const root = layer ?? build();
-  const penny = root.querySelector('.pal-penny');
-  const dotEl = root.querySelector('.pal-dot');
-  const seal = penny.querySelector('.seal');
+  const vee = root.querySelector('.pal-vee');
+  const stampEl = root.querySelector('.pal-stamp');
+  const seal = vee.querySelector('.seal');
   const mine = () => owner === life;
-  const dotHere = () => !root.classList.contains('alone'); // until Dot is found there is nothing of Dot's to move
-  // Dot where it belongs, at its own size: whatever an arrival left on it is taken off.
-  const settleDot = () => {
-    dotEl.getAnimations().forEach((flight) => flight.cancel());
-    dotEl.style.transform = '';
-    dotEl.style.zIndex = '';
+  const stampHere = () => !root.classList.contains('alone'); // until Stamp is found there is nothing of Stamp's to move
+  // Stamp where it belongs, at its own size: whatever an arrival left on it is taken off.
+  const settleStamp = () => {
+    stampEl.getAnimations().forEach((flight) => flight.cancel());
+    stampEl.style.transform = '';
+    stampEl.style.zIndex = '';
   };
   owner = life;
   const world = document.documentElement;
@@ -256,12 +256,12 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
   const place = () => {
     root.style.setProperty('--x', at);
     air.style.setProperty('--x', at);
-    root.classList.toggle('dot-right', at < 0.34); // Dot keeps to its left unless there is no room there
+    root.classList.toggle('stamp-right', at < 0.34); // Stamp keeps to its left unless there is no room there
   };
 
   const handle = {
-    penny,
-    dot: dotEl,
+    vee,
+    stamp: stampEl,
     voice,
     get mine() { return mine(); },
     get x() { return at; },
@@ -294,10 +294,10 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
       root.style.setProperty('--glow', Math.max(0, Math.min(1, level)));
       return handle;
     },
-    // One movement, of its or (who: 'dot') Dot's.
-    gesture(name, who = 'penny') {
-      if (!mine() || !GESTURES.includes(name) || (who === 'dot' && !dotHere())) return handle;
-      again((who === 'dot' ? dotEl : penny).querySelector('.act'), name, GESTURES);
+    // One movement, of its or (who: 'stamp') Stamp's.
+    gesture(name, who = 'vee') {
+      if (!mine() || !GESTURES.includes(name) || (who === 'stamp' && !stampHere())) return handle;
+      again((who === 'stamp' ? stampEl : vee).querySelector('.act'), name, GESTURES);
       return handle;
     },
     height(name) {
@@ -307,12 +307,12 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
     // Come up to be seen: all the way if that covers nothing there is to
     // press, otherwise only as far as its eyes.
     rise() {
-      return handle.height(crowded(penny, SHOWING.up) ? 'peek' : 'up');
+      return handle.height(crowded(vee, SHOWING.up) ? 'peek' : 'up');
     },
     // Go back to waiting, at `name` if that covers nothing there is to press,
     // and otherwise ducked down to the top of its flap.
     settle(name = 'peek') {
-      return handle.height(crowded(penny, SHOWING[name]) ? 'low' : name);
+      return handle.height(crowded(vee, SHOWING[name]) ? 'low' : name);
     },
     // As far up as it can come, of the heights named (the highest first),
     // with no more than half of anything there is to press under it: what
@@ -323,14 +323,14 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
     // edge it stands on that screen, as [from, to] across the window;
     // without it, where it is standing now.
     clear(names, between = null) {
-      const half = penny.getBoundingClientRect().width / 2;
+      const half = vee.getBoundingClientRect().width / 2;
       const middle = (x) => Math.max(half + 4, Math.min(window.innerWidth - half - 4, x * window.innerWidth)); // (as pal.css keeps it on the screen)
       const span = between && [middle(between[0]) - half, middle(between[1]) + half];
-      return handle.height(names.find((name) => !crowded(penny, SHOWING[name], span, 0.5)) ?? 'gone');
+      return handle.height(names.find((name) => !crowded(vee, SHOWING[name], span, 0.5)) ?? 'gone');
     },
     // Whether it is over something of the page's at the height it is at.
     get inTheWay() {
-      return crowded(penny, SHOWING[root.dataset.height] ?? 0);
+      return crowded(vee, SHOWING[root.dataset.height] ?? 0);
     },
     // Walk along the edge to stand at x (0 to 1 across the window).
     goTo(to) {
@@ -341,9 +341,9 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
       if (far < 0.01) return handle;
       const ms = still ? 0 : 500 + far * 1600;
       root.style.setProperty('--walk', `${ms}ms`);
-      penny.classList.add('walking');
+      vee.classList.add('walking');
       clearTimeout(walking);
-      walking = setTimeout(() => penny.classList.remove('walking'), ms);
+      walking = setTimeout(() => vee.classList.remove('walking'), ms);
       place();
       return handle;
     },
@@ -353,13 +353,13 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
       return (box.left + box.width / 2) / window.innerWidth;
     },
     // Look at a point of the window, an element, or (nothing given) the viewer.
-    look(target, who = 'penny') {
-      if (!mine() || (who === 'dot' && !dotHere())) return handle;
+    look(target, who = 'vee') {
+      if (!mine() || (who === 'stamp' && !stampHere())) return handle;
       if (target instanceof Element && !target.isConnected) return handle; // something that has since gone from the page
-      const eyes = eyesOf(who === 'dot' ? dotEl : penny);
+      const eyes = eyesOf(who === 'stamp' ? stampEl : vee);
       if (!target) {
         eyes.style.translate = '0px 0px';
-        if (who === 'penny') root.style.setProperty('--lean', '0deg');
+        if (who === 'vee') root.style.setProperty('--lean', '0deg');
         return handle;
       }
       const box = target instanceof Element ? target.getBoundingClientRect() : { left: target.x, top: target.y, width: 0, height: 0 };
@@ -370,7 +370,7 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
       const reach = Math.min(1, far / 90); // something close by needs only a small glance
       eyes.style.translate = `${(dx / far) * 2.3 * reach}px ${(dy / far) * 1.7 * reach}px`;
       // and it leans a little towards it
-      if (who === 'penny') root.style.setProperty('--lean', `${Math.max(-6, Math.min(6, (dx / window.innerWidth) * 16))}deg`);
+      if (who === 'vee') root.style.setProperty('--lean', `${Math.max(-6, Math.min(6, (dx / window.innerWidth) * 16))}deg`);
       return handle;
     },
     // Lean to one side (-1 left, 1 right, 0 upright), without looking there.
@@ -387,36 +387,36 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
     sing(phrase, level, options) {
       return voice.sing(phrase, level, options);
     },
-    // Dot, found. It comes out of a place on the map (`from`, a rectangle of
+    // Stamp, found. It comes out of a place on the map (`from`, a rectangle of
     // the window) as small as the map is, waits there a moment, and then
     // crosses over to stand beside it, life size. From then on it is with
     // it. Resolves when it has landed.
     async arrive(from, linger = 1200) {
       if (!mine()) return;
-      settleDot(); // (an arrival may have been cut short before, by the screen being left)
+      settleStamp(); // (an arrival may have been cut short before, by the screen being left)
       root.classList.remove('alone');
       if (still) return;
-      const box = dotEl.getBoundingClientRect();
+      const box = stampEl.getBoundingClientRect();
       const scale = Math.max(0.12, (from.width * 0.72) / box.width);
       const dx = from.left + from.width / 2 - (box.left + box.width / 2);
       const dy = from.top + from.height / 2 - (box.top + box.height / 2);
       const small = `translate(${dx}px, ${dy}px) scale(${scale})`;
-      dotEl.style.transform = small;
-      dotEl.style.zIndex = 2; // over it, until it has come down beside it
+      stampEl.style.transform = small;
+      stampEl.style.zIndex = 2; // over it, until it has come down beside it
       await new Promise((done) => life.setTimeout(done, linger));
-      const flight = dotEl.animate([
+      const flight = stampEl.animate([
         { transform: small },
         { transform: `translate(${dx * 0.45}px, ${dy * 0.5 - 46}px) scale(${(scale + 1) / 2})`, offset: 0.5 },
         { transform: 'none' },
       ], { duration: 950, easing: 'cubic-bezier(0.5, 0, 0.6, 1)' });
-      dotEl.style.transform = '';
+      stampEl.style.transform = '';
       await flight.finished.catch(() => {});
-      dotEl.style.zIndex = '';
+      stampEl.style.zIndex = '';
     },
     // Hearts rising from one of them.
-    hearts(n = 1, who = 'penny') {
-      if (!mine() || still || (who === 'dot' && !dotHere())) return handle;
-      const box = (who === 'dot' ? dotEl : penny).getBoundingClientRect();
+    hearts(n = 1, who = 'vee') {
+      if (!mine() || still || (who === 'stamp' && !stampHere())) return handle;
+      const box = (who === 'stamp' ? stampEl : vee).getBoundingClientRect();
       for (let i = 0; i < n; i++) {
         const heart = document.createElement('span');
         heart.className = 'pal-heart';
@@ -429,11 +429,11 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
       }
       return handle;
     },
-    // What a tap on it, or on Dot, does while this screen has it.
+    // What a tap on it, or on Stamp, does while this screen has it.
     // (Where something of the page's can be pressed under it, the tap never
     // gets here: it goes to that instead. See build().)
-    onTap(run, who = 'penny') {
-      (who === 'dot' ? dotEl : penny).addEventListener('click', (event) => {
+    onTap(run, who = 'vee') {
+      (who === 'stamp' ? stampEl : vee).addEventListener('click', (event) => {
         if (mine()) run(event);
       }, { signal: ending.signal });
       return handle;
@@ -444,19 +444,19 @@ export function claim(life, { x = 0.7, height = 'peek', mood = 'calm', dot = fal
   life.onEnd(() => {
     ending.abort();
     clearTimeout(walking);
-    penny.classList.remove('walking'); // (or it would go on rocking on the next screen, and nothing else could move it)
+    vee.classList.remove('walking'); // (or it would go on rocking on the next screen, and nothing else could move it)
   });
 
-  root.classList.toggle('alone', !dot);
+  root.classList.toggle('alone', !stamp);
   if (!colours) uncolour();
   document.documentElement.classList.add('has-pal');
   life.onEnd(() => { if (owner === null) document.documentElement.classList.remove('has-pal'); });
   root.classList.toggle('typing', typing);
   root.style.setProperty('--walk', '0ms');
-  penny.classList.remove('walking');
-  settleDot();
+  vee.classList.remove('walking');
+  settleStamp();
   place();
-  handle.mood(mood).look(null).look(null, 'dot');
+  handle.mood(mood).look(null).look(null, 'stamp');
   root.style.setProperty('--lean', '0deg');
   root.dataset.height = height;
   return handle;

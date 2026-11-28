@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { countSolutions } from '../postmarks/game.js';
-import { GREEN, MAP, certain, crossedBy, inGreen, isPost } from '../penny/caught.js';
+import { GREEN, MAP, certain, crossedBy, inGreen, isPost } from '../vee/caught.js';
 
-// The map Dot is caught in (penny/dot.js): a fair game of Postmarks, and an easy one.
+// The map Stamp is caught in (vee/stamp.js): a fair game of Postmarks, and an easy one.
 
 const districts = MAP.regions.map((region) => [...new Set(MAP.regions)].indexOf(region));
 
@@ -29,7 +29,7 @@ test('it is easy: one square is certain from the start, and every post after it 
     order.push(sure[0]);
   }
   assert.equal(certain([]).length, 1, 'one place to begin');
-  assert.equal(order.findIndex(inGreen), 1, 'Dot is freed part of the way through');
+  assert.equal(order.findIndex(inGreen), 1, 'Stamp is freed part of the way through');
   assert.equal(MAP.regions.filter((region) => region === GREEN).length, 5);
 });
 

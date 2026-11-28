@@ -13,7 +13,7 @@
 //      new state to put on a phone, and goes in on its passing runs (the
 //      owner's choice, 25 November 2026). What it takes away still counts: a
 //      pull request may not leave fewer test screens than it found.
-//   2. PASSING RUNS. The three suites pass: the unit tests (npm test), Penny in
+//   2. PASSING RUNS. The three suites pass: the unit tests (npm test), Vee in
 //      a browser (npm run e2e) and the app on a mini (npm run e2e:mini). A
 //      browser that is missing is a failure here, not a skip.
 //
@@ -50,7 +50,7 @@ const LABEL = 'test-exception';
 const RULES = { screens: 'no new test screens', tests: 'failing tests' };
 const SUITES = [
   { key: 'unit', name: 'the unit tests', command: ['npm', 'test'] },
-  { key: 'e2e', name: 'Penny in a browser', command: ['npm', 'run', 'e2e'], browser: true },
+  { key: 'e2e', name: 'Vee in a browser', command: ['npm', 'run', 'e2e'], browser: true },
   { key: 'mini', name: 'the app on an iPhone mini', command: ['npm', 'run', 'e2e:mini'], browser: true },
 ];
 

@@ -1,9 +1,9 @@
-// The map Dot is caught in (penny/dot.js): a small game of Postmarks, the
+// The map Stamp is caught in (vee/stamp.js): a small game of Postmarks, the
 // game the app is (the owner, 28 November 2026: "The easy game is the Queens
 // puzzle game"). No page here, only data and arithmetic, so the tests can run it.
 //
 // It is played by all the rules of the game: one post in each colour, each
-// row and each column, and no two posts touching. Dot is caught in its green,
+// row and each column, and no two posts touching. Stamp is caught in its green,
 // and is freed when the green post is found; the way back out of the portal
 // opens only when the whole map is solved (the owner: "Release Dot on green
 // but the whole puzzle needs to be solved to release the portal back out").

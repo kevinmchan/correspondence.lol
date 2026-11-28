@@ -54,7 +54,7 @@ const PRESS = 44; // the least a thing to press may be, each way
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // Half a bar of energy: what it takes for Marcus Pell's reel to be in the feed (shared/energy.js).
 const HALF_A_BAR = { 'correspondence:energy:v1': { earned: 35, spent: 0, boards: [] } };
-// His reel, a line at a time, as far as `n` (penny/reel.js: not quicker than a line can start).
+// His reel, a line at a time, as far as `n` (vee/reel.js: not quicker than a line can start).
 async function lines(page, n) {
   await page.locator('.reel').focus();
   for (let i = 0; i < n; i += 1) {
@@ -130,10 +130,10 @@ async function states() {
   const beats = ['Morning', 'A beat with rather a long name to it', 'Three'].map((name, i) => ({ name, code: encode(randomBeat(random)), at: 1795000000000 + i }));
   const played = { 'postmarks:howto-solo:v1': true };
   // the radio: what of the set must be wholly on the screen, and the gallery's label on its plinth; somebody who has heard
-  // its story out; somebody who has found Dot
-  const SET = ['.radio .body', '.radio .antenna', '.radio .handle', '.radio .feet', '.radio .lab-plate', '#radio-meter', '.penny-back', '#taste-behind-open', '.plinth .gallery-label'];
+  // its story out; somebody who has found Stamp
+  const SET = ['.radio .body', '.radio .antenna', '.radio .handle', '.radio .feet', '.radio .lab-plate', '#radio-meter', '.vee-back', '#taste-behind-open', '.plinth .gallery-label'];
   const told = { 'radio:taught:v1': true, 'radio:story:v1': 'told' };
-  const withDot = { 'penny:dot:v1': true, 'penny:walked:v1': true };
+  const withStamp = { 'vee:stamp:v1': true, 'vee:walked:v1': true };
   // ...and a radio on which a station has been kept five times running, twice over: two presets (packed as jam/taste.js keeps it)
   const { FEATURES, begin, choose, features, standing } = await import('../../jam/taste-model.js');
   const radio = begin(random);
@@ -237,7 +237,7 @@ async function states() {
     // Still being built: a stamp in the top left corner with a sleepy cone on it, opposite the face, and clear of it and of the title.
     { name: 'home, under construction, the cone in its corner, in the dark', screen: 'home', at: '/', storage: { ...ACCOUNT, 'correspondence:theme:v1': 'dark' }, ready: '#menu, .feed-item, #feed-empty',
       then: coneClear },
-    // (Play at the head of the page, the face in its corner, and the portal at its foot beside Penny: the lobby with a street of rooms is the longest the page gets)
+    // (Play at the head of the page, the face in its corner, and the portal at its foot beside Vee: the lobby with a street of rooms is the longest the page gets)
     { name: 'home, the lobby, at its foot', screen: 'home', at: '/', storage: STREET, ready: '#rooms .street li', then: (page) => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)), settle: '#portal' },
     { name: 'home, the feed with things waiting', screen: 'home', at: '/', storage: ACCOUNT, server: rooms(GAMES), ready: '.feed-item' },
     { name: 'home, the feed with nothing waiting', screen: 'home', at: '/', storage: ACCOUNT, server: rooms([]), ready: '#feed-empty:not([hidden])' },
@@ -392,52 +392,54 @@ async function states() {
     { name: 'the game, together, what is particular to it', screen: 'game', at: `/postmarks/?game=${TOGETHER_ID}`, storage: ACCOUNT, server: together, ready: 'dialog.together[open]' },
     { name: 'the game, together, energy beside the turn', screen: 'game', at: `/postmarks/?game=${TOGETHER_ID}`, storage: { ...ACCOUNT, 'postmarks:howto:v1': TOGETHER_ID }, server: together, ready: '#energy:not([hidden])' },
     { name: 'the game, how to play', screen: 'game', at: '/postmarks/', ready: 'dialog.howto[open]' },
-    { name: 'the walk, the first place', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 0 }, ready: '#walk-board .cell', whole: ['#walk-board', '.penny-back'] },
-    // Where Dot is found (penny/dot.js): the lamp to tap; the small map, Dot caught in its green, then free, then the map solved; Dot's words as subtitles,
-    // under the sign Dot has read; Penny at the glass, to be pushed back; and the dark at the end, with the portal on.
-    { name: 'where Dot is found, the lamp', screen: 'dot', at: '/?dot', ready: '.dot-stage', settle: '#dot-lamp:not([hidden])', wait: 25000, whole: ['.office-door', '#dot-lamp'] },
-    { name: 'where Dot is found, the map, Dot caught in its green', screen: 'dot', at: '/?dot&at=inside', ready: '#dot-board .cell', whole: ['.office-door', '#dot-board', '.dot-exit', '.dot-caught'] },
-    { name: 'where Dot is found, the map, Dot free', screen: 'dot', at: '/?dot&at=inside', ready: '#dot-board .cell',
-      then: async (page) => { for (const cell of [21, 12]) { await page.locator('#dot-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); } }, settle: '.dot-caught.out', wait: 8000, whole: ['.office-door', '#dot-board', '.dot-exit', '.dot-caught'] },
-    { name: 'where Dot is found, the map solved, the way out open', screen: 'dot', at: '/?dot&at=inside', ready: '#dot-board .cell',
-      then: async (page) => { for (const cell of [21, 12, 3, 5, 19]) { await page.locator('#dot-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); } }, settle: '.dot-exit.open', wait: 8000, whole: ['.office-door', '.dot-exit'] },
-    { name: 'where Dot is found, Dot reads the sign', screen: 'dot', at: '/?dot&at=out', ready: '.dot-stage', settle: '.d-sign.read', wait: 40000, whole: ['.office-door'] },
-    { name: 'where Dot is found, Dot speaking', screen: 'dot', at: '/?dot&at=address', ready: '.dot-stage', settle: '#dot-sub span.said', wait: 15000, whole: ['.office-door', '#dot-sub'] },
-    { name: 'where Dot is found, Penny at the glass', screen: 'dot', at: '/?dot&at=fight', ready: '.dot-stage', settle: '#dot-fend:not([hidden])', wait: 15000, whole: ['.office-door', '#dot-fend'] },
-    { name: 'where Dot is found, the end: a portal on', screen: 'dot', at: '/?dot&at=address', ready: '.dot-stage', settle: '#dot-portal:not([hidden])', wait: 20000, whole: ['#dot-portal'] },
-    { name: 'the walk, the last place, with Dot', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 4, 'penny:dot:v1': true, 'penny:walked:v1': true }, ready: '#walk-board .cell', whole: ['#walk-board', '.penny-back', '#walk-down'] },
-    // The introduction (penny/hello.js): Penny alone at first, going through what it feels, and with one feeling held; behind the mailbox; up against the glass, bigger than the screen; and the
-    // portal, once Penny has gone through it, which is then the one thing there is to press.
-    { name: 'the introduction, at first: Penny alone, going through what it feels', screen: 'hello', at: '/?hello', ready: '#hello-penny:not([hidden])', whole: ['.office-door', '#hello-penny'] },
-    { name: 'the introduction, at first, one feeling held: excited', screen: 'hello', at: '/?hello&emote=excited', ready: '#hello-penny:not([hidden])', wait: 4000, whole: ['.office-door', '#hello-penny'] },
+    { name: 'the walk, the first place', screen: 'walk', at: '/?walk', storage: { 'vee:place:v1': 0 }, ready: '#walk-board .cell', whole: ['#walk-board', '.vee-back'] },
+    // Where Stamp is found (vee/stamp.js): the lamp to tap; the small map, Stamp caught in its green, then free, then the map solved; Stamp's words as subtitles,
+    // under the sign Stamp has read; Vee at the glass, to be pushed back; and the dark at the end, with the portal on.
+    { name: 'where Stamp is found, the jar of wind', screen: 'stamp', at: '/?stamp', ready: '.stamp-stage', settle: '#stamp-lamp:not([hidden])', wait: 25000, whole: ['.office-door', '#stamp-lamp'] },
+    { name: 'where Stamp is found, the map, Stamp caught in its green', screen: 'stamp', at: '/?stamp&at=inside', ready: '#stamp-board .cell', whole: ['.office-door', '#stamp-board', '.stamp-exit'] },
+    { name: 'where Stamp is found, the map, Stamp uncovered: the reveal', screen: 'stamp', at: '/?stamp&at=inside&reveal=hold', ready: '#stamp-board .cell',
+      then: async (page) => { for (const cell of [21, 12]) { await page.locator('#stamp-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); } }, settle: '.stamp-reveal.pose', wait: 8000, whole: ['.office-door'] },
+    { name: 'where Stamp is found, the map, Stamp free', screen: 'stamp', at: '/?stamp&at=inside', ready: '#stamp-board .cell',
+      then: async (page) => { for (const cell of [21, 12]) { await page.locator('#stamp-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); } }, settle: '.stamp-caught.out', wait: 8000, whole: ['.office-door', '#stamp-board', '.stamp-exit', '.stamp-caught'] },
+    { name: 'where Stamp is found, the map solved, the way out open', screen: 'stamp', at: '/?stamp&at=inside', ready: '#stamp-board .cell',
+      then: async (page) => { for (const cell of [21, 12, 3, 5, 19]) { await page.locator('#stamp-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); if (cell === 12) await page.waitForSelector('.stamp-caught.out', { timeout: 8000 }); } }, settle: '.stamp-exit.open', wait: 8000, whole: ['.office-door', '.stamp-exit'] },
+    { name: 'where Stamp is found, Stamp reads the sign', screen: 'stamp', at: '/?stamp&at=out', ready: '.stamp-stage', settle: '.d-sign.read', wait: 40000, whole: ['.office-door'] },
+    { name: 'where Stamp is found, Stamp speaking', screen: 'stamp', at: '/?stamp&at=address', ready: '.stamp-stage', settle: '#stamp-sub span.said', wait: 15000, whole: ['.office-door', '#stamp-sub'] },
+    { name: 'where Stamp is found, Vee at the glass', screen: 'stamp', at: '/?stamp&at=fight', ready: '.stamp-stage', settle: '#stamp-fend:not([hidden])', wait: 15000, whole: ['.office-door', '#stamp-fend'] },
+    { name: 'where Stamp is found, the end: a portal on', screen: 'stamp', at: '/?stamp&at=address', ready: '.stamp-stage', settle: '#stamp-portal:not([hidden])', wait: 20000, whole: ['#stamp-portal'] },
+    { name: 'the walk, the last place, with Stamp', screen: 'walk', at: '/?walk', storage: { 'vee:place:v1': 4, 'vee:stamp:v1': true, 'vee:walked:v1': true }, ready: '#walk-board .cell', whole: ['#walk-board', '.vee-back', '#walk-down'] },
+    // The introduction (vee/hello.js): Vee alone at first, going through what it feels, and with one feeling held; behind the mailbox; up against the glass, bigger than the screen; and the
+    // portal, once Vee has gone through it, which is then the one thing there is to press.
+    { name: 'the introduction, at first: Vee alone, going through what it feels', screen: 'hello', at: '/?hello', ready: '#hello-vee:not([hidden])', whole: ['.office-door', '#hello-vee'] },
+    { name: 'the introduction, at first, one feeling held: excited', screen: 'hello', at: '/?hello&emote=excited', ready: '#hello-vee:not([hidden])', wait: 4000, whole: ['.office-door', '#hello-vee'] },
     // (and early on, for a blink, something breaks through the screen: the glimpse, held to be looked at)
-    { name: 'the introduction, at first, the glimpse', screen: 'hello', at: '/?hello&glimpse=hold', ready: '.hello.glimpse', whole: ['.office-door', '#hello-penny'] },
+    { name: 'the introduction, at first, the glimpse', screen: 'hello', at: '/?hello&glimpse=hold', ready: '.hello.glimpse', whole: ['.office-door', '#hello-vee'] },
     // The profile sheet, part way through the story: the way to start it over at its foot; and the question asked before.
-    { name: 'the profile, with the story begun: start it over', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'slow' }, ready: '#me-edit',
+    { name: 'the profile, with the story begun: start it over', screen: 'home', at: '/', storage: { ...ACCOUNT, 'vee:story:v1': 'slow' }, ready: '#me-edit',
       small: [['^input$', 'a switch is drawn 46 by 27, but it sits in a label that is the whole row of its setting, and a touch anywhere on the row turns it', 27],
         ['^button "([^\\x00-\\x7F]+|Coral|Marigold|Leaf|Teal|Sky|Indigo|Orchid|Clay)"$', 'the faces and the colours to choose from, eight to a row across the sheet: 33 each on a mini (the sheet had no test screen before this one; making them 44 is a change of the sheet\'s own, not this one\'s)', 33]],
       then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#me-edit').click(); await page.waitForSelector('dialog.profile[open]'); await page.evaluate(() => { const d = document.querySelector('dialog.profile'); d.scrollTop = d.scrollHeight; }); }, settle: '#story-again' },
-    { name: 'the profile, starting the story over: asked first', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'slow' }, ready: '#me-edit',
+    { name: 'the profile, starting the story over: asked first', screen: 'home', at: '/', storage: { ...ACCOUNT, 'vee:story:v1': 'slow' }, ready: '#me-edit',
       then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#me-edit').click(); await page.locator('#story-again').click(); }, settle: 'dialog.ask[open]' },
     // How the story is reached (README): play part way through it goes on with it; the portal goes back to the beginning.
-    { name: 'home, part way through the story: play goes on with it', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'slow' }, ready: '#play[href="/?slow"]:not([hidden])' },
+    { name: 'home, part way through the story: play goes on with it', screen: 'home', at: '/', storage: { ...ACCOUNT, 'vee:story:v1': 'slow' }, ready: '#play[href="/?slow"]:not([hidden])' },
     { name: 'the introduction, come to through the portal on the home page', screen: 'hello', at: '/', ready: '#portal',
-      then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#portal').click({ force: true }); }, settle: '#hello-penny:not([hidden])', whole: ['.office-door', '#hello-penny'] },
-    { name: 'the introduction, behind the mailbox', screen: 'hello', at: '/?hello&at=street', ready: '.hello-far .h-penny', whole: ['.office-door'] },
-    { name: 'the introduction, up against the glass', screen: 'hello', at: '/?hello&at=glass', ready: '.h-penny.pressed', whole: ['.office-door'] },
+      then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#portal').click({ force: true }); }, settle: '#hello-vee:not([hidden])', whole: ['.office-door', '#hello-vee'] },
+    { name: 'the introduction, behind the mailbox', screen: 'hello', at: '/?hello&at=street', ready: '.hello-far .h-vee', whole: ['.office-door'] },
+    { name: 'the introduction, up against the glass', screen: 'hello', at: '/?hello&at=glass', ready: '.h-vee.pressed', whole: ['.office-door'] },
 
-    { name: 'the introduction, the portal left open', screen: 'hello', at: '/?hello&at=portal', ready: '#hello-portal:not([hidden]):not(:disabled)', wait: 15000, settle: '.h-penny.gone', whole: ['.office-door', '#hello-portal'] },
+    { name: 'the introduction, the portal left open', screen: 'hello', at: '/?hello&at=portal', ready: '#hello-portal:not([hidden]):not(:disabled)', wait: 15000, settle: '.h-vee.gone', whole: ['.office-door', '#hello-portal'] },
     { name: 'the film, scene one', screen: 'office', at: '/?office', ready: '.office-stage', whole: ['.office-door'] },
     { name: 'the film, scene two', screen: 'slow', at: '/?slow', ready: '.slow-keep', whole: ['.office-door'] },
     { name: 'the music maker, empty', screen: 'jam', at: '/jam/', ready: '.jam-board .pad', small: [PADS] },
     // (a beat that has just arrived by a link: it is on the board, the note under the board says so, and play is lit until it is played)
     { name: 'the music maker, a shared beat just arrived', screen: 'jam', at: `/jam/?b=${beats[0].code}`, ready: '.jam-board .pad.on', settle: '#jam-play.lit', small: [PADS] },
-    // (playing: the first note has set the loop going, the hint above the board has gone, and Penny has come up to dance where there is room.
+    // (playing: the first note has set the loop going, the hint above the board has gone, and Vee has come up to dance where there is room.
     // No title is written over the board, since v1.1.82: its name is for screen readers.)
     { name: 'the music maker, playing', screen: 'jam', at: '/jam/', ready: '.jam-board .pad', then: (page) => page.locator('.jam-board .pad').nth(3).click(), settle: '#jam-play.playing', small: [PADS] },
     { name: 'the music maker, with beats saved', screen: 'jam', at: '/jam/', storage: { 'jam:saved:v1': beats }, ready: '.jam-saved li', small: [PADS] },
-    // (scrolled to its foot, where the last beat lies along the edge Penny stands on: each beat's own share button is
-    // the only one there is, and Penny goes under the edge for it: jam/jam.js)
+    // (scrolled to its foot, where the last beat lies along the edge Vee stands on: each beat's own share button is
+    // the only one there is, and Vee goes under the edge for it: jam/jam.js)
     { name: 'the music maker, at the foot of its saved beats', screen: 'jam', at: '/jam/', storage: { 'jam:saved:v1': beats }, ready: '.jam-saved li',
       then: (page) => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)), settle: '.pal[data-height="gone"]', small: [PADS] },
     // Sounds of your own (tests/browser/mic.cjs stands in for the microphone): the drawer with only the instrument in
@@ -469,18 +471,18 @@ async function states() {
     { name: 'the music maker, a deck of eight', screen: 'jam', at: '/jam/', init: HUM, ready: '.jam-board .pad', then: eight, settle: '.layer.more[hidden]', small: [PADS] },
     { name: 'the music maker, the microphone refused', screen: 'jam', at: '/jam/', init: REFUSED, ready: '.jam-board .pad', then: async (page) => { await drawer(page); await page.locator('#jam-record').click(); },
       settle: '#jam-mic-error.oops:not(:empty)' },
-    // Penny's Radio: a work in a gallery, played and read about. Its story is told once; these are its stills.
+    // Vee's Radio: a work in a gallery, played and read about. Its story is told once; these are its stills.
     // (told: nobody comes to show how, and nothing opens by itself.)
-    { name: 'Penny’s Radio', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', whole: SET },
+    { name: 'Vee’s Radio', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', whole: SET },
     // (the cone from the home page's stamp, asleep on the floor by the work: all of it in the room, and under nothing to press)
     { name: 'Liv Radio, the cone in the room', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.gallery-cone svg', whole: [...SET, '.gallery-cone'] },
     // (arriving with twelve stations kept, two of them presets: the room is the same as on the first day)
-    { name: 'Penny’s Radio, under way', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': kept }, ready: '.radio .presets i.lit', whole: SET },
+    { name: 'Vee’s Radio, under way', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': kept }, ready: '.radio .presets i.lit', whole: SET },
     // (the attendant's sign hangs over the gallery's label)
-    { name: 'Penny’s Radio, being shown how', screen: 'taste', at: '/jam/?taste', ready: '#radio-dash:not([hidden])', settle: '#dash-sign [data-order]', whole: [...SET, '#radio-dash', '#dash-sign'] },
+    { name: 'Vee’s Radio, being shown how', screen: 'taste', at: '/jam/?taste', ready: '#radio-dash:not([hidden])', settle: '#dash-sign [data-order]', whole: [...SET, '#radio-dash', '#dash-sign'] },
     // (a station kept before both were heard: the sign says not yet, and stands 900 ms. The two taps are made in the
     // page, a moment apart by its own clock, so that a late machine cannot stretch them into two single taps.)
-    { name: 'Penny’s Radio, a station refused', screen: 'taste', at: '/jam/?taste', ready: '#radio-dash:not([hidden])',
+    { name: 'Vee’s Radio, a station refused', screen: 'taste', at: '/jam/?taste', ready: '#radio-dash:not([hidden])',
       then: async (page) => {
         await page.waitForSelector('#dash-sign [data-order]');
         await page.evaluate(() => {
@@ -491,36 +493,36 @@ async function states() {
         });
       },
       settle: '#dash-sign [data-order="not-yet"]', whole: [...SET, '#radio-dash', '#dash-sign'] },
-    // (with no Dot: Penny stands under the tag, in front of the plinth, and cannot say what it is)
-    { name: 'Penny’s Radio, Penny asks about the tag', screen: 'taste', at: '/jam/?taste', storage: { 'radio:taught:v1': true, 'radio:story:v1': 'seen' }, ready: '.radio .dot',
+    // (with no Stamp: Vee stands under the tag, in front of the plinth, and cannot say what it is)
+    { name: 'Vee’s Radio, Vee asks about the tag', screen: 'taste', at: '/jam/?taste', storage: { 'radio:taught:v1': true, 'radio:story:v1': 'seen' }, ready: '.radio .dot',
       then: (page) => page.waitForFunction(() => document.querySelector('.radio-world').dataset.story === 'trying', null, { timeout: 15000 }), settle: '.radio-world[data-story="trying"]', wait: 15000, whole: SET },
-    // (a finger held down on the map keeps the sheet from opening over Dot's line, as it would for anybody)
-    { name: 'Penny’s Radio, Dot says it', screen: 'taste', at: '/jam/?taste', storage: { ...withDot, 'radio:taught:v1': true, 'radio:story:v1': 'seen' }, ready: '.radio .dot',
+    // (a finger held down on the map keeps the sheet from opening over Stamp's line, as it would for anybody)
+    { name: 'Vee’s Radio, Stamp says it', screen: 'taste', at: '/jam/?taste', storage: { ...withStamp, 'radio:taught:v1': true, 'radio:story:v1': 'seen' }, ready: '.radio .dot',
       then: async (page) => { await page.waitForFunction(() => document.querySelector('.radio-world').dataset.story === 'telling', null, { timeout: 25000 }); await page.mouse.move(24, 120); await page.mouse.down(); },
-      settle: '#dot-says span.said:last-child', wait: 25000, whole: [...SET, '#dot-says'] },
+      settle: '#stamp-says span.said:last-child', wait: 25000, whole: [...SET, '#stamp-says'] },
     // (the reading scrolls; the way back to the radio, at its foot, does not, and is always wholly on the screen)
-    { name: 'Penny’s Radio, reading about it', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', then: (page) => page.locator('#taste-behind-open').click(), settle: 'dialog#taste-behind[open]', whole: ['#taste-behind-close'] },
-    { name: 'Penny’s Radio, reading about it, under way', screen: 'taste', at: '/jam/?taste', storage: { ...told, ...withDot, 'jam:taste:v1': kept }, ready: '.radio .presets i.lit',
-      then: (page) => page.locator('#taste-behind-open').click(), settle: 'dialog#taste-behind[open] #dot-told:not([hidden])', whole: ['#taste-behind-close'] },
+    { name: 'Vee’s Radio, reading about it', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', then: (page) => page.locator('#taste-behind-open').click(), settle: 'dialog#taste-behind[open]', whole: ['#taste-behind-close'] },
+    { name: 'Vee’s Radio, reading about it, under way', screen: 'taste', at: '/jam/?taste', storage: { ...told, ...withStamp, 'jam:taste:v1': kept }, ready: '.radio .presets i.lit',
+      then: (page) => page.locator('#taste-behind-open').click(), settle: 'dialog#taste-behind[open] #stamp-told:not([hidden])', whole: ['#taste-behind-close'] },
     // (the test significant: the same sheet, the caption in the same voice, and what the model thinks you go for)
-    { name: 'Penny’s Radio, reading about it, significant', screen: 'taste', at: '/jam/?taste', storage: { ...told, ...withDot, 'jam:taste:v1': packed(found) }, ready: '.radio .dot',
+    { name: 'Vee’s Radio, reading about it, significant', screen: 'taste', at: '/jam/?taste', storage: { ...told, ...withStamp, 'jam:taste:v1': packed(found) }, ready: '.radio .dot',
       then: (page) => page.locator('#taste-behind-open').click(), settle: 'dialog#taste-behind[open] #lab-meter.done', whole: ['#taste-behind-close'] },
     // (the presets have no words: the set's lamps, and each station saved as its picture and its place on the dial)
-    { name: 'Penny’s Radio, its presets', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': kept }, ready: '.radio .presets i.lit', then: (page) => page.locator('#taste-presets-open').click(), settle: 'dialog#taste-presets[open] .preset-list a', whole: ['#taste-presets-close'] },
-    { name: 'Penny’s Radio, its presets, none yet', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', then: (page) => page.locator('#taste-presets-open').click(), settle: 'dialog#taste-presets[open]', whole: ['#taste-presets-close'] },
+    { name: 'Vee’s Radio, its presets', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': kept }, ready: '.radio .presets i.lit', then: (page) => page.locator('#taste-presets-open').click(), settle: 'dialog#taste-presets[open] .preset-list a', whole: ['#taste-presets-close'] },
+    { name: 'Vee’s Radio, its presets, none yet', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', then: (page) => page.locator('#taste-presets-open').click(), settle: 'dialog#taste-presets[open]', whole: ['#taste-presets-close'] },
     // (the meter in the speaker: the stake of the test, without a word; it keeps the set at its size in every state)
-    { name: 'Penny’s Radio, the meter warming up', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.warming }, ready: '#radio-meter.warming .g-pip.on', whole: SET },
-    { name: 'Penny’s Radio, the meter under way', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.underWay }, ready: '#radio-meter.risen:not(.warming):not(.lit)', whole: SET },
-    { name: 'Penny’s Radio, the meter sunk below ×1', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.sunk }, ready: '#radio-meter:not(.warming):not(.lit)', whole: SET },
-    { name: 'Penny’s Radio, the meter at significance', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.reached }, ready: '#radio-meter.lit:not(.warming)', whole: SET },
-    { name: 'Penny’s Radio, the meter after starting over', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.carried }, ready: '#radio-meter.warming .g-pip.on', whole: SET },
-    { name: 'Penny’s Radio, the meter lit after starting over below ×20', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.litCarried }, ready: '#radio-meter.warming.lit .g-pip.on', whole: SET },
+    { name: 'Vee’s Radio, the meter warming up', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.warming }, ready: '#radio-meter.warming .g-pip.on', whole: SET },
+    { name: 'Vee’s Radio, the meter under way', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.underWay }, ready: '#radio-meter.risen:not(.warming):not(.lit)', whole: SET },
+    { name: 'Vee’s Radio, the meter sunk below ×1', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.sunk }, ready: '#radio-meter:not(.warming):not(.lit)', whole: SET },
+    { name: 'Vee’s Radio, the meter at significance', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.reached }, ready: '#radio-meter.lit:not(.warming)', whole: SET },
+    { name: 'Vee’s Radio, the meter after starting over', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.carried }, ready: '#radio-meter.warming .g-pip.on', whole: SET },
+    { name: 'Vee’s Radio, the meter lit after starting over below ×20', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.litCarried }, ready: '#radio-meter.warming.lit .g-pip.on', whole: SET },
     // (the reading after starting over: what was carried over is a row of its own)
-    { name: 'Penny’s Radio, reading about it, after starting over', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.carried }, ready: '.radio .dot',
+    { name: 'Vee’s Radio, reading about it, after starting over', screen: 'taste', at: '/jam/?taste', storage: { ...told, 'jam:taste:v1': meters.carried }, ready: '.radio .dot',
       then: (page) => page.locator('#taste-behind-open').click(), settle: 'dialog#taste-behind[open] #lab-carried-row:not([hidden])', whole: ['#taste-behind-close'] },
-    // The night, which is on no menu: it is a tag, hidden in the app (penny/tags.js). All of it is one picture, and the only thing to press is the way back.
-    { name: 'the night', screen: 'sky', at: '/?sky', ready: '.sky-view', settle: '.sky[data-alive]', whole: ['.penny-back'] },
-    { name: 'Marcus Pell\'s reel, before its first line', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', whole: ['.penny-back', '#reel-play', '#reel-more'] },
+    // The night, which is on no menu: it is a tag, hidden in the app (vee/tags.js). All of it is one picture, and the only thing to press is the way back.
+    { name: 'the night', screen: 'sky', at: '/?sky', ready: '.sky-view', settle: '.sky[data-alive]', whole: ['.vee-back'] },
+    { name: 'Marcus Pell\'s reel, before its first line', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', whole: ['.vee-back', '#reel-play', '#reel-more'] },
     { name: 'Marcus Pell\'s reel, opened from a link to it, as its preview in a message leads to it', screen: 'reel', at: '/reels/marcus/', ready: '#reel-play', whole: ['#reel-play'],
       then: async (page) => {
         const said = await page.evaluate(() => ({ title: document.title, image: document.querySelector('meta[property="og:image"]')?.content, url: document.querySelector('meta[property="og:url"]')?.content }));
@@ -544,7 +546,7 @@ async function states() {
     { name: 'Marcus Pell\'s reel, shared where there is no share sheet: the link copied, said beside the rail', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', settle: '#reel-shared:not(:empty)', whole: ['#reel-shared', '#reel-share'],
       init: () => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); },
       then: async (page) => { await lines(page, 3); await page.locator('#reel-share').click(); } },
-    // Following him (penny/reel.js): the chip beside his name, filled in; and him in the world, on the floor of a room, behind everything in it (penny/wander.js).
+    // Following him (vee/reel.js): the chip beside his name, filled in; and him in the world, on the floor of a room, behind everything in it (vee/wander.js).
     { name: 'Marcus Pell\'s reel, followed', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', then: async (page) => { await lines(page, 2); await page.locator('#reel-follow').click(); }, settle: '#reel-follow[aria-pressed="true"]', whole: ['#reel-follow', '#reel-said', '#reel-more'] },
     { name: 'a room, with Marcus Pell followed and about on its floor', screen: 'room', at: `/room/?id=${ROOM}`, storage: { ...ACCOUNT, 'reel:marcus:follow:v1': true }, server: rooms(GAMES), ready: '#house > .wander.here', settle: '#games li' },
     { name: 'a room, empty, with Marcus Pell followed, in the dark', screen: 'room', at: `/room/?id=${ROOM}`, storage: { ...ACCOUNT, 'reel:marcus:follow:v1': true, 'correspondence:theme:v1': 'dark' }, server: room(), ready: '#house > .wander.here', settle: '#no-games:not([hidden])' },
@@ -554,7 +556,7 @@ async function states() {
     { name: 'Marcus Pell\'s reel, its sponsor named, and the partnership said', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', then: (page) => lines(page, 10), settle: '#reel-paid:not([hidden])', whole: ['#reel-said', '#reel-paid', '#reel-more'] },
     { name: 'Marcus Pell\'s reel, its caption opened, #ad and all', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', then: async (page) => { await lines(page, 10); await page.locator('#reel-more').click(); }, settle: '.reel-cap.open', whole: ['.reel-cap', '#reel-more'] },
     { name: 'Marcus Pell\'s reel, at its end: the comment under it', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', then: (page) => lines(page, 18), settle: '#reel-comment:not([hidden])', whole: ['#reel-comment', '#reel-more'] },
-    { name: 'the night, left alone until the way back has gone', screen: 'sky', at: '/?sky', ready: '.sky-view', settle: '.sky.idle', wait: 9000, whole: ['.penny-back'] },
+    { name: 'the night, left alone until the way back has gone', screen: 'sky', at: '/?sky', ready: '.sky-view', settle: '.sky.idle', wait: 9000, whole: ['.vee-back'] },
     // ...what is kept of it on the home page once it has been found, across the map from the portal...
     { name: 'home, somebody new, with the night kept', screen: 'home', at: '/', storage: { ...NIGHT }, ready: '.tag-kept' },
     { name: 'home, the lobby, with the night kept', screen: 'home', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'lobby', ...NIGHT }, ready: '.tag-kept' },
@@ -563,9 +565,9 @@ async function states() {
     // ...the night as it is when it has been come to, by the tumble, from a page longer than the screen: the size of the screen, with
     // its picture drawn for that size (it was once drawn for the length of the page it was come to from, and squashed to fit)...
     { name: 'the night, come to through the mark from a long page', screen: 'sky', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' }, ready: '.tag-hidden:not([hidden])',
-      then: async (page) => { await page.locator('.tag-hidden').click(); await arrived(page); }, settle: '.sky[data-alive]', whole: ['.penny-back'] },
+      then: async (page) => { await page.locator('.tag-hidden').click(); await arrived(page); }, settle: '.sky[data-alive]', whole: ['.vee-back'] },
     { name: 'the night, come to from what is kept on a long home page', screen: 'sky', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'lobby', ...NIGHT }, ready: '.tag-kept',
-      then: async (page) => { await page.locator('.tag-kept').click(); await arrived(page); }, settle: '.sky[data-alive]', whole: ['.penny-back'] },
+      then: async (page) => { await page.locator('.tag-kept').click(); await arrived(page); }, settle: '.sky[data-alive]', whole: ['.vee-back'] },
     // ...and the mark it is found by, hidden somewhere on other screens and somewhere else each time: small, and still something to press.
     // It is not put down until a screen has settled, so these wait for it. (Found already, it is there all the same, a little plainer.)
     // It is only where there is room for it: in a room that is on the map outside the door, at the bottom of the page; and in the
@@ -579,12 +581,12 @@ async function states() {
       { where: 'on the map behind the smallest board', screen: 'game', at: '/postmarks/', storage: { ...played, 'postmarks:solo:v1': newGame({ size: 5, seed: 11, players: ['You'] }) } },
       { where: 'on the map behind the biggest board', screen: 'game', at: '/postmarks/', storage: { ...played, 'postmarks:solo:v1': newGame({ size: 9, seed: 11, players: ['You'] }) },
         small: [['^button\\.cell', 'nine squares across a screen 375 wide: with no gaps at all each could be 41', 34]] },
-      { where: 'on the walk', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 3 } },
+      { where: 'on the walk', screen: 'walk', at: '/?walk', storage: { 'vee:place:v1': 3 } },
       { where: 'in the film, scene one', screen: 'office', at: '/?office' },
       { where: 'in the film, scene two', screen: 'slow', at: '/?slow' },
-      { where: 'where Dot is found', screen: 'dot', at: '/?dot&at=out' },
-      { where: 'on Penny’s Radio', screen: 'taste', at: '/jam/?taste', storage: told },
-      { where: 'on Penny’s Radio, found already', screen: 'taste', at: '/jam/?taste', storage: { ...told, ...NIGHT } },
+      { where: 'where Stamp is found', screen: 'stamp', at: '/?stamp&at=out' },
+      { where: 'on Vee’s Radio', screen: 'taste', at: '/jam/?taste', storage: told },
+      { where: 'on Vee’s Radio, found already', screen: 'taste', at: '/jam/?taste', storage: { ...told, ...NIGHT } },
     ].map(({ where, ready, ...state }) => ({ name: `the hidden mark, ${where}`, ...state, ...(ready ? { ready, settle: '.tag-hidden:not([hidden])' } : { ready: '.tag-hidden:not([hidden])' }) })),
   ];
 }

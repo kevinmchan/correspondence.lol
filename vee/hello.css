@@ -1,5 +1,5 @@
-/* The introduction (/?hello, penny/hello.js): a quiet street, a mailbox, and
-   Penny, who is shy. Three layers: the street; the portal; Penny, and the
+/* The introduction (/?hello, vee/hello.js): a quiet street, a mailbox, and
+   Vee, who is shy. Three layers: the street; the portal; Vee, and the
    glass between you. Soft, warm, nothing hurried. */
 .screen-hello main.hello {
   position: relative; padding: 0; overflow: clip;
@@ -32,51 +32,51 @@
 .hello .h-box.bumped { animation: h-bump 500ms ease-out; }
 @keyframes h-bump { 0%, 100% { transform: none; } 30% { transform: rotate(-2.5deg); } 65% { transform: rotate(1.5deg); } }
 
-/* --- Penny ---------------------------------------------------------------------------
+/* --- Vee ---------------------------------------------------------------------------
    Where it stands, how near, and the shape of its paper are drawn by the
-   script, a frame at a time (penny/hello.js): nothing here moves it about. */
-.hello .h-penny { transition: opacity 400ms ease; }
-.hello .h-penny .act, .hello .h-penny .idle { transform-box: fill-box; transform-origin: 50% 100%; }
-.hello .h-penny .paper { fill: #f6f1e7; stroke: #22303c; stroke-width: 2.6; stroke-linejoin: round; }
-.hello .h-penny .flap { fill: none; stroke: #22303c; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+   script, a frame at a time (vee/hello.js): nothing here moves it about. */
+.hello .h-vee { transition: opacity 400ms ease; }
+.hello .h-vee .act, .hello .h-vee .idle { transform-box: fill-box; transform-origin: 50% 100%; }
+.hello .h-vee .paper { fill: #f6f1e7; stroke: #22303c; stroke-width: 2.6; stroke-linejoin: round; }
+.hello .h-vee .flap { fill: none; stroke: #22303c; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 /* a corner folded towards you: the back of the paper shows */
-.hello .h-penny .fold { fill: #e4dac8; stroke: #22303c; stroke-width: 2.2; stroke-linejoin: round; }
-.hello .h-penny .seal { fill: #c8442e; transform-box: fill-box; transform-origin: center; }
-.hello .h-penny .warmth { fill: #f6a070; opacity: 0.18; transform-box: fill-box; transform-origin: center; transition: opacity 900ms ease; }
-.hello .h-penny .cheek { fill: #f3a08f; opacity: 0.55; transition: opacity 700ms ease; }
-.hello .h-penny .ball { fill: #22303c; }
-.hello .h-penny .shine { fill: #fff; }
-.hello .h-penny .eyes { transform-box: fill-box; transform-origin: center; translate: calc(var(--look-x, 0) * 1px) calc(var(--look-y, 0) * 1px); transition: translate 380ms ease; }
-.hello .h-penny .eye { transform-box: fill-box; transform-origin: center; scale: var(--eye, 1); transition: scale 300ms ease; }
-.hello .h-penny .mouth { fill: none; stroke: #22303c; stroke-width: 1.7; stroke-linecap: round; opacity: 0; transition: opacity 250ms ease; }
-.hello .h-penny .m-grin, .hello .h-penny .m-o { fill: #22303c; }
-.hello .h-penny[data-mouth="frown"] .m-frown { opacity: 1; }
+.hello .h-vee .fold { fill: #e4dac8; stroke: #22303c; stroke-width: 2.2; stroke-linejoin: round; }
+.hello .h-vee .seal { fill: #c8442e; transform-box: fill-box; transform-origin: center; }
+.hello .h-vee .warmth { fill: #f6a070; opacity: 0.18; transform-box: fill-box; transform-origin: center; transition: opacity 900ms ease; }
+.hello .h-vee .cheek { fill: #f3a08f; opacity: 0.55; transition: opacity 700ms ease; }
+.hello .h-vee .ball { fill: #22303c; }
+.hello .h-vee .shine { fill: #fff; }
+.hello .h-vee .eyes { transform-box: fill-box; transform-origin: center; translate: calc(var(--look-x, 0) * 1px) calc(var(--look-y, 0) * 1px); transition: translate 380ms ease; }
+.hello .h-vee .eye { transform-box: fill-box; transform-origin: center; scale: var(--eye, 1); transition: scale 300ms ease; }
+.hello .h-vee .mouth { fill: none; stroke: #22303c; stroke-width: 1.7; stroke-linecap: round; opacity: 0; transition: opacity 250ms ease; }
+.hello .h-vee .m-grin, .hello .h-vee .m-o { fill: #22303c; }
+.hello .h-vee[data-mouth="frown"] .m-frown { opacity: 1; }
 /* its eyes: open; happy (two arches); closed (two smiles); half (heavy lids) */
-.hello .h-penny .lid { fill: none; stroke: #22303c; stroke-width: 1.7; stroke-linecap: round; opacity: 0; }
-.hello .h-penny .ball, .hello .h-penny .shine { transition: opacity 200ms ease; }
-.hello .h-penny:is([data-eyes="happy"], [data-eyes="closed"]) :is(.ball, .shine) { opacity: 0; }
-.hello .h-penny[data-eyes="happy"] .lid.happy, .hello .h-penny[data-eyes="closed"] .lid.closed { opacity: 1; }
-.hello .h-penny[data-eyes="half"] .eye { scale: 1 0.55; }
-.hello .h-penny[data-eyes="half"] .shine { opacity: 0; }
-.hello .h-penny[data-mood="sad"] .warmth { opacity: 0.04; }
-.hello .h-penny[data-mood="excited"] .warmth { opacity: 0.7; }
-.hello .h-penny[data-mood="excited"] .cheek { opacity: 1; }
-.hello .h-penny[data-mood="listening"] .warmth { opacity: 0.38; }
-.hello .h-penny[data-mouth="smile"] .m-smile, .hello .h-penny[data-mouth="grin"] .m-grin, .hello .h-penny[data-mouth="wavy"] .m-wavy, .hello .h-penny[data-mouth="o"] .m-o { opacity: 1; }
-/* shy: its cheeks; curious: its eyes; startled: all of it (and its corners: penny/hello.js) */
-.hello .h-penny[data-mood="shy"] { --eye: 0.95; }
-.hello .h-penny[data-mood="shy"] .cheek { opacity: 1; }
-.hello .h-penny[data-mood="curious"] { --eye: 1.15; }
-.hello .h-penny[data-mood="startled"] { --eye: 1.32; }
-.hello .h-penny[data-mood="glad"] .cheek { opacity: 1; }
-.hello .h-penny[data-mood="glad"] .warmth { opacity: 0.5; }
-.hello .h-penny .seal.sound { animation: p-sound-still var(--d, 400ms) ease-out; }
-.hello .h-penny.gone { opacity: 0; }
+.hello .h-vee .lid { fill: none; stroke: #22303c; stroke-width: 1.7; stroke-linecap: round; opacity: 0; }
+.hello .h-vee .ball, .hello .h-vee .shine { transition: opacity 200ms ease; }
+.hello .h-vee:is([data-eyes="happy"], [data-eyes="closed"]) :is(.ball, .shine) { opacity: 0; }
+.hello .h-vee[data-eyes="happy"] .lid.happy, .hello .h-vee[data-eyes="closed"] .lid.closed { opacity: 1; }
+.hello .h-vee[data-eyes="half"] .eye { scale: 1 0.55; }
+.hello .h-vee[data-eyes="half"] .shine { opacity: 0; }
+.hello .h-vee[data-mood="sad"] .warmth { opacity: 0.04; }
+.hello .h-vee[data-mood="excited"] .warmth { opacity: 0.7; }
+.hello .h-vee[data-mood="excited"] .cheek { opacity: 1; }
+.hello .h-vee[data-mood="listening"] .warmth { opacity: 0.38; }
+.hello .h-vee[data-mouth="smile"] .m-smile, .hello .h-vee[data-mouth="grin"] .m-grin, .hello .h-vee[data-mouth="wavy"] .m-wavy, .hello .h-vee[data-mouth="o"] .m-o { opacity: 1; }
+/* shy: its cheeks; curious: its eyes; startled: all of it (and its corners: vee/hello.js) */
+.hello .h-vee[data-mood="shy"] { --eye: 0.95; }
+.hello .h-vee[data-mood="shy"] .cheek { opacity: 1; }
+.hello .h-vee[data-mood="curious"] { --eye: 1.15; }
+.hello .h-vee[data-mood="startled"] { --eye: 1.32; }
+.hello .h-vee[data-mood="glad"] .cheek { opacity: 1; }
+.hello .h-vee[data-mood="glad"] .warmth { opacity: 0.5; }
+.hello .h-vee .seal.sound { animation: p-sound-still var(--d, 400ms) ease-out; }
+.hello .h-vee.gone { opacity: 0; }
 
 /* --- The glimpse ----------------------------------------------------------------------
    For a blink, the screen breaks up, as if something were trying to get
-   through it (penny/hello.js): the picture tears into bands that slip
-   sideways, its colours come apart, and blocks of it go wrong. Penny itself
+   through it (vee/hello.js): the picture tears into bands that slip
+   sideways, its colours come apart, and blocks of it go wrong. Vee itself
    is not changed. It only ever darkens: nothing flashes bright. */
 .hello-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .hello-static { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; display: none; }
@@ -91,8 +91,8 @@
 .hello-static .band.wrong { -webkit-backdrop-filter: hue-rotate(150deg) saturate(2.6) brightness(0.72); backdrop-filter: hue-rotate(150deg) saturate(2.6) brightness(0.72); }
 .hello-static .band.smear { -webkit-backdrop-filter: blur(1px) contrast(1.6) brightness(0.8); backdrop-filter: blur(1px) contrast(1.6) brightness(0.8); background: repeating-linear-gradient(to right, rgb(20 16 24 / 0.35) 0 2px, transparent 2px 9px); }
 
-/* --- At first: Penny alone, on plain ground --------------------------------------------
-   Soft light, the colour of the sky; it lifts away as Penny is knocked back
+/* --- At first: Vee alone, on plain ground --------------------------------------------
+   Soft light, the colour of the sky; it lifts away as Vee is knocked back
    into the street. */
 .hello-plain {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -117,8 +117,8 @@
 .hello .h-tap { transform-box: fill-box; transform-origin: center; }
 
 /* --- The portal ----------------------------------------------------------------------
-   It opens behind Penny, so the first thing seen of it is its light, round
-   Penny's edges. */
+   It opens behind Vee, so the first thing seen of it is its light, round
+   Vee's edges. */
 .hello-light {
   position: absolute; z-index: 1; left: var(--px, 56%); top: var(--py, 58%); width: 150vmax; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgb(255 244 214 / 0.95) 0, rgb(255 226 170 / 0.5) 22%, rgb(154 211 247 / 0.22) 42%, transparent 62%);
@@ -132,16 +132,16 @@
 @keyframes h-took { 0% { filter: none; } 30% { filter: brightness(1.5) drop-shadow(0 0 1rem #fff); } 100% { filter: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hello .h-penny .idle { animation: breathe 3.4s ease-in-out infinite; }
-  .hello .h-penny.moving .idle { animation: none; } /* (it does not breathe in the middle of a step) */
-  .hello .h-penny .eye { animation: blink 5.2s infinite; }
-  .hello .h-penny .act.start { animation: h-start 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
-  .hello .h-penny .act.tilt { animation: h-tilt 1400ms ease-in-out; }
-  .hello .h-penny .seal.sound { animation-name: p-sound; }
+  .hello .h-vee .idle { animation: breathe 3.4s ease-in-out infinite; }
+  .hello .h-vee.moving .idle { animation: none; } /* (it does not breathe in the middle of a step) */
+  .hello .h-vee .eye { animation: blink 5.2s infinite; }
+  .hello .h-vee .act.start { animation: h-start 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .hello .h-vee .act.tilt { animation: h-tilt 1400ms ease-in-out; }
+  .hello .h-vee .seal.sound { animation-name: p-sound; }
 }
 @keyframes h-start { 0% { transform: none; } 40% { transform: translateY(-9%) scale(0.96, 1.05); } 100% { transform: none; } }
 @keyframes h-tilt { 0%, 100% { transform: none; } 30%, 70% { transform: rotate(9deg); } }
 
-/* The way out, in the corner: quiet, as in the film's other scenes (penny/office.css), and only its own size. */
+/* The way out, in the corner: quiet, as in the film's other scenes (vee/office.css), and only its own size. */
 .hello .office-door { bottom: auto; height: 2.75rem; background: transparent; color: #8a97a3; opacity: 0.55; z-index: 5; }
 .hello .office-door:hover, .hello .office-door:focus-visible { opacity: 1; }

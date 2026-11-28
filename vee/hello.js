@@ -1,40 +1,40 @@
-// The introduction (/?hello): the first time Penny is seen. No words.
+// The introduction (/?hello): the first time Vee is seen. No words.
 //
-// It begins with Penny alone, on plain ground, large, in the middle of the
+// It begins with Vee alone, on plain ground, large, in the middle of the
 // screen, going through what it can feel, one feeling after another: at
 // rest, curious, glad, shy, startled, sad, listening, excited. This is where
-// Penny's character is worked out (what each feeling does to its face, its
-// paper and how it moves), for use everywhere Penny goes; one feeling can be
-// held there to be looked at (/?hello&emote=sad). Nothing happens until Penny
+// Vee's character is worked out (what each feeling does to its face, its
+// paper and how it moves), for use everywhere Vee goes; one feeling can be
+// held there to be looked at (/?hello&emote=sad). Nothing happens until Vee
 // is touched. A touch knocks it back, startled, all the way down the street,
 // and it hides; and the street is there.
 //
-// THE GLIMPSE. Early on, while Penny is alone going through what it feels
+// THE GLIMPSE. Early on, while Vee is alone going through what it feels
 // (just after it is glad), for a blink the screen breaks up, as if something
 // corrupted were trying to get through it: the picture tears into bands that
 // slip sideways, its colours come apart, blocks of it go dark or wrong, and
-// the sound crackles and stutters. It pushes twice, and is gone. Penny itself
+// the sound crackles and stutters. It pushes twice, and is gone. Vee itself
 // is never changed, and carries on as if nothing happened. It comes once: if
-// Penny is touched before it, it comes as Penny sets off up the street, and
-// Penny does not stop for it. Never at the glass. (The app is a dark comedy,
+// Vee is touched before it, it comes as Vee sets off up the street, and
+// Vee does not stop for it. Never at the glass. (The app is a dark comedy,
 // very cute, with the dark at its edges; the owner, 27 November 2026. Held to
 // be looked at: /?hello&glimpse=hold.)
 //
-// A quiet street, and a mailbox. Penny is behind it, and shy: it leans out
-// round one side, and back; then the other side, for longer. Then Penny
+// A quiet street, and a mailbox. Vee is behind it, and shy: it leans out
+// round one side, and back; then the other side, for longer. Then Vee
 // comes out, and comes towards you, cautious and curious at once, all the way
 // up to the glass, until it is wider than the screen, and looks you over from
 // the other side of it: one eye up close, a breath that fogs the glass, a tap
 // on it. Its eyes follow a finger.
 //
 // Then a portal opens behind it. The sound is heard first, and its light
-// comes round Penny's edges, because Penny is in the way. Penny starts, and
-// jumps back, and there it is. Penny looks at it, and at you, and jumps in.
+// comes round Vee's edges, because Vee is in the way. Vee starts, and
+// jumps back, and there it is. Vee looks at it, and at you, and jumps in.
 // The portal stays; you are expected to follow, and nothing hurries you. It
-// leads to scene two (penny/slow.js); scene one (penny/office.js) is out of
+// leads to scene two (vee/slow.js); scene one (vee/office.js) is out of
 // the story for now, and is found from the stamp in the home page's corner.
 //
-// HOW PENNY MOVES. It has no legs (the owner, 26 November 2026: legs asked
+// HOW VEE MOVES. It has no legs (the owner, 26 November 2026: legs asked
 // for more realism than the rest of it has). It never slides and it never
 // just grows. It moves by its own effort, a step at a time, and is still
 // between steps; and how it moves is how it feels:
@@ -51,7 +51,7 @@
 // startled, lifted a little when it is glad; the corner that leaves the ground
 // in a rock lifts with it; it crouches before a hop and trails after it.
 //
-// Where it is, is on the street: the camera is at the height of Penny's
+// Where it is, is on the street: the camera is at the height of Vee's
 // eyes, so its eyes are always on the horizon, and where it stands follows
 // from how near it is. Nearer is bigger and lower, together, and only ever
 // by walking.
@@ -74,10 +74,10 @@
 
 import { audio, isMuted, noise } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
-import { ASK, D5, G5, GASP, HELLO, PLEASE, THIS_WAY, YES, createVoice, reach } from './penny.js';
+import { ASK, D5, G5, GASP, HELLO, PLEASE, THIS_WAY, YES, createVoice, reach } from './vee.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
-// The horizon, in the scene's units: Penny's eyes are always on it. It stands
+// The horizon, in the scene's units: Vee's eyes are always on it. It stands
 // on the bottom edge of its paper, 15.4 of its own units below its eyes, so at
 // size s that is at H + 15.4 s.
 const H = 168;
@@ -112,14 +112,14 @@ const SHAPES = {
 // What it goes through, alone, at the start: each a face (mood, eyes, mouth),
 // where its eyes go, and a movement. (`watch`: its eyes are on your finger.)
 const EMOTES = [
-  { mood: 'calm', eyes: 'open', mouth: 'smile', watch: true, said: 'Penny, at rest' },
-  { mood: 'curious', eyes: 'open', mouth: 'o', look: [0.6, -0.6], move: 'tilt', said: 'Penny, curious' },
-  { mood: 'glad', eyes: 'happy', mouth: 'grin', move: 'bounce', said: 'Penny, glad' },
-  { mood: 'shy', eyes: 'open', mouth: 'wavy', look: [-1.2, 1.1], move: 'sway', said: 'Penny, shy' },
-  { mood: 'startled', eyes: 'open', mouth: 'o', move: 'start', said: 'Penny, startled' },
-  { mood: 'sad', eyes: 'half', mouth: 'frown', look: [0, 1.2], said: 'Penny, sad' },
-  { mood: 'listening', eyes: 'closed', mouth: 'o', move: 'tilt', said: 'Penny, listening' },
-  { mood: 'excited', eyes: 'happy', mouth: 'grin', watch: true, move: 'hops', said: 'Penny, excited' },
+  { mood: 'calm', eyes: 'open', mouth: 'smile', watch: true, said: 'Vee, at rest' },
+  { mood: 'curious', eyes: 'open', mouth: 'o', look: [0.6, -0.6], move: 'tilt', said: 'Vee, curious' },
+  { mood: 'glad', eyes: 'happy', mouth: 'grin', move: 'bounce', said: 'Vee, glad' },
+  { mood: 'shy', eyes: 'open', mouth: 'wavy', look: [-1.2, 1.1], move: 'sway', said: 'Vee, shy' },
+  { mood: 'startled', eyes: 'open', mouth: 'o', move: 'start', said: 'Vee, startled' },
+  { mood: 'sad', eyes: 'half', mouth: 'frown', look: [0, 1.2], said: 'Vee, sad' },
+  { mood: 'listening', eyes: 'closed', mouth: 'o', move: 'tilt', said: 'Vee, listening' },
+  { mood: 'excited', eyes: 'happy', mouth: 'grin', watch: true, move: 'hops', said: 'Vee, excited' },
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -173,23 +173,23 @@ function paperOf(shape) {
 
 export function mount(root, life) {
   document.title = 'correspondence.lol';
-  reach('hello'); // (where play goes on from: penny/penny.js)
+  reach('hello'); // (where play goes on from: vee/vee.js)
   const main = root.querySelector('.hello');
   const far = root.querySelector('.hello-far');
   const near = root.querySelector('.hello-near');
   const behind = far.querySelector('.h-behind');
   const box = far.querySelector('.h-box');
-  const penny = near.querySelector('.h-penny');
-  const act = penny.querySelector('.act');
-  const body = penny.querySelector('.body');
-  const paper = penny.querySelector('.paper');
-  const flap = penny.querySelector('.flap');
-  const folds = [...penny.querySelectorAll('.fold')];
-  const shade = penny.querySelector('.shade');
-  const seal = penny.querySelector('.seal');
+  const vee = near.querySelector('.h-vee');
+  const act = vee.querySelector('.act');
+  const body = vee.querySelector('.body');
+  const paper = vee.querySelector('.paper');
+  const flap = vee.querySelector('.flap');
+  const folds = [...vee.querySelectorAll('.fold')];
+  const shade = vee.querySelector('.shade');
+  const seal = vee.querySelector('.seal');
   const glass = near.querySelector('.h-glass');
   const portal = root.querySelector('#hello-portal');
-  const tap = root.querySelector('#hello-penny');
+  const tap = root.querySelector('#hello-vee');
   const said = root.querySelector('#hello-said');
   const broke = root.querySelector('#hello-broke'); // (the glimpse's own line, so it never talks over the scene's)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -271,7 +271,7 @@ export function mount(root, life) {
   let last = performance.now();
   function draw() {
     const y = pose.y ?? ground(pose.s);
-    penny.setAttribute('transform', `translate(${pt([pose.x, y])}) scale(${Math.round(pose.s * 1000) / 1000})`);
+    vee.setAttribute('transform', `translate(${pt([pose.x, y])}) scale(${Math.round(pose.s * 1000) / 1000})`);
     const leanAt = feel.lean < 0 ? PAPER.left : PAPER.right;
     const press = 1 + feel.press * 0.035;
     const low = 1 + feel.squash * 0.07; // (heavy-hearted, it settles lower and wider)
@@ -295,7 +295,7 @@ export function mount(root, life) {
       if (p >= 1) {
         const { done } = motion;
         motion = null;
-        penny.classList.remove('moving');
+        vee.classList.remove('moving');
         done();
       }
     }
@@ -319,7 +319,7 @@ export function mount(root, life) {
         done();
         return;
       }
-      penny.classList.add('moving');
+      vee.classList.add('moving');
       if (motion) { motion.run(1); motion.done(); } // (one movement cut short by the next: it ends where it was going)
       motion = { start: performance.now(), ms, run, done };
     });
@@ -417,22 +417,22 @@ export function mount(root, life) {
   const put = (to) => { stand(placed(to)); draw(); };
 
   const mood = (name, mouth = 'smile', eyes = 'open') => {
-    penny.dataset.mood = name;
-    penny.dataset.mouth = mouth;
-    penny.dataset.eyes = eyes;
+    vee.dataset.mood = name;
+    vee.dataset.mouth = mouth;
+    vee.dataset.eyes = eyes;
     const { squash = 0, ...shape } = SHAPES[name] ?? {};
     want.shape = { ...FLAT, ...shape };
     want.squash = squash;
   };
-  const look = (x = 0, y = 0) => { penny.style.setProperty('--look-x', x); penny.style.setProperty('--look-y', y); };
+  const look = (x = 0, y = 0) => { vee.style.setProperty('--look-x', x); vee.style.setProperty('--look-y', y); };
   function gesture(name) {
     act.classList.remove('start', 'tilt');
     void act.getBoundingClientRect();
     act.classList.add(name);
   }
   // Behind the mailbox, or in front of it: it is drawn in the street until it comes out.
-  const hide = () => behind.append(penny);
-  const comeOut = () => near.prepend(penny);
+  const hide = () => behind.append(vee);
+  const comeOut = () => near.prepend(vee);
 
   // Its eyes follow a finger, or a pointer, when it is letting them.
   let watching = false;
@@ -487,7 +487,7 @@ export function mount(root, life) {
   }
 
   // The glimpse: for a blink, something corrupted tries to break through the
-  // screen. Penny is not touched by it. Two pushes, the second harder, with a
+  // screen. Vee is not touched by it. Two pushes, the second harder, with a
   // breath of the screen as it was between them.
   const PUSHES = [
     { at: 0, frames: 3, force: 0.6 },
@@ -518,7 +518,7 @@ export function mount(root, life) {
     }
     staticLayer.replaceChildren(...bands);
   }
-  // Heard: Penny's own notes, crushed and stuttering, falling away, under a
+  // Heard: Vee's own notes, crushed and stuttering, falling away, under a
   // crackle; in time with the pushes.
   function breakingThrough() {
     const live = audio();
@@ -651,7 +651,7 @@ export function mount(root, life) {
     look(0, 0);
     gesture('start');
     voice.sing(GASP, 0.8);
-    say('Penny is knocked back, startled, all the way down the street');
+    say('Vee is knocked back, startled, all the way down the street');
     await rest(260);
     main.classList.add('in-street');
     await leap({ x: 168, s: 0.4 }, { height: 30, ms: 1000 });
@@ -662,7 +662,7 @@ export function mount(root, life) {
     await travel(HIDE, 'edge');
     box.classList.add('bumped');
     look(0, 0);
-    say('It hides behind a mailbox');
+    say('She hides behind a mailbox');
   }
 
   // Behind the mailbox: it leans out round one side, and back; then the other side, for longer.
@@ -698,7 +698,7 @@ export function mount(root, life) {
     comeOut();
     mood('shy', 'wavy');
     await travel({ x: 150, s: 0.42 }, 'edge');
-    say('Penny, a letter, comes out, shyly');
+    say('Vee, a letter, comes out, shyly');
     gesture('tilt');
     await rest(1300);
   }
@@ -761,7 +761,7 @@ export function mount(root, life) {
   }
   async function coming() {
     beat = 'coming';
-    if (!glimpsed && from === 'model') life.setTimeout(() => glimpse().catch(() => {}), 900); // (touched before it came: it comes now, and Penny walks on through it)
+    if (!glimpsed && from === 'model') life.setTimeout(() => glimpse().catch(() => {}), 900); // (touched before it came: it comes now, and Vee walks on through it)
     watch(false);
     const steps = GAITS[gait];
     const stood = [here()]; // where it has stopped, to go back to
@@ -779,7 +779,7 @@ export function mount(root, life) {
         mood('startled', 'o');
         gesture('start');
         voice.sing(GASP, 0.5);
-        say('Penny starts, and goes back a step');
+        say('Vee starts, and goes back a step');
         await leap(stood.at(-1), { height: 5, ms: 400 });
         mood('shy', 'wavy');
         await rest(1200);
@@ -794,12 +794,12 @@ export function mount(root, life) {
   async function atGlass(straight = false) {
     beat = 'glass';
     comeOut();
-    say('Penny comes right up to the glass, bigger than the screen, and looks you over');
+    say('Vee comes right up to the glass, bigger than the screen, and looks you over');
     mood('curious', 'o');
     const GLASS = glassAt();
     if (straight) put(GLASS);
     else await travel(GLASS, 'bounce');
-    penny.classList.add('pressed');
+    vee.classList.add('pressed');
     want.press = 1; // its paper flattens a little where it touches
     watch(true);
     await rest(900);
@@ -829,7 +829,7 @@ export function mount(root, life) {
     for (let more = 0; more < 6000 && performance.now() - followed < 1500; more += 300) await rest(300);
   }
 
-  // The portal: heard, and its light seen round Penny's edges; then Penny jumps back, and there it is.
+  // The portal: heard, and its light seen round Vee's edges; then Vee jumps back, and there it is.
   async function opening(straight = false) {
     beat = 'portal';
     watch(false);
@@ -839,13 +839,13 @@ export function mount(root, life) {
       want.press = 1;
     }
     portal.hidden = false;
-    portal.disabled = true; // (it is Penny's first: nobody goes through before it)
+    portal.disabled = true; // (it is Vee's first: nobody goes through before it)
     const spot = portalAt();
     main.style.setProperty('--px', '56%');
     main.style.setProperty('--py', '58%');
     whoosh();
     main.classList.add('opened');
-    say('A portal opens behind Penny');
+    say('A portal opens behind Vee');
     await rest(500);
     // it stops dead; its corners flare; its eyes go as far round as they can
     mood('startled', 'o');
@@ -853,12 +853,12 @@ export function mount(root, life) {
     look(1.8, 0);
     await rest(900);
     // back, and to one side, in one jump: and there it is
-    penny.classList.remove('pressed');
+    vee.classList.remove('pressed');
     want.press = 0;
     const { left, wide } = edges();
     await leap({ x: left + wide * 0.215, s: (wide * 0.34) / 60 }, { height: 16, ms: 720 }); // (clear of the edge, even with its corners flared, and clear of the portal)
     main.classList.add('revealed');
-    say('Penny jumps back, and there it is');
+    say('Vee jumps back, and there it is');
     await rest(700);
     const toPortal = () => look(1.7, spot.y > H ? 0.6 : -0.9);
     toPortal();
@@ -875,14 +875,14 @@ export function mount(root, life) {
     mood('glad', 'grin');
     await leap({ x: spot.x, s: 0.5, y: spot.y + 9 }, { height: 20, ms: 640 });
     await glide({ x: spot.x, s: 0.06, y: spot.y }, 240);
-    penny.classList.add('gone');
+    vee.classList.add('gone');
     portal.classList.add('took');
-    say('Penny jumps in. The portal is still open');
+    say('Vee jumps in. The portal is still open');
     portal.disabled = false;
     beat = 'waiting';
   }
 
-  // Left alone, the portal calls now and then, and Penny from inside it; nothing hurries.
+  // Left alone, the portal calls now and then, and Vee from inside it; nothing hurries.
   let alone = 0;
   life.on(window, 'pointerdown', () => { alone = 0; });
   life.setInterval(() => {
@@ -896,7 +896,7 @@ export function mount(root, life) {
   }, 1000);
   portal.addEventListener('click', () => {
     if (portal.disabled || beat !== 'waiting') return;
-    go('/?slow'); // scene two: scene one is out of the story for now (penny/penny.js)
+    go('/?slow'); // scene two: scene one is out of the story for now (vee/vee.js)
   });
 
   draw();

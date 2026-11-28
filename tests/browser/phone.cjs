@@ -60,7 +60,7 @@ const listed = (over) => ({ id: '33333333-3333-4333-8333-333333333333', kind: 'p
 // What the server says of a room (room_get).
 const roomSays = (id, name, games = []) => ({ id, name, code: 'K7M2QP', you: 0, members: PEOPLE.map((one) => one.name), people: PEOPLE, messages: [], games });
 
-// Penny's Radio as somebody has played it, kept as jam/taste.js keeps it on the
+// Vee's Radio as somebody has played it, kept as jam/taste.js keeps it on the
 // device (jam:taste:v1). The picks are made by a simulated taster, as in
 // tests/taste.test.js: somebody who likes a fast tempo, drums, a low tune and
 // no silences (as much as `taste` says: 0 is no taste at all), and leans a
@@ -136,7 +136,7 @@ async function open(browser, name, { storage = {}, server = () => undefined, red
 }
 
 // What is on the screen now, measured. `ignore` is a selector for things that
-// are not the page's own (Penny's layer, the faint map behind) or are meant to
+// are not the page's own (Vee's layer, the faint map behind) or are meant to
 // run off the screen.
 //   sideways: whether the page can be scrolled sideways
 //   wide: what sticks out past the left or right edge

@@ -1,6 +1,6 @@
 // Marcus Pell: an aluminium extension ladder with a face, who posts reels (the
 // story doc, "One way they could look outside the game"). His body, drawn once
-// for his reel (penny/reel.js) and once small for his card in the feed
+// for his reel (vee/reel.js) and once small for his card in the feed
 // (home.js). He is drawn in the reel's own picture, 360 by 640, standing 64
 // lower than he is shown (his reel lifts him into frame as a whole).
 //
@@ -10,10 +10,10 @@
 
 const range = (n) => [...Array(n).keys()];
 
-// Whether his reel has been watched to its end (penny/reel.js): until then it waits in the feed (home.js).
+// Whether his reel has been watched to its end (vee/reel.js): until then it waits in the feed (home.js).
 export const WATCHED_KEY = 'reel:marcus:watched:v1';
-// Whether he is followed, from his reel (penny/reel.js): followed, he is in the world, wandering
-// about behind the home page (penny/wander.js). The owner, 27 November 2026: "add the ability to
+// Whether he is followed, from his reel (vee/reel.js): followed, he is in the world, wandering
+// about behind the home page (vee/wander.js). The owner, 27 November 2026: "add the ability to
 // follow Marcus from the reel. If you follow him, he gets added to the world and can roam about in
 // the background."
 export const FOLLOW_KEY = 'reel:marcus:follow:v1';

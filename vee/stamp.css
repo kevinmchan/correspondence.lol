@@ -1,0 +1,271 @@
+/* Where Stamp is found (vee/stamp.js). A dim, quiet place: soft violets and
+   slate, nothing bright but the lamp, the portal's edge, and later Stamp's
+   light. Eerie, and still soothing: everything moves slowly, or not at all. */
+.screen-stamp main.stamp {
+  --unstable: 0.25;
+  position: relative; padding: 0; overflow: clip;
+  background: radial-gradient(130% 75% at 50% 10%, #2b2840 0%, #1b1a2a 55%, #121520 100%);
+  touch-action: manipulation; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+html:has(.screen-stamp), html:has(.screen-stamp) body { overscroll-behavior: none; }
+.stamp .office-door { position: absolute; z-index: 6; }
+.stamp-stage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stamp.tearing .stamp-stage, .stamp.tearing .stamp-inside { filter: url(#stamp-tear) saturate(0.6); }
+.stamp-defs { position: absolute; }
+
+/* The place */
+.stamp-stage .d-sky { fill: #1f1d2e; }
+.stamp-stage .d-fog path { fill: rgb(160 150 200 / 0.07); }
+.stamp-stage .d-moon { fill: #3d3955; filter: drop-shadow(0 0 6px rgb(190 180 230 / 0.25)); }
+.stamp-stage .d-ground { fill: #14161f; }
+.stamp-stage .d-gate rect { fill: #2c2a3b; }
+.stamp-stage .d-sign .plank { fill: #2f2b3e; stroke: #44405a; stroke-width: 0.8; }
+.stamp-stage .d-sign .hook { stroke: #44405a; stroke-width: 0.8; fill: none; }
+/* Its letters: scrawl until Stamp reads them, and then the words, a letter at a time */
+.stamp-stage .scrawl { fill: none; stroke: #8b84a8; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8; }
+.stamp-stage .letter { fill: #f3e3b8; font-family: var(--font-letter); /* drawn */ font-size: 9px; font-weight: var(--weight-bold); text-anchor: middle; opacity: 0; }
+.stamp-stage .d-sign-small .letter { /* drawn */ font-size: 5px; }
+.stamp-stage .d-sign.read .scrawl { opacity: 0; }
+.stamp-stage .d-sign.read .letter { opacity: 1; filter: drop-shadow(0 0 1.4px rgb(248 217 90 / 0.8)); }
+
+/* The portal: the opening's glimpse (vee/hello.css), made to stay. Dark,
+   its colours coming apart at the rim, bands of it gone dark or wrong; never
+   bright, and nothing glows. */
+.stamp-stage .d-portal { filter: url(#stamp-tear); }
+.stamp-stage .d-portal .core { fill: #0d0b12; }
+.stamp-stage .d-portal .rim { fill: none; stroke: #4c4659; stroke-width: 1.6; }
+.stamp-stage .d-portal .rim.split-a { stroke: rgb(160 74 84 / 0.5); }
+.stamp-stage .d-portal .rim.split-b { stroke: rgb(74 150 148 / 0.45); }
+.stamp-stage .d-portal .static .dark { fill: #050408; opacity: 0.9; }
+.stamp-stage .d-portal .static .wrong { fill: #3f6a6a; opacity: 0.5; }
+.stamp-stage .d-portal .static .smear { fill: #2c2536; opacity: 0.7; }
+.stamp-stage .d-portal, .stamp-stage .d-portal .rim { transform-box: fill-box; transform-origin: center; }
+/* Its pull: wisps of the fog, drawn in, all the time */
+.stamp-stage .d-pull path { fill: none; stroke: rgb(176 166 214 / 0.24); stroke-width: 0.7; stroke-linecap: round; stroke-dasharray: 2 14; }
+.stamp-stage.found .d-pull { opacity: 0.5; }
+
+/* The jar, and the wind in it */
+.stamp-stage .d-lamp .post { fill: #34314a; }
+.stamp-stage .d-jar-glass { fill: rgb(154 211 247 / 0.13); stroke: #7a8fb0; stroke-width: 0.7; }
+.stamp-stage .d-lamp .swirl { fill: none; stroke: #c9e7fb; stroke-width: 1; stroke-linecap: round; opacity: 0.8; }
+.stamp-stage .d-lamp .swirl.two { opacity: 0.5; }
+.stamp-stage .d-lamp .cork { fill: #8c6c4c; }
+.stamp-stage .d-lamp .jar, .stamp-stage .d-lamp .swirl, .stamp-stage .d-lamp .cork { transform-box: fill-box; transform-origin: 50% 100%; }
+.stamp-stage .d-lamp .swirl { transform-origin: center; }
+.stamp-stage .d-lamp.ready .d-jar-glass { stroke: #a9c3e6; }
+.stamp-stage .d-lamp.broken .cork { translate: -6px -22px; rotate: -70deg; opacity: 0; transition: translate 600ms ease-out, rotate 600ms ease-out, opacity 600ms ease 300ms; }
+.stamp-stage .d-lamp.broken .swirl { opacity: 0; transition: opacity 400ms ease; }
+.stamp-lamp { position: absolute; z-index: 3; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.stamp-lamp:focus-visible { outline: 3px solid #c9e7fb; outline-offset: 2px; }
+.stamp-stage .d-wind path { fill: none; stroke: #c9e7fb; stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 10 30; opacity: 0; }
+.stamp-stage.windy .d-wind path { opacity: 0.7; }
+
+/* The screen, torn for a moment, as the opening's glimpse tears it */
+.stamp-static { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; display: none; }
+.stamp.tearing .stamp-static { display: block; }
+.stamp-static::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgb(12 10 16 / 0.16) 0 1px, transparent 1px 3px); }
+.stamp-static .band { position: absolute; left: 0; right: 0; }
+.stamp-static .band.dark { background: rgb(14 11 18 / 0.88); }
+.stamp-static .band.wrong { -webkit-backdrop-filter: hue-rotate(150deg) saturate(2.6) brightness(0.72); backdrop-filter: hue-rotate(150deg) saturate(2.6) brightness(0.72); }
+.stamp-static .band.smear { -webkit-backdrop-filter: blur(1px) contrast(1.6) brightness(0.8); backdrop-filter: blur(1px) contrast(1.6) brightness(0.8); background: repeating-linear-gradient(to right, rgb(20 16 24 / 0.35) 0 2px, transparent 2px 9px); }
+
+/* Vee and Stamp, as drawn beside you everywhere (vee/pal.css), in the place */
+.stamp-stage .d-vee, .stamp-stage .d-stamp { transform-box: view-box; transform-origin: 0 0; }
+.stamp-stage .d-vee.gone { opacity: 0; }
+.stamp-stage .d-stamp { opacity: 0; }
+.stamp-stage.found .d-stamp { opacity: 1; }
+.stamp .shade { fill: rgb(0 0 0 / 0.3); }
+.stamp .paper { fill: #ebe4d6; stroke: #22303c; stroke-width: 2.6; }
+.stamp .flap { fill: none; stroke: #22303c; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.stamp .foot { fill: #3b4d63; }
+.stamp .seal { fill: #c8442e; }
+.stamp .warmth { fill: #f6a070; opacity: 0.2; }
+.stamp .cheek { fill: #f3a08f; opacity: 0.5; }
+.stamp .ball { fill: #22303c; }
+.stamp .shine { fill: #fff; opacity: 0.9; }
+.stamp .arc { fill: none; stroke: #22303c; stroke-width: 1.9; stroke-linecap: round; opacity: 0; }
+.stamp .brows path { fill: none; stroke: #22303c; stroke-width: 1.7; stroke-linecap: round; opacity: 0; }
+.stamp .d-vee.cross .brows path { opacity: 1; }
+.stamp .mouth { fill: none; stroke: #22303c; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.stamp .d-vee .m-grin, .stamp .d-vee .m-o { fill: #22303c; }
+.stamp .stamp { fill: #2aa198; }
+.stamp .perf { fill: none; stroke: #1b1a2a; stroke-width: 2.4; stroke-dasharray: 0.1 4.1; stroke-linecap: round; }
+.stamp .frame { fill: none; stroke: #f6f1e7; stroke-width: 1.2; opacity: 0.55; }
+.stamp .d-stamp .eyes, .stamp .stamp-caught .eyes { fill: #f6f1e7; }
+.stamp .d-stamp .mouth, .stamp .stamp-caught .mouth { stroke: #f6f1e7; }
+.stamp .d-stamp .m-o, .stamp .stamp-caught .m-o { fill: #f6f1e7; }
+.stamp [data-mouth="smile"] .m-smile, .stamp [data-mouth="grin"] .m-grin, .stamp [data-mouth="flat"] .m-flat,
+.stamp [data-mouth="frown"] .m-frown, .stamp [data-mouth="wavy"] .m-wavy, .stamp [data-mouth="o"] .m-o { opacity: 1; }
+.stamp [data-eyes="happy"] .ball, .stamp [data-eyes="happy"] .shine { opacity: 0; }
+.stamp [data-eyes="happy"] .arc { opacity: 1; }
+.stamp [data-eyes="closed"] .eye { scale: 1 0.14; }
+.stamp [data-eyes="big"] .eye { scale: 1.25; }
+.stamp .eye, .stamp .eyes, .stamp .act, .stamp .idle { transform-box: fill-box; transform-origin: 50% 100%; }
+.stamp .eye { transform-origin: center; }
+.stamp .halo { fill: #f8d95a; opacity: 0; }
+.stamp .d-stamp.reading .halo { opacity: 0.3; filter: blur(4px); }
+.stamp .seal.sound { animation: stamp-sound var(--d, 400ms) ease-out; }
+@keyframes stamp-sound { 0%, 100% { filter: brightness(1.1); } 25% { filter: brightness(1.8); } }
+
+/* The light Stamp reads by: it goes out from Stamp to the signs */
+.stamp-stage .d-ring { fill: none; stroke: #f8d95a; stroke-width: 0.4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.stamp-stage.lit .d-ring { animation: stamp-ring 2200ms ease-out both; }
+@keyframes stamp-ring { 0% { opacity: 0.9; scale: 0.2; } 100% { opacity: 0; scale: 17; } }
+
+/* Inside the portal: a small map of the game, Stamp caught in its green, and the way out above */
+.stamp-inside {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem;
+  padding: max(4rem, env(safe-area-inset-top)) 1rem max(5rem, env(safe-area-inset-bottom));
+  background: radial-gradient(90% 60% at 50% 45%, #2a2142 0%, #15121f 70%, #0b0a12 100%);
+}
+.stamp-inside[hidden] { display: none; }
+.stamp-exit {
+  width: 3rem; aspect-ratio: 1; border-radius: 50%; flex: none;
+  background: radial-gradient(circle, #0d0b12 58%, transparent 60%);
+  box-shadow: -0.12rem 0 0 rgb(160 74 84 / 0.5), 0.12rem 0 0 rgb(74 150 148 / 0.45), 0 0 0 0.1rem #4c4659;
+  opacity: 0.5; filter: url(#stamp-tear);
+  transition: width 900ms cubic-bezier(0.3, 1.3, 0.5, 1), opacity 600ms ease;
+}
+.stamp-exit.open { width: 6rem; opacity: 1; }
+.stamp-cage { position: relative; display: grid; place-items: center; }
+.stamp-board { width: min(18.5rem, calc(100vw - 2rem)); background: none; }
+.stamp-board .cell { box-shadow: inset 0 -0.14em 0 rgb(0 0 0 / 0.14); }
+/* the square the rules make certain, glowing, for whoever is stuck */
+.stamp-board .cell.hint { outline: 0.2rem solid rgb(248 217 90 / 0.75); outline-offset: 0.1rem; }
+/* Stamp, dim in the green it is caught in; out, and above the map, once that post is found */
+.stamp-caught { position: absolute; left: calc(100% - 2.75rem); top: -2.75rem; width: 5.5rem; height: auto; translate: -50% -50%; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
+.stamp-caught.out { opacity: 1; }
+.stamp-small { position: absolute; left: max(1rem, env(safe-area-inset-left)); bottom: max(1.25rem, env(safe-area-inset-bottom)); width: 5rem; height: auto; overflow: visible; }
+
+/* Stamp's words, as subtitles; muffled, when heard from where Stamp is caught */
+.stamp-sub {
+  position: absolute; z-index: 5; left: 1rem; right: 1rem; bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.5rem)); margin: 0 auto; max-width: 20rem; width: fit-content;
+  padding: 0.45rem 0.85rem; border-radius: 0.8rem; pointer-events: none;
+  background: rgb(12 12 20 / 0.62); color: #f3ead6;
+  font-family: var(--font-text); font-size: var(--text-body); font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: center;
+}
+.stamp-sub:empty { display: none; }
+.stamp-sub span { opacity: 0; transition: opacity 160ms ease; }
+.stamp-sub span.said { opacity: 1; }
+.stamp-sub.muffled { background: transparent; color: rgb(243 234 214 / 0.6); font-style: italic; filter: blur(0.6px); }
+
+/* Stamp's entrance, as an anime gives a character one (vee/stamp.js): a strip
+   cut in across the screen with Stamp's eyes in it; then focus lines, Stamp in a
+   pose, and the name. Teal and cream, Stamp's own colours; soft, not a flash. */
+.stamp-reveal { position: absolute; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; background: rgb(14 18 26 / 0.86); }
+.stamp-reveal[hidden] { display: none; }
+.stamp-reveal .lines {
+  position: absolute; inset: -30%; opacity: 0;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(243 234 214 / 0) 0deg 5deg, rgb(243 234 214 / 0.2) 5deg 6deg, rgb(243 234 214 / 0) 6deg 11deg, rgb(243 234 214 / 0.12) 11deg 11.6deg), #1f5e5a;
+  -webkit-mask: radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.55) 0 14%, #000 40%); mask: radial-gradient(circle at 50% 50%, rgb(0 0 0 / 0.55) 0 14%, #000 40%);
+}
+.stamp-reveal .cut {
+  position: absolute; left: -15%; right: -15%; top: 36%; height: 20%; rotate: -7deg;
+  background: #2aa198; border-block: 0.3rem solid #f3ead6; overflow: hidden; translate: -120% 0;
+}
+.stamp-reveal .cut svg { width: 100%; height: 100%; }
+.stamp-reveal .posed { position: absolute; left: 50%; top: 42%; width: min(15rem, 62vw); height: auto; translate: -50% -50%; opacity: 0; filter: drop-shadow(0 0.4rem 0 rgb(0 0 0 / 0.25)); }
+.stamp-reveal .name {
+  position: absolute; left: 0; right: 0; top: 66%; margin: 0; text-align: center; opacity: 0;
+  font-family: var(--font-letter); font-size: var(--text-display); font-weight: var(--weight-bold); letter-spacing: var(--track-widest); line-height: var(--leading-none);
+  color: #f3ead6; text-shadow: 0.2rem 0.2rem 0 #1b1a2a;
+}
+.stamp-reveal.cut .cut { translate: 0 0; }
+.stamp-reveal.pose .lines { opacity: 1; }
+.stamp-reveal.pose .posed { opacity: 1; }
+.stamp-reveal.pose .name { opacity: 1; }
+.stamp-reveal.pose .cut { translate: 120% 0; }
+.stamp-reveal.going { opacity: 0; transition: opacity 420ms ease; }
+.stamp-reveal .posed .eyes { fill: #f6f1e7; }
+.stamp-reveal .cut .speed path { stroke: rgb(243 234 214 / 0.25); stroke-width: 1.2; stroke-dasharray: 30 14; }
+.stamp-reveal .cut .eye ellipse { fill: #f6f1e7; }
+.stamp-reveal .cut .eye .iris { fill: #1b1a2a; }
+.stamp-reveal .cut .eye .shine { fill: #fff; }
+.stamp-reveal .cut .lash { fill: none; stroke: #1b1a2a; stroke-width: 2.4; stroke-linecap: round; }
+.stamp-reveal .mouth { stroke: #f6f1e7; }
+.stamp-reveal .m-smile { opacity: 1; }
+
+/* At the glass */
+.stamp-fend { position: absolute; z-index: 4; left: 10%; right: 10%; top: 34%; bottom: max(4%, calc(env(safe-area-inset-bottom) + 0.5rem)); padding: 0; border: 0; border-radius: 2rem; background: transparent; cursor: pointer; }
+.stamp-fend:focus-visible { outline: 3px solid #f3e3b8; outline-offset: -6px; }
+
+/* The end: the dark, and a portal on in it */
+.stamp-curtain { position: absolute; inset: 0; z-index: 7; background: #07070b; opacity: 0; pointer-events: none; transition: opacity 2000ms ease; }
+.stamp.ending .stamp-curtain { opacity: 1; }
+.stamp #stamp-portal { position: absolute; z-index: 8; left: 50%; top: 50%; translate: -50% -50%; }
+.stamp #stamp-portal:not([hidden]) { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-stage .d-fog path { animation: stamp-drift 38s ease-in-out infinite alternate; }
+  .stamp-stage .d-fog path + path { animation-duration: 52s; animation-direction: alternate-reverse; }
+  .stamp-stage .d-portal .core { animation: stamp-waver 3.2s ease-in-out infinite; }
+  .stamp-stage .d-portal.calling { animation: stamp-call 1400ms ease-out; }
+  .stamp-stage .d-portal.spits { animation: stamp-spit 700ms ease-out; }
+  .stamp-stage .d-lamp .swirl { animation: stamp-swirl 2.6s ease-in-out infinite; }
+  .stamp-stage .d-lamp .swirl.two { animation-duration: 1.9s; animation-direction: reverse; }
+  .stamp-stage .d-lamp.rattle .jar { animation: stamp-rattle 600ms ease-in-out; }
+  .stamp-stage .d-lamp.ready .d-jar-glass { animation: stamp-ready 3.4s ease-in-out infinite; }
+  .stamp-stage .d-pull path { animation: stamp-pull 2.8s linear infinite; }
+  .stamp-stage .d-pull path:nth-child(2n) { animation-duration: 3.6s; }
+  .stamp-reveal.cut .cut { transition: translate 320ms cubic-bezier(0.2, 0.9, 0.3, 1.05); }
+  .stamp-reveal.pose .cut { transition: translate 260ms cubic-bezier(0.6, 0, 0.9, 0.5); }
+  .stamp-reveal.pose .lines { animation: stamp-lines 240ms steps(2) infinite; }
+  .stamp-reveal.pose .posed { animation: stamp-posed 700ms cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+  .stamp-reveal.pose .name { animation: stamp-name 520ms cubic-bezier(0.2, 1.2, 0.4, 1) 260ms both; }
+  .stamp-stage.windy .d-wind path { animation: stamp-wind 700ms linear infinite; }
+  .stamp-stage .d-wind path:nth-child(2) { animation-delay: -250ms; }
+  .stamp-stage .d-wind path:nth-child(3) { animation-delay: -480ms; }
+  .stamp-stage .scrawl { transition: opacity 500ms ease calc(var(--i) * 90ms); }
+  .stamp-stage .letter { transition: opacity 700ms ease calc(var(--i) * 90ms + 200ms), filter 700ms ease; }
+  .stamp .d-stamp.reading .halo { animation: stamp-halo 2.4s ease-in-out infinite; }
+  .stamp .act.hop { animation: stamp-hop 480ms cubic-bezier(0.3, 0, 0.4, 1); }
+  .stamp .act.jump { animation: stamp-jump 620ms cubic-bezier(0.3, 0, 0.4, 1); }
+  .stamp .act.shake { animation: stamp-shake 520ms ease-in-out; }
+  .stamp .act.nod { animation: stamp-nod 360ms ease-in-out; }
+  .stamp .act.start { animation: stamp-start 420ms ease-out; }
+  .stamp .act.spin { animation: stamp-spin 700ms ease-in-out; }
+  .stamp .act.flinch { animation: stamp-flinch 380ms ease-out; }
+  .stamp .act.bonk { animation: stamp-bonk 420ms cubic-bezier(0.4, 0, 0.6, 1); }
+  .stamp .idle { animation: stamp-breathe 3.4s ease-in-out infinite; }
+  .stamp .eyes { transition: translate 380ms ease; }
+  .stamp .mouth, .stamp .ball, .stamp .arc, .stamp .shine, .stamp .brows path { transition: opacity 140ms ease; }
+  .stamp .eye { transition: scale 220ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .stamp.thud .stamp-stage { animation: stamp-thud 300ms ease-out; }
+      .stamp-inside { animation: stamp-unsteady calc(2.2s - var(--unstable) * 1.4s) ease-in-out infinite; }
+  .stamp-exit.open { animation: stamp-waver 900ms ease-in-out infinite; }
+  .stamp-board .cell.hint { animation: stamp-glow 1.8s ease-in-out infinite; }
+  .stamp-inside.away .stamp-cage, .stamp-inside.away .stamp-small { transition: translate 800ms cubic-bezier(0.5, 0, 0.8, 0.4), scale 800ms cubic-bezier(0.5, 0, 0.8, 0.4), opacity 800ms ease; translate: 0 -12rem; scale: 0.1; opacity: 0; }
+  .stamp-sub:not(:empty) { animation: stamp-sub-in 220ms ease-out; }
+}
+@keyframes stamp-drift { from { translate: -30px 0; } to { translate: 30px 0; } }
+@keyframes stamp-waver { 0%, 100% { scale: 1; } 50% { scale: 1.04 0.97; } }
+@keyframes stamp-call { 0% { scale: 1; } 30% { scale: 1.08; } 100% { scale: 1; } }
+@keyframes stamp-spit { 0% { scale: 1; } 25% { scale: 1.3 1.15; } 100% { scale: 1; } }
+@keyframes stamp-swirl { 0%, 100% { rotate: -20deg; } 50% { rotate: 40deg; } }
+@keyframes stamp-rattle { 0%, 100% { rotate: 0deg; } 20% { rotate: -6deg; } 40% { rotate: 5deg; } 60% { rotate: -4deg; } 80% { rotate: 2deg; } }
+@keyframes stamp-ready { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 2px rgb(201 231 251 / 0.7)); } }
+@keyframes stamp-pull { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+@keyframes stamp-lines { 0% { rotate: 0deg; scale: 1; } 100% { rotate: 2deg; scale: 1.03; } }
+@keyframes stamp-posed { 0% { scale: 0.5; rotate: -12deg; opacity: 0; } 60% { scale: 1.08; rotate: 3deg; opacity: 1; } 100% { scale: 1; rotate: -4deg; opacity: 1; } }
+@keyframes stamp-name { 0% { translate: 40% 0; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+@keyframes stamp-wind { from { stroke-dashoffset: 50; } to { stroke-dashoffset: 0; } }
+@keyframes stamp-halo { 0%, 100% { opacity: 0.22; } 50% { opacity: 0.4; } }
+@keyframes stamp-hop { 0%, 100% { translate: 0 0; } 45% { translate: 0 -8px; } }
+@keyframes stamp-jump { 0%, 100% { translate: 0 0; scale: 1; } 15% { scale: 1.06 0.92; } 50% { translate: 0 -16px; scale: 0.96 1.05; } 85% { scale: 1.05 0.94; } }
+@keyframes stamp-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -7deg; } 75% { rotate: 7deg; } }
+@keyframes stamp-nod { 0%, 100% { scale: 1; } 50% { scale: 1.03 0.94; } }
+@keyframes stamp-start { 0% { translate: 0 0; } 30% { translate: 0 -6px; scale: 0.94 1.08; } 100% { translate: 0 0; } }
+@keyframes stamp-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+@keyframes stamp-flinch { 0% { scale: 1; } 30% { scale: 1.1 0.86; } 100% { scale: 1; } }
+@keyframes stamp-bonk { 0%, 100% { scale: 1; translate: 0 0; } 45% { scale: 1.09; translate: 0 2px; } 60% { scale: 0.97 1.03; } }
+@keyframes stamp-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.015 0.985; } }
+@keyframes stamp-thud { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -1px; } }
+@keyframes stamp-glow { 0%, 100% { outline-color: rgb(248 217 90 / 0.4); } 50% { outline-color: rgb(248 217 90 / 0.95); } }
+@keyframes stamp-unsteady { 0%, 100% { translate: 0 0; } 25% { translate: calc(var(--unstable) * 2px) calc(var(--unstable) * -1px); } 75% { translate: calc(var(--unstable) * -2px) calc(var(--unstable) * 1px); } }
+@keyframes stamp-sub-in { from { opacity: 0; translate: 0 0.4rem; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-stage .d-portal, .stamp-exit { filter: none; }
+  .stamp.tearing .stamp-stage, .stamp.tearing .stamp-inside { filter: saturate(0.6); }
+  .stamp-curtain { transition-duration: 300ms; }
+}

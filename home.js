@@ -9,14 +9,14 @@ import { roomLook } from '/shared/place.js';
 import { cachedProfile, fetchProfile, saveProfile, startAfresh } from '/shared/account.js';
 import { load, save } from '/shared/identity.js';
 import { BAR, ENERGY_KEY, held, read as readEnergy, reelFound } from '/shared/energy.js';
-import { WATCHED_KEY as MARCUS_WATCHED, poster as marcusPoster } from '/penny/marcus.js';
+import { WATCHED_KEY as MARCUS_WATCHED, poster as marcusPoster } from '/vee/marcus.js';
 import { earned as meadowOwned, wear, wearing } from '/shared/meadow.js';
-import { ASK, BEGINNING, HELLO, PLEASE, SIGH, THIS_WAY, TRILL, hasDot, hasWalked, placeReached, playAt } from '/penny/penny.js';
-import { claim as callPal } from '/penny/pal.js';
-import { playMail, remembered } from '/penny/mail.js';
-import { showKept } from '/penny/tags.js';
+import { ASK, BEGINNING, HELLO, PLEASE, SIGH, THIS_WAY, TRILL, hasStamp, hasWalked, placeReached, playAt } from '/vee/vee.js';
+import { claim as callPal } from '/vee/pal.js';
+import { playMail, remembered } from '/vee/mail.js';
+import { showKept } from '/vee/tags.js';
 
-// How Penny's asking has gone this visit. It is kept here, outside the screen,
+// How Vee's asking has gone this visit. It is kept here, outside the screen,
 // because the screen is made afresh every time the home page is come back to:
 // three asks for the app to be installed is three for the visit, not three for
 // each return from a room.
@@ -57,9 +57,9 @@ export function mount(root, life) {
   const menu = $('menu');
   const play = $('play'); // the one wide button: a board of your own, at once
   // But everybody goes through the story once first: the introduction
-  // (penny/hello.js), the film, and the first places (penny/walk.js), where
+  // (vee/hello.js), the film, and the first places (vee/walk.js), where
   // the rules are shown one at a time. Until those have been walked, play goes
-  // on with the story from wherever it was left (penny/penny.js, playAt); the
+  // on with the story from wherever it was left (vee/vee.js, playAt); the
   // first time, that is the beginning. After that play is a board, and the
   // story is the portal's, at the foot of the page, which always goes back to
   // its beginning.
@@ -379,49 +379,49 @@ export function mount(root, life) {
   // The version, small and out of the way at the bottom of the page.
   $('version').textContent = self.APP_VERSION ?? '';
 
-  // --- Penny ----------------------------------------------------------------------
-  // Penny is not on the page. Penny stands at the bottom edge of the window
-  // (penny/pal.js), life size, and looks up at this page the way one looks at
-  // a map; once Dot has been found, Dot stands beside it. Mostly Penny just
+  // --- Vee ----------------------------------------------------------------------
+  // Vee is not on the page. Vee stands at the bottom edge of the window
+  // (vee/pal.js), life size, and looks up at this page the way one looks at
+  // a map; once Stamp has been found, Stamp stands beside it. Mostly Vee just
   // watches, eyes over the edge, ducked right down wherever something of the
-  // page's is under it. But there are two things Penny wants, and since it
+  // page's is under it. But there are two things Vee wants, and since it
   // cannot say so, it comes up and shows them:
   //
-  //   The portal, at the foot of the page: a place on the map Penny wants to take you to,
-  //   the story from its beginning (penny/hello.js). Until the first places have been walked Penny keeps
+  //   The portal, at the foot of the page: a place on the map Vee wants to take you to,
+  //   the story from its beginning (vee/hello.js). Until the first places have been walked Vee keeps
   //   coming back to it: calls, walks along the edge to stand beside the
   //   portal, looks at it and back at you. The first time in a visit, and
-  //   sometimes after, Penny stops to remember the sound it is looking for,
+  //   sometimes after, Vee stops to remember the sound it is looking for,
   //   and the sound can be heard, far off.
   //
-  //   The app installed. Once you have been through a portal with Penny, it
+  //   The app installed. Once you have been through a portal with Vee, it
   //   stands under the Install button and pleads: three times in a visit at
   //   most, twice as long apart each time, and not at all once the browser's
   //   prompt has been turned down. Nothing waits on it.
   //
-  // A tap on Penny while it is asking for the app to be installed is a yes to
+  // A tap on Vee while it is asking for the app to be installed is a yes to
   // that. Any other tap goes through the portal with it: the story, from the beginning.
   // Those moves are made without the usual sound, so the next thing heard is
-  // Penny.
+  // Vee.
   const portal = $('portal');
-  const pal = callPal(life, { x: 0.7, height: 'peek', mood: 'calm', dot: hasDot() }); // it is alone until Dot is found, a quarter of the way through (penny/dot.js)
+  const pal = callPal(life, { x: 0.7, height: 'peek', mood: 'calm', stamp: hasStamp() }); // it is alone until Stamp is found, a quarter of the way through (vee/stamp.js)
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const quiet = () => document.visibilityState !== 'visible' || Boolean(document.querySelector('dialog[open], #splash'));
   const installButton = () => root.querySelector('.install-banner [data-act="install"]');
   const canInstall = () => ['ready', 'guide'].includes(window.installState?.()) && Boolean(installButton());
-  const SAID_NO_KEY = 'penny:install-no'; // for this visit only
+  const SAID_NO_KEY = 'vee:install-no'; // for this visit only
   const saidNo = () => { try { return sessionStorage.getItem(SAID_NO_KEY) === '1'; } catch { return false; } };
   let asking = null; // what it is doing just now: showing the 'portal', asking for the 'install', being 'glad'; or nothing
   let turn = 0; // which of its wants is being shown: so that one does not start while another is going on
 
   portal.classList.toggle('calm', hasWalked());
-  // Where Penny stands to show the portal: just clear of it, on its right.
+  // Where Vee stands to show the portal: just clear of it, on its right.
   const beside = () => {
     const at = portal.getBoundingClientRect();
-    const wide = pal.penny.getBoundingClientRect().width;
+    const wide = pal.vee.getBoundingClientRect().width;
     return (at.right + wide / 2 + 10) / window.innerWidth;
   };
-  showKept(root); // tags that have been found in the game are kept on this map (penny/tags.js)
+  showKept(root); // tags that have been found in the game are kept on this map (vee/tags.js)
   // The page is the map from far up: line its squares up with the dots behind
   // the page, and note where the portal is, for the way through it (walk.css).
   const map = root.querySelector('.home-map');
@@ -472,12 +472,12 @@ export function mount(root, life) {
   // remember it, and for a moment it is there.
   async function remember(mine) {
     pal.mood('sleepy').look(null);
-    pal.look(pal.penny, 'dot');
+    pal.look(pal.vee, 'stamp');
     await wait(500);
     if (mine !== turn) return;
     await playMail(life, remembered(0.92), () => { if (mine === turn) pal.glow(0.9); });
     if (mine !== turn) return; // something else has come up meanwhile: it is not put back to hoping over that
-    pal.mood('hopeful').look(null, 'dot');
+    pal.mood('hopeful').look(null, 'stamp');
     await wait(500);
   }
 
@@ -493,7 +493,7 @@ export function mount(root, life) {
       await remember(mine);
     }
     if (mine !== turn) return;
-    pal.mood('hopeful').goTo(beside()); // (not under it: the portal is down where Penny stands, and Penny would cover it)
+    pal.mood('hopeful').goTo(beside()); // (not under it: the portal is down where Vee stands, and Vee would cover it)
     setTimeout(() => { if (mine === turn) pal.look(portal); }, 350);
     await wait(1500);
     if (mine !== turn) return;
@@ -538,7 +538,7 @@ export function mount(root, life) {
     pal.rise().goTo(0.6).mood('thrilled').look(null).gesture('jump').hearts(3);
     pal.sing(TRILL, 1);
     await wait(700);
-    pal.gesture('hop', 'dot').hearts(1, 'dot');
+    pal.gesture('hop', 'stamp').hearts(1, 'stamp');
     await wait(900);
     if (mine !== turn) return;
     pal.gesture('jump');
@@ -558,7 +558,7 @@ export function mount(root, life) {
       const mine = ++turn;
       asking = 'install';
       pal.rise().mood('thrilled').gesture('jump');
-      // (should no answer ever come back from the browser, Penny does not wait on tiptoe for ever)
+      // (should no answer ever come back from the browser, Vee does not wait on tiptoe for ever)
       setTimeout(() => { if (mine === turn) settle(); }, 45000);
     } else if (what === 'declined') {
       // a no is a no: it feels it, and lets it be
@@ -577,7 +577,7 @@ export function mount(root, life) {
   });
 
   // The first time the app is opened as an app.
-  const HOME_KEY = 'penny:at-home:v1';
+  const HOME_KEY = 'vee:at-home:v1';
   if (window.installState?.() === 'installed' && load(HOME_KEY) !== true) {
     setTimeout(() => {
       if (quiet()) return; // not now: the next time the app is opened, then
@@ -612,9 +612,9 @@ export function mount(root, life) {
           // nothing wanted: the small life of two creatures waiting
           const roll = Math.random();
           if (roll < 0.35) pal.gesture('wiggle');
-          else if (roll < 0.6) pal.gesture('hop', 'dot');
+          else if (roll < 0.6) pal.gesture('hop', 'stamp');
           else if (roll < 0.8) { pal.glow(0.8); setTimeout(() => { if (mine === turn) pal.mood('calm'); }, 900); }
-          else { pal.gesture('hop'); setTimeout(() => pal.gesture('hop', 'dot'), 180); } // one sets the other off
+          else { pal.gesture('hop'); setTimeout(() => pal.gesture('hop', 'stamp'), 180); } // one sets the other off
         }
       }
       await wait(6000 + Math.random() * 5000);
@@ -631,7 +631,7 @@ export function mount(root, life) {
     if (!hasWalked()) pal.sing(HELLO, 0.9);
     setTimeout(() => go(BEGINNING, { quiet: true }), 300); // through the portal with it: the story from the beginning
   });
-  pal.onTap(() => pal.gesture('hop', 'dot').hearts(1, 'dot'), 'dot');
+  pal.onTap(() => pal.gesture('hop', 'stamp').hearts(1, 'stamp'), 'stamp');
   // they glance toward wherever the page was last touched
   life.on(window, 'pointerdown', (event) => {
     if (event.target.closest?.('.pal')) return;
@@ -640,12 +640,12 @@ export function mount(root, life) {
       settle();
     }
     const at = { x: event.clientX, y: event.clientY };
-    pal.look(at, 'dot');
+    pal.look(at, 'stamp');
     if (asking === null) pal.look(at);
   }, { passive: true });
 
   // --- The mark and the background ----------------------------------------------------
-  // Quieter than Penny and Dot (who are not on the page at all), in that order: the mark stirs every twenty
+  // Quieter than Vee and Stamp (who are not on the page at all), in that order: the mark stirs every twenty
   // seconds or so and opens its flap when tapped; the background shows a faint
   // tile where it is tapped, and one somewhere by itself only rarely.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {

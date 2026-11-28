@@ -14,8 +14,8 @@ import { generatePuzzle, phraseBoardSize, phraseProblem, randomSize, tidyPhrase,
 import { boardPreview, door, miniBoard, oops, roomClass } from '/shared/place.js';
 import { HOWTO_KEY, modeCards } from '/postmarks/howto.js';
 import { twoWorlds } from '/room/worlds.js';
-import { FOLLOW_KEY as MARCUS_FOLLOWED } from '/penny/marcus.js';
-import { wander } from '/penny/wander.js';
+import { FOLLOW_KEY as MARCUS_FOLLOWED } from '/vee/marcus.js';
+import { wander } from '/vee/wander.js';
 
 // A room's screen. mount() puts it to work in `root`, a fresh copy of its
 // template; everything it starts ends with `life` (see shared/screen.js).
@@ -80,7 +80,7 @@ export function mount(root, life) {
   const picked = !myLook; // (nobody's choice yet: it may be picked again, so as not to be a face already in the room)
   paint(el.joinYou, myLook ??= randomLook());
 
-  // Marcus Pell, followed from his reel: about on the floor of the house, behind everything in it (penny/wander.js).
+  // Marcus Pell, followed from his reel: about on the floor of the house, behind everything in it (vee/wander.js).
   if (load(MARCUS_FOLLOWED) === true) {
     wander({ root, life, place: el.house, after: el.house.querySelector('.meadow-bits') ?? el.house.querySelector('.house-walls'),
       solid: '#compose:not([hidden]), #members .seat, .table, .modes, .rug, .share, .notify:not([hidden]), .message:not(:empty)' });

@@ -13,58 +13,58 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
-| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), where Dot is found at `/?dot` (`dot.js`, with the small map Dot is caught in in `caught.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
+| `vee/` | Vee: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`vee.js`), Vee at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), where Stamp is found at `/?stamp` (`dot.js`, with the small map Stamp is caught in in `caught.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
 | `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
 | `reels/` | Each reel at an address of its own, so a link to it shows a frame of it: the list and what a link to each shows (`reels.js`), the copies of the page (`marcus/index.html`, written by `npm run shell` with `shell.js`), and the frames (`marcus/preview.jpg`, made by `frame.cjs`) |
 | `vendor/` | Third-party code committed as-is (the Supabase Realtime client) |
 | `supabase/migrations/` | Database schema (Supabase project `correspondence`) |
-| `tests/` | Tests for the game rules, the puzzle generator, Penny's places and the night's rules (`npm test`, needs only Node); `tests/browser/` plays Penny's part of the app in a real browser (`npm run e2e`, needs Playwright and takes a couple of minutes) and puts every screen on an iPhone mini (`npm run e2e:mini`); `tests/pr-control.cjs` is the control on pull requests |
+| `tests/` | Tests for the game rules, the puzzle generator, Vee's places and the night's rules (`npm test`, needs only Node); `tests/browser/` plays Vee's part of the app in a real browser (`npm run e2e`, needs Playwright and takes a couple of minutes) and puts every screen on an iPhone mini (`npm run e2e:mini`); `tests/pr-control.cjs` is the control on pull requests |
 | `.github/workflows/` | What GitHub runs on every pull request: the control (`pr-control.yml`) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Install metadata, offline caching, app icons |
 | `CNAME`, `.nojekyll` | GitHub Pages custom domain / serve files as-is |
 
 ## The film
 
-**The introduction** (`/?hello`, `penny/hello.js`; the owner, 26 November
-2026; a first draft). The first time Penny is seen, and the beginning of the
-story (see "How the story is reached", below). It begins with Penny alone on plain ground, large, in the middle of
+**The introduction** (`/?hello`, `vee/hello.js`; the owner, 26 November
+2026; a first draft). The first time Vee is seen, and the beginning of the
+story (see "How the story is reached", below). It begins with Vee alone on plain ground, large, in the middle of
 the screen, going through what it can feel, one feeling after another: at
 rest, curious, glad, shy, startled, sad, listening, excited. This is where
-Penny's character is worked out, for use everywhere Penny goes (the owner, 26
+Vee's character is worked out, for use everywhere Vee goes (the owner, 26
 November 2026); one feeling can be held to be looked at
-(`/?hello&emote=sad`). Nothing happens until Penny is touched: a touch knocks
+(`/?hello&emote=sad`). Nothing happens until Vee is touched: a touch knocks
 it back, startled, all the way down the street, and it hides behind a
 mailbox; then it leans out round one side, and back; then the other side,
-for longer. Penny comes out and comes
+for longer. Vee comes out and comes
 up the street towards you, cautious and curious at once, all the way to the
-glass, until Penny is wider than the screen, and looks you over from the other
+glass, until Vee is wider than the screen, and looks you over from the other
 side of it: one eye up close, a breath that fogs the glass, a tap on it, and
-eyes that follow a finger. Then a portal opens behind Penny: it is heard, and
-its light comes round Penny's edges, because Penny is in the way. Penny
+eyes that follow a finger. Then a portal opens behind Vee: it is heard, and
+its light comes round Vee's edges, because Vee is in the way. Vee
 starts, jumps back, and there it is; looks at it, and at you, and jumps in.
 The portal stays open, and you are expected to follow; nothing hurries you. It
 leads to scene two (scene one is out of the story for now: below).
 
 **Its tempo** (the owner, 27 November 2026: a little quicker, above all on
-the way up the street; `PACE` in `penny/hello.js`). Every pause in the scene
+the way up the street; `PACE` in `vee/hello.js`). Every pause in the scene
 is a tenth shorter than it is written; from the mailbox to the glass, pauses
-are shorter by more than a quarter and steps by a seventh. With that, Penny
+are shorter by more than a quarter and steps by a seventh. With that, Vee
 gets from hiding to the glass in about 23 seconds where it took 29.
 
 **The glimpse** (the owner, 27 November 2026: not at the close-up, but
 earlier; what it means is in the story doc, "The tone"). Early on, while
-Penny is alone going through what it feels (just after it is glad), for a
+Vee is alone going through what it feels (just after it is glad), for a
 blink the screen breaks up, as if something corrupted were trying to get
 through it. The picture tears into bands that slip sideways and its colours
-come apart (an SVG filter, `#hello-tear`, on the street and on Penny's
+come apart (an SVG filter, `#hello-tear`, on the street and on Vee's
 layer), and blocks and lines of it go dark or wrong (`.hello-static`); the
-sound crackles, and a scrap of Penny's hello sticks and stutters, crushed. It
-pushes twice, the second harder, and is gone. Penny itself is never changed
-(the owner: nothing that changes Penny's appearance), and carries on as if
-nothing happened. It comes once: if Penny is touched before it, it comes as
-Penny sets off up the street, and Penny walks on through it; never at the
+sound crackles, and a scrap of Vee's hello sticks and stutters, crushed. It
+pushes twice, the second harder, and is gone. Vee itself is never changed
+(the owner: nothing that changes Vee's appearance), and carries on as if
+nothing happened. It comes once: if Vee is touched before it, it comes as
+Vee sets off up the street, and Vee walks on through it; never at the
 glass. It only darkens, never flashes bright; with less motion asked for it
 is one still frame for each push. It has a screen-reader line of its own
 (`#hello-broke`), so it never talks over the scene's. It can be held to be
@@ -77,35 +77,35 @@ Play goes on from where you are: the first time, that is the beginning too;
 after that, the furthest scene reached (the introduction, scene two or the
 walk, at the place it had got to; somebody left in scene one when it was in
 the story goes on from scene two). Once the first places have been
-walked, play goes on to where Dot is found; once Dot has been found, play is a
+walked, play goes on to where Stamp is found; once Stamp has been found, play is a
 board of your own, and the story is the portal's. How far
-the story has got is kept on the device (`penny/penny.js`: `reach()`,
+the story has got is kept on the device (`vee/vee.js`: `reach()`,
 `playAt()`); seeing an earlier scene again does not lose the place. A tap on
-Penny on the home page goes through the portal with it.
+Vee on the home page goes through the portal with it.
 
 **Starting the story over** (the owner, 26 November 2026). At the foot of the
 profile sheet, once any of the story has been seen: "Start the story over",
 asked first. It forgets everything the story and its walkthroughs keep on the
-device (how far the story has got, the first places walked, Dot found, the
+device (how far the story has got, the first places walked, Stamp found, the
 pieces of the sound heard, the night found in the game, the radio shown and
 its story told, the first game's how-to) and energy with what it brought (the
 meadow, and the thanks on the fourth bar; the owner: "reset the energy too"),
 and opens the app afresh, so play begins at the beginning. What was made
 stays: games, rooms, beats, what the radio has learnt of your taste, and
-settings (`penny/penny.js`, `forgetStory()`).
+settings (`vee/vee.js`, `forgetStory()`).
 
-How Penny comes up the street is still being played with, so there are three
+How Vee comes up the street is still being played with, so there are three
 ways of it, chosen in the address (`/?hello&gait=zigzag`): `tiptoe` (as it is
 unless asked: straight up the middle a few steps at a time, losing its nerve
 once), `zigzag` (from one side of the street to the other, half out of sight
 at each edge) and `edges` (round the outside of the screen itself: in at one
 edge, in at the other, then up from underneath, eyes first). On the way up a
-touch sends Penny back a step, twice at most; at the glass a touch is welcome.
+touch sends Vee back a step, twice at most; at the glass a touch is welcome.
 A beat can be gone to directly (`&at=street`, `&at=glass`, `&at=portal`).
 
-**How Penny moves** (the owner, 26 November 2026: not floating, dragged or
-zoomed; and no legs, which asked for more realism than the rest of Penny has).
-Penny never slides and never simply grows: it moves by its own effort, a step
+**How Vee moves** (the owner, 26 November 2026: not floating, dragged or
+zoomed; and no legs, which asked for more realism than the rest of Vee has).
+Vee never slides and never simply grows: it moves by its own effort, a step
 at a time, and stands still between steps. How it moves is how it feels. Shy,
 it rocks on its corners: over onto one bottom corner, the other swung round,
 like a card edging along (and creeping, the same, smaller). Braver, it
@@ -115,7 +115,7 @@ landing. Its paper bends and its
 corners curl as it goes, which is most of what it says: top corners folded
 forward when it is shy, flared when it is startled, lifted a little when it is
 glad; a corner lifts as it leaves the ground. The camera is at the height of
-Penny's eyes, so its eyes are always on the horizon: nearer is bigger and
+Vee's eyes, so its eyes are always on the horizon: nearer is bigger and
 lower together, and only ever by walking. Each way of moving can be tried for
 the whole scene from the address (`&walk=rock`, `&walk=bounce`, `&walk=hop`).
 
@@ -124,7 +124,7 @@ five mouths (a smile, a grin, an o, a wobble and a frown); sad, it also sits
 lower and wider, and its seal all but goes out.
 
 The app is meant to become a film that is played. Its first scene, the Dead
-Letter Office (`/?office`, `penny/office.js`), is still being worked out, and
+Letter Office (`/?office`, `vee/office.js`), is still being worked out, and
 is **out of the story for now** (the owner, 27 November 2026: "remove office
 from the story flow. I don't think it's ready. Make it accessible from
 somewhere else"): the introduction's portal leads straight to scene two, play
@@ -263,19 +263,31 @@ two share a name, and that every animation asked for is one there is.
 The envelopes on the board are called posts, so that "letters" only ever means
 the letters of a phrase. A double tap on a square guesses a post there.
 
-## Penny
+## Vee
+
+**Penny is now Vee, and Dot is now Stamp** (the owner, 28 November 2026: "I
+want the characters to be Vee and Stamp"), in everything: the words, what
+screen readers say, the code, its files and what a device keeps. "Penny's
+Energy", in Marcus Pell's reel, is left as it is for now ("We'll decide if
+that's another character later"). What a device kept under the old names is
+moved to the new ones the first time the app opens (`shared/identity.js`,
+`RENAMED`). Who the two of them are is in the story doc, "Vee and Stamp":
+Vee has sensitive ears, can't speak English, and is not short for Envelope;
+Stamp is well travelled, speaks Envelope and English, and has a deep love of
+maps. Vee is "her"; much older writing here, and in the code's comments,
+still calls her "it".
 
 **What the story means is in the owner's living doc, [the story](https://claude.ai/artifact/Ducds4iaTSYyUefz14Amvu)** (the
-owner, 26 November 2026): what the app is, what the story is about, who Penny
+owner, 26 November 2026): what the app is, what the story is about, who Vee
 is, how a place says it, and the shape of the adventure. Read it before
-writing anything Penny is in, and write changes to the story there, not here;
-this README keeps how Penny's part of the app is built. A comment in the code
-that cites this README for "Penny", "How a place says it", "The question
-Penny's Radio asks" (in the doc now "The question Liv Radio asks") or the
+writing anything Vee is in, and write changes to the story there, not here;
+this README keeps how Vee's part of the app is built. A comment in the code
+that cites this README for "Vee", "How a place says it", "The question
+Vee's Radio asks" (in the doc now "The question Liv Radio asks") or the
 shape of "The adventure" means that part of the doc.
 
 In one line, for when the doc cannot be reached: the story is about rejecting
-a scarcity mindset, as Penny, left behind by a world in a hurry, slowly finds
+a scarcity mindset, as Vee, left behind by a world in a hurry, slowly finds
 the world alive and ready to hold it up; and it shows this, never says it.
 
 ### The adventure
@@ -283,7 +295,7 @@ the world alive and ready to hold it up; and it shows this, never says it.
 Its shape, and what is not decided, are in the doc. How the campaign is built:
 
 **The solo campaign runs on energy, earned by work (the owner, 25 November
-2026).** Penny earns energy by completing work, and the work is how Penny meets
+2026).** Vee earns energy by completing work, and the work is how Vee meets
 new characters. What the energy is spent on is not decided yet. How it is
 earned and shown has begun (the owner, 25 November 2026): in every game,
 alone or in a room, every post found is energy at once, and finishing the board
@@ -321,17 +333,17 @@ soft ring of light): it takes the meadow off and puts it back on, and the
 choice is kept on the device.
 
 **The meadow comes alive in three stages, a bar each** ("one bar per
-stage"; the owner, 26 November 2026: "First, there are no characters for the buttons. Then Penny
+stage"; the owner, 26 November 2026: "First, there are no characters for the buttons. Then Vee
 discovers there's an energy flowing through everything and the buttons are
 actually alive but they are asleep. More energy and wonder brings them alive
 in the next stage."). This is the first stretch of the campaign with a shape
 of its own (`folkOf` in `shared/energy.js`, `room/folk.js`).
 
-- *The first bar: a meadow, and things in it.* The work brings Penny
+- *The first bar: a meadow, and things in it.* The work brings Vee
   somewhere. The map's squares are grass and the rooms stand in a meadow: a
   sun, tall flowers, a butterfly. The things to press are things: tiles, a
   button, a code on a mat.
-- *The second bar: the discovery.* Penny finds that the energy it has been
+- *The second bar: the discovery.* Vee finds that the energy it has been
   earning is not only its own: it runs through everything. A soft light goes
   through the things of the room one after another, and by that light they
   are seen for what they were all along: alive, and asleep. A tile that
@@ -342,7 +354,7 @@ of its own (`folkOf` in `shared/energy.js`, `room/folk.js`).
   rubber-hose kind (pie-cut eyes over the top edge, a white glove, big
   shoes), a field mouse holds up the room's name, and the portal is a
   caterpillar curled into a ring. Nobody is woken. They
-  were here before Penny was.
+  were here before Vee was.
 - *The third bar: more energy, and wonder.* They open their eyes, all of
   them, and from then on the meadow is alive: they blink and breathe and look
   about, glance at each other and at whoever comes by, fidget each in its own
@@ -351,10 +363,10 @@ of its own (`folkOf` in `shared/energy.js`, `room/folk.js`).
   typed they hold still and watch. The current has done its work and is not
   seen again. With reduced motion they are drawn awake and at rest.
 
-What wakes them is the energy and Penny's wonder at them together: attention
+What wakes them is the energy and Vee's wonder at them together: attention
 is what the story is about, and here it is what brings a thing to life. They
 are the first of the "others" of the story's themes (the doc). What each of them is to
-Penny, and whether any of them knows anything of the sound, is not written.
+Vee, and whether any of them knows anything of the sound, is not written.
 Like the meadow they are paint: drawn round the things of the room in layers
 that cannot be pressed, so that nothing that can be pressed moves or changes
 size; they are not in the night through the portal; and taking the meadow off
@@ -383,22 +395,22 @@ before. It is held to two things unless the owner says
 otherwise: it is earned by care and never bought, waited out or nagged for
 (an energy that pressures people to come back or to pay is the opposite of
 this story); and the people met at work are the "others" of the story's themes (the doc),
-who can light up parts of Penny it has lost touch with.
+who can light up parts of Vee it has lost touch with.
 
-### Where Penny is
+### Where Vee is
 
-The screen is a map seen from far above, and Penny is not on it. Penny stands
+The screen is a map seen from far above, and Vee is not on it. Vee stands
 at the bottom edge of the window, in the viewer's own space, life size, and
-looks up at the map with you (`penny/pal.js`). It is one layer over the whole
-app, so screens slide past and Penny stays; a screen that wants Penny asks,
-and Penny goes back under the edge when no screen does. At present the home
-page, the map, the game itself, the music maker and its radio ask. In the game Penny has no part in the
+looks up at the map with you (`vee/pal.js`). It is one layer over the whole
+app, so screens slide past and Vee stays; a screen that wants Vee asks,
+and Vee goes back under the edge when no screen does. At present the home
+page, the map, the game itself, the music maker and its radio ask. In the game Vee has no part in the
 play and gives nothing away: it is glad when a post is found, flinches at a
 miss, and feels how the game ends (a time trial it takes as play: see Game
 modes); and the board there, as on the walk, is a
-few lit districts of a larger map that goes on, faint, all round. Once Dot has been found, Dot stands tucked in beside it.
+few lit districts of a larger map that goes on, faint, all round. Once Stamp has been found, Stamp stands tucked in beside it.
 
-Everything Penny says is a feeling. A mood sets its face and how it holds
+Everything Vee says is a feeling. A mood sets its face and how it holds
 itself (the point of its flap works as a brow); a gesture is one movement; it
 looks at things, leans towards them, and walks along the edge to stand under
 whatever it wants you to see, which is the nearest it has to pointing. It
@@ -408,46 +420,46 @@ its voice can be seen with sound off. On the map, its mood also throws a
 light of its own colour up the screen, and the strongest feelings make the
 map itself richer or drain it.
 
-Penny never blocks the page. It ducks down to the top of its flap where
+Vee never blocks the page. It ducks down to the top of its flap where
 something that can be pressed is under it, a tap that lands on it over a button
 goes to the button, it gets out of the way at once if the page is pressed or
 scrolled while it is up, and while something is being typed it goes right
 under.
 
-### What Penny wants
+### What Vee wants
 
-On the home page, which is the same map seen from much further up, Penny wants
+On the home page, which is the same map seen from much further up, Vee wants
 two things, and shows them by coming up and standing by them.
 
 - **The portal**, at the foot of the page on the left, the one place marked
-  on the map. Until the first places have been walked Penny keeps coming back
+  on the map. Until the first places have been walked Vee keeps coming back
   to it: it calls, walks along to stand beside the portal, looks at it and
   back at you. The first time in a visit, and
   sometimes after, it shuts its eyes first and what it remembers of the sound
   can be heard, a long way off: at the start that is one note, the beginning,
-  which is all Penny has. Going through is a rush up through the portal, not a
+  which is all Vee has. Going through is a rush up through the portal, not a
   slide to another screen.
-- **The app installed.** Once you have been through a portal with it, Penny
+- **The app installed.** Once you have been through a portal with it, Vee
   stands under the Install button and pleads. It asks at most three times in a
   visit, however often the home page is come back to, leaving it twice as long
   each time; a no to the browser's prompt is a no for the rest of the visit,
-  and Penny lets it be. Nothing waits on it. When
-  the app is installed, and the first time it is opened as an app, Penny is as
+  and Vee lets it be. Nothing waits on it. When
+  the app is installed, and the first time it is opened as an app, Vee is as
   glad as it gets. (`app.js` tells it where installing stands through
   `installState()`, `requestInstall()` and an `install` event.)
 
-A tap on Penny while it is asking for the app to be installed is a yes to
+A tap on Vee while it is asking for the app to be installed is a yes to
 that. Any other tap goes through the portal with it: the story, from the
 beginning.
 
 ### Walking the map
 
-Through the portal is the map itself (`/?walk`, `penny/walk.js`): a few
+Through the portal is the map itself (`/?walk`, `vee/walk.js`): a few
 districts lit, the rest faint all round. The way on is always up the screen,
 and the places already walked stay on the map, flat, below. There is no
 tutorial, nothing is told, and no gesture is shown to be copied: no ring, no
-arrow, no rhythm in a hum. There are five places (`penny/places.js`), and you play them
-while Penny stands beside you. Every one is played by all the rules of the
+arrow, no rhythm in a hum. There are five places (`vee/places.js`), and you play them
+while Vee stands beside you. Every one is played by all the rules of the
 game, so nothing on the map ever contradicts it: a post found crosses out its
 colour, its row and column, and the squares that touch it. What changes is the
 one thing each place is there to show:
@@ -459,34 +471,34 @@ one thing each place is there to show:
 5. nothing to hear: the rules alone
 
 The hand has the same things to do as in the game. A double tap opens a
-square. A finger on a square, or slid across the map, asks Penny to listen
+square. A finger on a square, or slid across the map, asks Vee to listen
 there. And from the second place on, a finger lifted again quickly leaves a
 cross as well, and the next quick tap takes it off. Two tiles in the bottom corners, left and right,
 go back to the place before and on to the place after, as far as has been
 reached.
 
-Penny does not know where the posts are; it is looking too. How it feels about
+Vee does not know where the posts are; it is looking too. How it feels about
 the square under your finger comes from two things and nothing else.
 
 - **Its head: the rules.** A square that the posts already found rule out gets
   a shake of the head and a glance at the post that says so. A colour, row or
-  column with one square left gets a yes Penny is sure of. Both are instant.
+  column with one square left gets a yes Vee is sure of. Both are instant.
 - **Its ear.** Some posts are loud enough to be heard through the map by a
-  finger close to them; the rest are quiet until opened. To hear, Penny shuts
+  finger close to them; the rest are quiet until opened. To hear, Vee shuts
   its eyes and listens for a moment, and then the post is right here, or close
-  by on that side, or far off, or Penny cannot tell and says so. Fewer posts
+  by on that side, or far off, or Vee cannot tell and says so. Fewer posts
   are loud in each place, and in the last none is.
 
-What Penny hears is shown on the square that was touched as well as on Penny,
+What Vee hears is shown on the square that was touched as well as on Vee,
 because that is where anyone is looking: a faint warm edge for something far
 off, a glow for something close, a beating light for a post right there, a
 moment's greying for nothing. It fades, except "right there", which stays
-until the post is opened. Penny comes right up for anything close, and a
+until the post is opened. Vee comes right up for anything close, and a
 finger sliding across the map is answered square by square.
 
 **This difference is what the places are for**, so it is put on the squares,
-where the eyes are, and the two are made to look nothing alike. What Penny
-hears is an amber warmth under your finger. What Penny knows is its own red
+where the eyes are, and the two are made to look nothing alike. What Vee
+hears is an amber warmth under your finger. What Vee knows is its own red
 seal, stamped on a square that nobody touched, the moment a rule leaves a
 colour, row or column with one square. The second place opens with it: one
 square is the only one of its colour, the seal lands on it before anything is
@@ -497,85 +509,96 @@ opening it is the rule that place is there to show. Each time a post's crosses
 spread and a seal lands on a square nobody has touched, that is a rule, seen. In the later places the seal holds back a while, to leave the working
 out to you.
 
-So a rule is learnt by Penny no longer needing to listen. Penny can be unsure,
+So a rule is learnt by Vee no longer needing to listen. Vee can be unsure,
 and can be outdone: open a post it had no idea about and it is amazed at you.
 
 In the first place, which is one square, a tap leaves it ajar for as long as a
-second tap would count, and if Penny thinks there is a post in it, Penny holds
+second tap would count, and if Vee thinks there is a post in it, Vee holds
 its breath for exactly that long; the wait grows with each tap left alone.
 
 When a post is opened, the crosses of the rule the place is there to show come
 first and slowly, lit one after another, so the rule is seen as a shape, and
-Penny's eyes follow it. The other rules' crosses follow quickly.
-Then, every time, this could be the one: Penny can hardly bear it, and holds
-still to listen. If it is somebody else's mail, Penny is glad of the find with
+Vee's eyes follow it. The other rules' crosses follow quickly.
+Then, every time, this could be the one: Vee can hardly bear it, and holds
+still to listen. If it is somebody else's mail, Vee is glad of the find with
 you; that it was not the one is a breath and a glance up the map, no more.
-Penny's feelings are kept in proportion to what has happened between the two
+Vee's feelings are kept in proportion to what has happened between the two
 of you: a post found is the big thing, a cross is a small one. In the second, third and fourth places the last
-post found has a piece of the sound Penny is after; it hums the piece back,
+post found has a piece of the sound Vee is after; it hums the piece back,
 holds on to it a moment longer than it lasts, and looks a long way up the map.
 What has been heard is drawn at the top of the map, a mark a note, and can be
 played again from there, always further off than it was when it was heard.
 
-A guess that finds nothing leaves a cross and costs nothing; Penny flinches,
-and it is over. Penny cannot take a cross of yours off. One over a post it has
+A guess that finds nothing leaves a cross and costs nothing; Vee flinches,
+and it is over. Vee cannot take a cross of yours off. One over a post it has
 heard, or is sure of, frightens it; one that leaves a colour with nowhere
 troubles it.
 
-The last place is where Penny hears nothing, and it is made to be gentle. A
-slide makes crosses there too, as in the game, and your crosses are Penny's
+The last place is where Vee hears nothing, and it is made to be gentle. A
+slide makes crosses there too, as in the game, and your crosses are Vee's
 memory: a cross it can see the reason for gets a nod, and one it cannot gets
 its doubt. One cross in the right corner leaves a colour with a single square,
 and after the first post the rest follow one at a time.
 
-Left alone, Penny looks at whatever it has sealed, and later goes and stands
+Left alone, Vee looks at whatever it has sealed, and later goes and stands
 underneath. With nothing known it waits for your finger, and now and then a
 loud post stirs of its own accord.
 
 One day passes over the five places: early light in the first, evening by the
-last. Dot is not on the walk (the owner, 28 November 2026: "implied is remove
-Dot from the tutorial"): the last post of the last place is somebody's
-ordinary mail, and the portal that opens after it leads on to where Dot is
-found ("Where Dot is found", below).
+last. Stamp is not on the walk (the owner, 28 November 2026: "implied is remove
+Stamp from the tutorial"): the last post of the last place is somebody's
+ordinary mail, and the portal that opens after it leads on to where Stamp is
+found ("Where Stamp is found", below).
 
 The places can be walked again afterwards, by going through the story again
 from the portal, now quieter.
-Once Dot has been found, Dot is beside Penny from the start, and the last
+Once Stamp has been found, Stamp is beside Vee from the start, and the last
 portal leads out to a real solo game. Nothing already heard is lost.
 
-### Where Dot is found
+### Where Stamp is found
 
-The first adventure after the first places (`/?dot`, `penny/dot.js`; the
+The first adventure after the first places (`/?stamp`, `vee/stamp.js`; the
 owner, 28 November 2026: what it means is in the story doc, "The first
-adventure after the tutorial"). Penny is "her" in it (the owner: "feels more
-natural to say her than it"). It is the film again, not the map: Penny and Dot
-are in the place, small, and Penny at life size (`pal.js`) stands aside.
+adventure after the tutorial"). Vee is "her" in it (the owner: "feels more
+natural to say her than it"). It is the film again, not the map: Vee and Stamp
+are in the place, small, and Vee at life size (`pal.js`) stands aside.
 
 | Beat | What happens | What is asked of you |
 | --- | --- | --- |
-| The place | Penny comes into a dim, quiet place under a signboard she cannot read: each letter is a scrawl, the same scrawl for the same letter. A warble comes out of a broken portal under it; she starts, and creeps nearer. | Nothing, until the lamp is lit up to be pressed. Left alone, Penny glances at the lamp and at you, and the portal calls again. |
-| The lamp | It breaks open, and its gust blows Penny across and into the portal. The screen tears for a moment on the way in. | A tap on the lamp. |
-| Inside | A small game of the game itself, Postmarks (the owner: "The easy game is the Queens puzzle game"): five by five, by all its rules (`caught.js`). Dot is caught in its green, dim, and now and then a muffled "help" is heard, as through a wall, and shown blurred. Finding the green post frees Dot, who hops out above the map; the way out opens only once the whole map is solved (the owner: "Release Dot on green but the whole puzzle needs to be solved to release the portal back out"), and it shakes harder the nearer the map comes to solved. Then the two of them jump in. | The map, as in the game: a double tap opens a square, a tap crosses one out and takes the cross off; from a keyboard, a press opens. It is made easy, as the first places are: one square is alone in its colour, and every post after it is certain in turn, the green one second. A guess that finds nothing leaves a cross and costs nothing; left a while, or after one, the square the rules make certain glows. |
-| Out | They are spat back out. Penny tells Dot everything at once, in hums nobody watching can follow; Dot answers, in words, as subtitles (a bell for each word, falling, as at the radio). Dot reads the sign: a light goes out from Dot, and the scrawl turns into the words, letter by letter. With Dot beside her, Penny can read. Dot says what the place was and what happened. | Nothing. |
-| The fight | The fright of the gust comes back to Penny, and comes out at you, who tapped the lamp (the owner: "this angry attack is Penny letting out the fright she felt"). She comes at the glass, cross, bigger than the screen, bonking it softly; pushed off three times, she sits down with the fright out of her. Dot, to you: "Not cool…" and "…but thank you." | Three taps to push her back; any tap counts, at the glass or while she is coming back to it. |
-| The address | Penny asks Dot to read her address. It is on her back, the front of the envelope, where she cannot see it (the owner: "She can't see her back"): she turns to look and cannot. Dot goes round behind her and glimpses it, startled, and the scene goes to black. What Dot sees is not shown. | Nothing. |
+| The place | Vee comes into a dim, quiet place under a signboard she cannot read: each letter is a scrawl, the same scrawl for the same letter. A warble comes out of a broken portal under it; she starts, and creeps nearer. The portal pulls at everything: wisps of the fog stream into it, all the time. Behind Vee a corked jar on a post rattles: there is a wind in it that wants out. She stands on the line between the two. | Nothing, until the jar is ready to be opened. Left alone, the jar rattles, Vee glances at it and at you, and the portal calls again. |
+| The jar | The cork pops, and the jar's wind goes where everything here goes: along the portal's pull, through Vee, and in, with her. The screen tears on the way in, as the opening's glimpse tears it. (The owner, 28 November 2026: "It's not clear what the user presses and why that triggers Vee being blown into the portal": so the pull and the wind are both seen before anything is pressed.) | A tap on the jar. |
+| Inside | A small game of the game itself, Postmarks (the owner: "The easy game is the Queens puzzle game"): five by five, by all its rules (`caught.js`). Stamp is caught somewhere in its green, and is not seen (the owner: "Stamp shouldn't be visible in the game until Stamp is uncovered"); now and then a muffled "help" is heard, as through a wall, and shown blurred. Finding the green post uncovers Stamp, with an entrance as an anime gives a character one (the owner: "an anime-styled character reveal beat when Stamp is uncovered"): a strip cut across the screen with Stamp's eyes in it, then focus lines, Stamp in a pose, and the name, about three seconds, in Stamp's teal and cream and never a bright flash (`&reveal=hold` holds it to be looked at). Then Stamp hops out above the map; the way out opens only once the whole map is solved (the owner: "Release Dot on green but the whole puzzle needs to be solved to release the portal back out"), and it shakes harder the nearer the map comes to solved. Then the two of them jump in. | The map, as in the game: a double tap opens a square, a tap crosses one out and takes the cross off; from a keyboard, a press opens. It is made easy, as the first places are: one square is alone in its colour, and every post after it is certain in turn, the green one second. A guess that finds nothing leaves a cross and costs nothing; left a while, or after one, the square the rules make certain glows. |
+| Out | They are spat back out. Vee tells Stamp everything at once, in hums nobody watching can follow; Stamp answers, in words, as subtitles (a bell for each word, falling, as at the radio). Stamp reads the sign: a light goes out from Stamp, and the scrawl turns into the words, letter by letter. With Stamp beside her, Vee can read. Stamp says what the place was and what happened. | Nothing. |
+| The fight | The fright of the gust comes back to Vee, and comes out at you, who opened the jar (the owner: "this angry attack is Penny letting out the fright she felt"). She comes at the glass, cross, bigger than the screen, bonking it softly; pushed off three times, she sits down with the fright out of her. Stamp, to you: "Not cool…" and "…but thank you." | Three taps to push her back; any tap counts, at the glass or while she is coming back to it. |
+| The address | Vee asks Stamp to read her address. It is on her back, the front of the envelope, where she cannot see it (the owner: "She can't see her back"): she turns to look and cannot. Stamp goes round behind her and glimpses it, startled, and the scene goes to black. What Stamp sees is not shown. | Nothing. |
 
-In the dark, a portal on to a game of your own (`/postmarks/`), and Penny and
-Dot come through with you. Dot is found the moment the green post is found
-(`penny:dot:v1`), so somebody who leaves after that has Dot from then on; play
-goes on to `/?dot` once the places are walked and until Dot is found
-(`penny.js`, `playAt()`).
+In the dark, a portal on to a game of your own (`/postmarks/`), and Vee and
+Stamp come through with you. Stamp is found the moment the green post is found
+(`vee:stamp:v1`), so somebody who leaves after that has Stamp from then on; play
+goes on to `/?stamp` once the places are walked and until Stamp is found
+(`vee.js`, `playAt()`).
 
-Dot's lines and the words on the signs are drafts, in the fewest words, for
+Stamp's lines and the words on the signs are drafts, in the fewest words, for
 the owner to rewrite; they are all in `LINES` and `SIGNS` at the top of
-`penny/dot.js`. A beat can be gone to directly (`&at=inside`, `out`, `fight`,
-`address`). The scene is the film, so it keeps to "How a place says it" in
+`vee/stamp.js`. A beat can be gone to directly (`&at=inside`, `out`, `fight`,
+`address`).
+
+**The portal is the opening's glimpse, made to stay** (the owner, 28 November
+2026: "more muted and aesthetically similar to the early opening distortion
+in chapter 1. Maybe one grows into the other in a way that we discover
+through the course of the story"). The same SVG tear (bands that slip
+sideways, the red split off the rest), the same blocks gone dark or wrong,
+the same crushed stutter of Vee's hello in its sound, and only ever darker,
+never bright. The way in and out tears the whole screen just as the glimpse
+does, in two pushes. How the one grows into the other is not decided.
+
+The scene is the film, so it keeps to "How a place says it" in
 its own way: nothing is timed, nothing is counted, and the dark is shown at
 the edges, as the story doc's tone asks.
 
 ### Seeing the film again
 
-The portal on the home page, or a tap on Penny there, plays the story again
+The portal on the home page, or a tap on Vee there, plays the story again
 from its beginning, the introduction (`/?hello`), and the film follows it.
 
 The story is gone through by swiping up. The scene is a handful of screens,
@@ -590,27 +613,27 @@ which is the theme, in the one thing the scene asks of you.
 
 | Screen | Every turn | What changes | The room |
 | --- | --- | --- | --- |
-| The shelves | A letter of express mail, striped at the edge, lights, leaves its pigeonhole and goes into the map; Penny, who has no stripes, watches. | There is one fewer each time, and each goes quicker than the last. Penny gets up for the last, and hums after it. Then nothing leaves, and Penny looks along the shelves anyway. | The hand of the clock on the wall races, faster with every letter, and goes on racing when there is nothing left to hurry for. |
-| The rush | Penny tries to be as quick as they were. | A dash across the floor to the map, and a call. Then from further back, faster, and louder, and it sags. Then a run with no heart in it. Then it stops. | Faster than ever while Penny runs. Only once it has stopped does the clock ease, turn by turn, and the dust begin to show in the lamplight. |
-| The sound | One far-off sound out of the map, long and slow. | First Penny only starts at it. Then it answers under its breath. Then it walks, in its own time, to stand under the square it came from, which warms, and answers as if it were known. | Slow. The clock's hand has paled from red; the dust drifts; the lamplight is warmer. The sound was not to be heard over the hurry. |
-| You | Penny looks from the map to you. | It turns; takes one unhurried step towards you, and a square lights. After that it asks, and every other turn it plays: it races you to the square, the same dash as before, and trills at getting there first. | The hand of the clock is a second hand and no more, and stays so while Penny dashes: a race for fun is not a hurry. The lit square breathes slowly. |
+| The shelves | A letter of express mail, striped at the edge, lights, leaves its pigeonhole and goes into the map; Vee, who has no stripes, watches. | There is one fewer each time, and each goes quicker than the last. Vee gets up for the last, and hums after it. Then nothing leaves, and Vee looks along the shelves anyway. | The hand of the clock on the wall races, faster with every letter, and goes on racing when there is nothing left to hurry for. |
+| The rush | Vee tries to be as quick as they were. | A dash across the floor to the map, and a call. Then from further back, faster, and louder, and it sags. Then a run with no heart in it. Then it stops. | Faster than ever while Vee runs. Only once it has stopped does the clock ease, turn by turn, and the dust begin to show in the lamplight. |
+| The sound | One far-off sound out of the map, long and slow. | First Vee only starts at it. Then it answers under its breath. Then it walks, in its own time, to stand under the square it came from, which warms, and answers as if it were known. | Slow. The clock's hand has paled from red; the dust drifts; the lamplight is warmer. The sound was not to be heard over the hurry. |
+| You | Vee looks from the map to you. | It turns; takes one unhurried step towards you, and a square lights. After that it asks, and every other turn it plays: it races you to the square, the same dash as before, and trills at getting there first. | The hand of the clock is a second hand and no more, and stays so while Vee dashes: a race for fun is not a hurry. The lit square breathes slowly. |
 
 Nobody is told any of this in words. Whoever is caught waiting on the first
-screen is shown by Penny, between turns of the loop: it looks out at them, then
+screen is shown by Vee, between turns of the loop: it looks out at them, then
 down at the floor, and a fingertip of light slides up the room from there with
-Penny's eyes on it. Nothing on the screen moves under a swipe, and the page
+Vee's eyes on it. Nothing on the screen moves under a swipe, and the page
 does not scroll.
 That is after the first letter has gone, then after every second turn, and
 after any turn in which the screen was tapped. Only the first screen does it.
 
-The scene is silent until the first touch, with Penny's seal beating slowly
+The scene is silent until the first touch, with Vee's seal beating slowly
 as the sign that there is something to hear. (An older scene of
-Penny's story lived at `/?penny`; that address now opens scene one, and what
-the film still uses of its styles is in `penny/story.css`.)
+Vee's story lived at `/?vee`; that address now opens scene one, and what
+the film still uses of its styles is in `vee/story.css`.)
 
 ### Scene two: what slow hands make
 
-Scene one is about stopping. Scene two (`/?slow`, `penny/slow.js`) is the
+Scene one is about stopping. Scene two (`/?slow`, `vee/slow.js`) is the
 reason it is worth it: slowing down is beautiful because of what can be made.
 It is the same room, slowed, and it is yours to draw in. There is nothing to
 solve and nothing is counted. What a finger makes depends on one thing only,
@@ -625,12 +648,12 @@ how fast it goes:
 Everything is drawn twice, once each side of the middle of the screen, as ink
 goes through a letter folded while it is wet. The room keeps to the rules in
 "How a place says it": the clock on the wall goes at the speed of your hand,
-its hand red in a rush and pale at rest. Penny watches the finger, winces at
+its hand red in a rush and pale at rest. Vee watches the finger, winces at
 a rush and warms to anything slow, and hums a note for a slow line now and
 then, higher the higher up the screen it is. The arrow keys draw too, at a
 walk (with shift, at a rush).
 
-Whoever is caught waiting is shown, as in scene one: Penny looks out, and a
+Whoever is caught waiting is shown, as in scene one: Vee looks out, and a
 fingertip of light crosses the room slowly, leaving what a slow hand leaves.
 That fades; it was only to show. Once a little has been made slowly, a portal
 opens in the corner and leads on to the walk. It opens for slowness and never
@@ -661,10 +684,10 @@ at once (`/postmarks/`). Your account is your face in the top right corner.
 
 **Play is the first places first, once, for everybody** (the owner, 26
 November 2026): until the five places have been walked on this device, the
-button leads through the portal to the walk with Penny (`/?walk`, "Walking the
+button leads through the portal to the walk with Vee (`/?walk`, "Walking the
 map"), where the rules are shown one at a time, and goes on leading there, to
 the place that had been reached, whatever has been played already. The last of
-them opens onto where Dot is found (`/?dot`), and play leads there until Dot
+them opens onto where Stamp is found (`/?stamp`), and play leads there until Stamp
 has been found; from then on play is a board and the walk is the portal's, at
 the foot of the page. Only this button is turned: a game somebody
 shared, or one in a room, still opens as itself.
@@ -710,20 +733,20 @@ is made there sounds like it belongs with it:
 - **The dice write a tune the way the game does**: likelier on the beats,
   moving by small steps, leaving rests; the bass keeps mostly to the root.
 
-**Penny dances to it.** Penny stands at the bottom edge of the window, as
+**Vee dances to it.** Vee stands at the bottom edge of the window, as
 everywhere, still until the loop plays. Then every move it makes is on the
 beat and comes from what is being played: a hop on a kick or a tom, a wiggle
 on a snare or a clap, a hop on the beat itself where no drum marks it, a nod
 for a note that falls between, a jump when the four chords come round to the
-start, and a step to one side and back with each bar. Dot, once found, hops
-to the bells. Penny does not hum here: the music is yours. When the loop stops,
+start, and a step to one side and back with each bar. Stamp, once found, hops
+to the bells. Vee does not hum here: the music is yours. When the loop stops,
 so does it. This page is longer than the window, and is scrolled under it,
 so here it looks again whenever the page moves or the list of beats grows:
 it comes only as far up as leaves every button to be seen (never more than
 half of one behind it, anywhere along the step it takes), and where there is
 no such place, as when the last saved beat lies along the bottom edge, it
-goes under the edge until there is room again (`clear()` in `penny/pal.js`).
-And on every screen a tap that lands on Penny where something of the page's
+goes under the edge until there is room again (`clear()` in `vee/pal.js`).
+And on every screen a tap that lands on Vee where something of the page's
 can be pressed goes to that.
 
 **Saving and sharing a beat.** Save keeps the beat on the board under a name
@@ -814,7 +837,7 @@ fetched; one deleted on another device goes from this one too. Which sound is
 on which place of the deck is the device's own, and a saved beat is its
 notes: it is played by whatever is on the deck when it is opened.
 
-A loop played here is played as it is written; the long form that Penny's
+A loop played here is played as it is written; the long form that Vee's
 Radio gives a loop (`jam/form.js`) is for listening, not for composing.
 
 What it still does not have, next to the game's music: more than eight steps,
@@ -840,7 +863,7 @@ from above that falls on the work and washes the wall behind it; and a floor
 that is the map laid flat, its squares going away from you, small at the wall
 and wider at your feet. The radio stands on a pale plinth, drawn as the set is
 drawn (a face, a top its feet stand on, a side in shadow), and the plinth
-stands on the floor, a little nearer than the wall. Penny stands at the bottom
+stands on the floor, a little nearer than the wall. Vee stands at the bottom
 edge in front of it, a visitor, as you are. Everything in the room is low and
 soft, and nothing in it moves but the light. The plinth takes the room under
 the set that a line of words used to, and no more, so the set is as big as it
@@ -926,7 +949,7 @@ heard.
 
 **Somebody shows how, and never why.** The first time the radio is on,
 somebody else comes to stand by it: an express letter, a red and blue stripe
-round its edge, all hurry, the kind of post Penny was left behind by; in the
+round its edge, all hurry, the kind of post Vee was left behind by; in the
 gallery, the attendant, in a peaked cap. It hangs its orders over the
 gallery's label, on a sign of cold enamel in its livery, one at a time: its how
 over the gallery's what. A fingertip drawn across (swipe), the play sign, an
@@ -936,35 +959,35 @@ has been done, and an hourglass for a station kept before both have been heard.
 Signs and not words, because the radio is played without words; and a sign
 that needs none, the same in every building, is the hurry's own way of saying
 a thing. It never says why, and it does not cheer: when a thing is done it
-ticks. Penny watches it from under the edge, unsure, and shuts its eyes and
+ticks. Vee watches it from under the edge, unsure, and shuts its eyes and
 listens when you listen. When a station has been kept it ticks a last time,
 looks at you, and is gone up the side of the radio, and takes its sign off the
 label as it goes: the label can be read again. Its name, Dash, is in the code
 only. (A screen reader is given the orders in words, and they name the buttons
 too: "Swipe, or press Tune." The sign itself is a picture, hidden from it.)
 
-**Penny notices the tag.** The tag on the side of the set is in plain sight
+**Vee notices the tag.** The tag on the side of the set is in plain sight
 from the start, and can be pressed at any time. It is not the gallery's, and
-the label does not mention it. When the one who showed how has gone, Penny
+the label does not mention it. When the one who showed how has gone, Vee
 looks at the label, which is words, and cannot read it; then it sees the tag,
 which is a picture. It goes and stands under it, in front of the plinth and
 clear of the label, looks at you, throws a fingertip of light at it and hums a
 question; the first time round it asks again, harder, jumping for it. Then it
-tries to say what it is, and cannot: the note sticks, and it sinks. Penny
+tries to say what it is, and cannot: the note sticks, and it sinks. Vee
 cannot speak, read or write.
 
-**Dot says it.** If Dot has been found, Penny turns to Dot. The radio goes
-quiet; Penny looks the way the express letter went, at the tag, and back at
-Dot, and pleads; Dot nods, and says it for Penny, as an audio guide speaks at a
+**Stamp says it.** If Stamp has been found, Vee turns to Stamp. The radio goes
+quiet; Vee looks the way the express letter went, at the tag, and back at
+Stamp, and pleads; Stamp nods, and says it for Vee, as an audio guide speaks at a
 work, in a bubble, a few words at a time on three falling bells: "You're part
 of an experiment." This is where the visitor first learns that the radio is an
 experiment; the question is in the reading. Then the reading opens by itself,
-once, and not while a finger is on the screen. Without Dot nothing is said and
-nothing opens by itself: Penny waits under the tag, asks once more, and goes
-back. Whenever the tag is pressed, that is what Penny wanted, and it is
+once, and not while a finger is on the screen. Without Stamp nothing is said and
+nothing opens by itself: Vee waits under the tag, asks once more, and goes
+back. Whenever the tag is pressed, that is what Vee wanted, and it is
 thrilled.
 
-After that Penny only keeps time, one small hop at the top of each bar, the
+After that Vee only keeps time, one small hop at the top of each bar, the
 same whatever is playing: it gives no opinion of a station. It nods when one
 is kept, jumps for a preset, and shakes its head at a station kept before
 both have been heard. It hums for the tag, and otherwise only before the
@@ -1014,8 +1037,8 @@ either way would tilt the question the piece asks. The one moment it marks is
 the lamp coming on: as the needle gets there the lamp warms, a soft glow
 spreads a little way from it, once, and one low bell sounds, the same for
 whoever it is and whatever was kept. Only a pick can do that: not arriving at a
-radio that is lit already, and not starting over. Penny takes no notice of it,
-as Penny gives no opinion of a station.
+radio that is lit already, and not starting over. Vee takes no notice of it,
+as Vee gives no opinion of a station.
 
 It moves after a station is kept, and at no other time. Everything it shows is
 worked out from picks already made (`meter()` in `jam/taste-model.js`); the
@@ -1040,15 +1063,15 @@ sheet over the work: the gallery's entry for it, set as a gallery sets its
 words. (To a screen reader the tag is "Read about this radio": what pressing it
 does, and nothing of what is there.) At the top, small, the name of the place
 (The Gallery of Kept Music); the title in italic, and the label under it. Once
-Dot has said it, Dot's line, as the audio guide's stop for the work, and under
+Stamp has said it, Stamp's line, as the audio guide's stop for the work, and under
 it whose words they are:
 
 > "You're part of an experiment."
 > AUDIO GUIDE
-> Dot, for Penny, who saw it first and had no words for it.
+> Stamp, for Vee, who saw it first and had no words for it.
 
-That is the moment the writing keeps coming back to (Penny, above): somebody
-else says for Penny what Penny could not, and something that was in plain sight
+That is the moment the writing keeps coming back to (Vee, above): somebody
+else says for Vee what Vee could not, and something that was in plain sight
 is out in the light. The reading shows it in a caption and does not say what it
 means. Then what the label leaves out: "The tag on its side, in plain sight all
 along, is not the gallery's: this radio is also an experiment." And then,
@@ -1258,8 +1281,8 @@ by exploring is to be confirmed afresh on one device, from the start.
 
 What a reel means, and who Marcus Pell is, are in the story doc ("One way they could look outside the game"). How it is built:
 
-**Marcus Pell's reel** (`/reels/marcus/`, `penny/reel.js`, `penny/reel.css`; the owner, 27 November 2026). Marcus, an aluminium
-extension ladder with a face (`penny/marcus.js`), films himself in his home office. The whole phone is his video: his
+**Marcus Pell's reel** (`/reels/marcus/`, `vee/reel.js`, `vee/reel.css`; the owner, 27 November 2026). Marcus, an aluminium
+extension ladder with a face (`vee/marcus.js`), films himself in his home office. The whole phone is his video: his
 room is one picture, 360 by 640, cut to fill whatever phone it is on (`xMidYMax slice`: on a tall phone its sides go,
 never his face), and the feed's marks (what people thought of it, his name, his caption, his sound) lie over it in
 white. It is the same in the light and the dark. The words are the owner's, word for word, split only into beats.
@@ -1273,10 +1296,10 @@ white. It is the same in the light and the dark. The words are the owner's, word
   away before). His caption shows its first line; "more" opens the rest, with the `#ad` at the end of it.
 - *Following.* "Follow", beside his name, is a button (the owner, 27 November 2026: "add the ability to follow
   Marcus from the reel. If you follow him, he gets added to the world and can roam about in the background").
-  Pressed, it reads "Following", filled in, and he is followed (`FOLLOW_KEY` in `penny/marcus.js`); pressed again,
+  Pressed, it reads "Following", filled in, and he is followed (`FOLLOW_KEY` in `vee/marcus.js`); pressed again,
   he is not. Nothing else is said. Followed, he is in the world: in your rooms (the owner, 27 November 2026: "add
   the ladder to the Room rather than the Home Screen"), small, on the floor of the house and behind everything in it
-  (`penny/wander.js`, a layer of the house over its floor and the meadow's ground, under the table, the tiles and the
+  (`vee/wander.js`, a layer of the house over its floor and the meadow's ground, under the table, the tiles and the
   rug). A house is mostly furniture, so where he stops only his face has to be clear: he stands behind the table or
   the rug and looks over it, beside the people at its head, or in a corner. He goes from one such place to another,
   mostly where he can be seen, rocking from rail to rail as a ladder is walked, at a stroll. At each stop he rests,
@@ -1321,7 +1344,7 @@ isn't considered empty if you haven't watched it. It's just like any other item 
 home page once half a bar of energy has been earned (`REEL_AT` and `reelFound` in `shared/energy.js`), as one more
 thing waiting on you: counted on the tab, after the games, a card with a tall poster of his face where the others
 have a square tile; while it is there the feed is not all clear. Watched to its end (the comment under it is
-reached), it leaves the feed (`WATCHED_KEY` in `penny/marcus.js`). Nothing announces it. And at any time, Reels on
+reached), it leaves the feed (`WATCHED_KEY` in `vee/marcus.js`). Nothing announces it. And at any time, Reels on
 the home page's menu (where Museum was). Starting the story over forgets energy and whether it was watched, so it is
 to be found again.
 
@@ -1347,7 +1370,7 @@ soothing (CLAUDE.md, "Look and words").
 ## Tags, and the night
 
 A tag is something hidden in the app, to be found and kept, as on a scavenger
-hunt (`penny/tags.js`). Nothing in the app says that there are any. Whoever
+hunt (`vee/tags.js`). Nothing in the app says that there are any. Whoever
 notices one and touches it has found it: it is theirs from then on (on this
 device), and it is kept on the home page's map, at its foot, beside the
 portal. There is one so far.
@@ -1357,13 +1380,13 @@ somewhere else each visit: a small mark, the picture described below, printed
 in the page's own ink and as faintly as the map itself. On the map behind the
 board of a game it is in one of the map's own faint squares, and which square
 changes from game to game. It is never up against the board, where a slip of
-the finger would be a move, nor where Penny is standing, nor on or beside
+the finger would be a move, nor where Vee is standing, nor on or beside
 anything else on the page, nor on the places already walked that lie below
-the one Penny is at; if the page changes under it, it moves; and it is
+the one Vee is at; if the page changes under it, it moves; and it is
 not there at all while a time trial is being run. Nothing points at it, and
-Penny, who gives nothing away, neither looks at it nor makes way for it. It
+Vee, who gives nothing away, neither looks at it nor makes way for it. It
 glints, now and then, but only once nothing has been pressed for a few
-seconds: like everything else in Penny's world, it is found by whoever is not
+seconds: like everything else in Vee's world, it is found by whoever is not
 in a hurry. (It can also be reached with the Tab key: it is the last thing
 on every page.)
 
@@ -1396,7 +1419,7 @@ the screen comes turning up out of the dark, and rights itself. With reduced
 motion there is no tumble, only the one screen and then the other.
 
 The picture that tumbles in is the night's own, to the pixel: the same shapes
-drawn from the same path (`starPath` in `penny/stars.js`), the same colour, in
+drawn from the same path (`starPath` in `vee/stars.js`), the same colour, in
 the same place, which is on whole pixels. When it has landed the night's
 lights are lit under it and it is taken away, and nothing can be seen to
 change. On its way it is only moved, turned and scaled, never laid out or
@@ -1408,11 +1431,11 @@ arrives is not as long as the one it was come to from.
 
 ### The night
 
-`/?sky` (`penny/sky.js`) is a picture, come to life. The picture came first:
+`/?sky` (`vee/sky.js`) is a picture, come to life. The picture came first:
 five lights on black, three stars with four points falling in a line from the
 top left, each bigger than the last, and two small round ones, one either
 side of the line. The places, the sizes and the black are measured off the
-picture, and so is the shape of a star (`penny/stars.js`): 1.4 times as tall
+picture, and so is the shape of a star (`vee/stars.js`): 1.4 times as tall
 as it is wide, with sides that curve in until its points are needles.
 
 The screen opens on that picture, as still as a picture: in a square window
@@ -1425,7 +1448,7 @@ they are. Then it wakes, a light at a time, in the order it is read, left to
 right, each with its note.
 
 **Nothing is ever added to it.** No more stars, no sky round them, no colour,
-and nobody standing under it: Penny is not in this scene. It is the same five
+and nobody standing under it: Vee is not in this scene. It is the same five
 lights for as long as it is looked at. What is alive is how they are there.
 
 - **They wander.** Each strays a little from its place, the way a speck in
@@ -1454,7 +1477,7 @@ and turn towards the colour of an ember for as long as it is there. The keys 1 t
 the space bar is each of them in turn.
 
 **How it is heard.** These are the two columns of "How a place says it", as
-sound (`penny/chimes.js`).
+sound (`vee/chimes.js`).
 
 - **Up and down is pitch**, on the five notes the rest of the app keeps to,
   ten rows to the picture's side. That makes the stars E, C, and E again an
@@ -1486,8 +1509,8 @@ where the picture has them, and their brightness comes and goes slowly.
 A Postmarks game in a room is one of three kinds, chosen when it is started:
 
 - **Together**: one board for the whole room, taking turns. Each move is drafted and then submitted. Whoever made the last move waits until someone else has moved, even when alone in the room; the last submitted move is outlined on the board.
-- **Time trial**: a solo mode, and a friendly race. Everyone solves their own copy of the same board; the clock starts when you press Start and the board is withheld until then. Three wrong guesses put you out. Results are ranked by time, and that is as seriously as it is taken: hints are there throughout, cost nothing and are not counted. This is the playful competition of Penny's story. Penny is all for the start, pleased when a hint is asked for, as glad of a last place as a first, and takes running out of hearts as an oops.
-- **Pass phrase**: a solo mode. Everyone solves their own copy of the same board, and each letter found turns over one token of a hidden phrase. The phrase is split into exactly as many tokens as the board has letters: whole words where the counts match, with long words split and short neighbours joined otherwise (`tokenize` in `postmarks/game.js`, mirrored by `postmarks.tokenize` in the database). You can guess the whole phrase at any point (right wins, wrong costs a heart). Results are ranked by how few letters were opened. Whoever starts the game may write the phrase, in which case they have no board and watch the results, or leave it empty for a random one. The board is sized to the phrase so each word has its own letter. This is where the game meets Penny's story: a phrase is a letter somebody wrote, and Penny cannot read. It looks the face-down cards over when they are put down; each time one turns it looks at the word and then at you, asking what it says (you read for it, as it listens for you on the walk); and when the whole phrase is out it does not cheer but goes still and hums, before it is glad: it is a letter too, and has never been opened.
+- **Time trial**: a solo mode, and a friendly race. Everyone solves their own copy of the same board; the clock starts when you press Start and the board is withheld until then. Three wrong guesses put you out. Results are ranked by time, and that is as seriously as it is taken: hints are there throughout, cost nothing and are not counted. This is the playful competition of Vee's story. Vee is all for the start, pleased when a hint is asked for, as glad of a last place as a first, and takes running out of hearts as an oops.
+- **Pass phrase**: a solo mode. Everyone solves their own copy of the same board, and each letter found turns over one token of a hidden phrase. The phrase is split into exactly as many tokens as the board has letters: whole words where the counts match, with long words split and short neighbours joined otherwise (`tokenize` in `postmarks/game.js`, mirrored by `postmarks.tokenize` in the database). You can guess the whole phrase at any point (right wins, wrong costs a heart). Results are ranked by how few letters were opened. Whoever starts the game may write the phrase, in which case they have no board and watch the results, or leave it empty for a random one. The board is sized to the phrase so each word has its own letter. This is where the game meets Vee's story: a phrase is a letter somebody wrote, and Vee cannot read. It looks the face-down cards over when they are put down; each time one turns it looks at the word and then at you, asking what it says (you read for it, as it listens for you on the walk); and when the whole phrase is out it does not cheer but goes still and hums, before it is glad: it is a letter too, and has never been opened.
 
 In the solo modes there are no turns and no Submit: moves are played at once. Any game can be shared by its link: room members open it directly, and anyone else joins the room first and is then taken to the game.
 

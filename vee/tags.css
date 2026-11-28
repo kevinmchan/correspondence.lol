@@ -1,4 +1,4 @@
-/* Tags (penny/tags.js): marks hidden in the app, to be found and kept; and the
+/* Tags (vee/tags.js): marks hidden in the app, to be found and kept; and the
    way through one, which is a tumble. */
 
 /* --- Hidden: somewhere on a screen, where there is room -----------------------------------
@@ -6,7 +6,7 @@
    away only by a glint, now and then, to whoever has stopped. Once it has been
    found it is a little plainer: it is known to be there. */
 main:has(> .tag-hidden) { position: relative; }
-/* It is drawn small (--drawn: penny/tags.js), in the middle of a box that is
+/* It is drawn small (--drawn: vee/tags.js), in the middle of a box that is
    never smaller than a finger needs. And it carries the measure of a phone's
    notch and its home bar, which the script reads to keep it out from under
    them: the same measure stops it short of them when it is scrolled to. */
@@ -36,7 +36,7 @@ main:has(> .tag-hidden) { position: relative; }
    night with a tile's corners, as what is kept on the home page is. It keeps
    them to the end: by then all that is behind them is the night's own black.
    (It is laid out and drawn once, at the size it ends at, and only ever
-   moved, turned and scaled after that: penny/tags.js.) */
+   moved, turned and scaled after that: vee/tags.js.) */
 .tag-rise { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .tag-rise > div { position: absolute; background: #09090d; overflow: hidden; border-radius: 22%; will-change: transform, opacity; }
 .tag-rise svg { display: block; width: 100%; height: 100%; }
@@ -58,7 +58,7 @@ main:has(> .tag-hidden) { position: relative; }
    A small square of night, with the picture in it, dim and a little warm, as the night itself
    is. The square is as it was; what is pressed is the room round it, which is never less than
    a finger needs (2.75rem is 44px: see tests/browser/mini.e2e.cjs). Level with the portal
-   (penny/walk.css), and so clear of the home bar as it is. */
+   (vee/walk.css), and so clear of the home bar as it is. */
 .tag-kept {
   --square: calc(2.625rem - 6px);
   position: absolute; z-index: 1; display: grid; place-items: center;

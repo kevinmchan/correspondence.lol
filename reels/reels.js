@@ -1,7 +1,7 @@
 // The reels, each at an address of its own (/reels/<id>/), so that a link to one can be previewed: a messaging app
 // reads the page at an address for its picture and words, and does not run the app, and the server ignores what
 // follows a "?". `npm run shell` (reels/shell.js) makes each reel's copy of the app's one page, with its own preview.
-// The reel itself is penny/reel.js; what the reels mean is in the story doc.
+// The reel itself is vee/reel.js; what the reels mean is in the story doc.
 export const SITE = 'https://correspondence.lol';
 
 // What a link to the app's home shows.

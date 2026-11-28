@@ -40,18 +40,18 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/postmarks/postmarks.css">
   <link rel="stylesheet" href="/jam/jam.css">
-  <link rel="stylesheet" href="/penny/story.css">
-  <link rel="stylesheet" href="/penny/walk.css">
-  <link rel="stylesheet" href="/penny/pal.css">
+  <link rel="stylesheet" href="/vee/story.css">
+  <link rel="stylesheet" href="/vee/walk.css">
+  <link rel="stylesheet" href="/vee/pal.css">
   <link rel="stylesheet" href="/jam/taste.css">
-  <link rel="stylesheet" href="/penny/hello.css">
-  <link rel="stylesheet" href="/penny/office.css">
-  <link rel="stylesheet" href="/penny/slow.css">
-  <link rel="stylesheet" href="/penny/dot.css">
+  <link rel="stylesheet" href="/vee/hello.css">
+  <link rel="stylesheet" href="/vee/office.css">
+  <link rel="stylesheet" href="/vee/slow.css">
+  <link rel="stylesheet" href="/vee/stamp.css">
   <link rel="stylesheet" href="/room/room.css">
-  <link rel="stylesheet" href="/penny/sky.css">
-  <link rel="stylesheet" href="/penny/tags.css">
-  <link rel="stylesheet" href="/penny/reel.css">
+  <link rel="stylesheet" href="/vee/sky.css">
+  <link rel="stylesheet" href="/vee/tags.css">
+  <link rel="stylesheet" href="/vee/reel.css">
   <link rel="stylesheet" href="/room/worlds.css">
   <link rel="stylesheet" href="/room/meadow.css">
   <link rel="stylesheet" href="/room/folk.css">
@@ -61,7 +61,7 @@
     // loads nothing, so it never plays then.) An address that opens a room, a
     // game or one of the other screens skips it, and so does anyone who has
     // asked their device for less motion.
-    if ((location.pathname !== '/' && location.pathname !== '/index.html') || /[?&](open|join|penny|hello|walk|office|slow|sky)\b/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ((location.pathname !== '/' && location.pathname !== '/index.html') || /[?&](open|join|vee|hello|walk|office|slow|sky)\b/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('no-splash');
     }
   </script>
@@ -87,7 +87,7 @@
       </svg>
       <h1>correspondence<span>.lol</span></h1>
 
-      <!-- Still being built: a stamp in the top left corner, a sleepy cone on it, breathing, and the words. Pressed, it opens what is still being built: scene one, the Dead Letter Office, out of the story until it is ready (penny/penny.js). -->
+      <!-- Still being built: a stamp in the top left corner, a sleepy cone on it, breathing, and the words. Pressed, it opens what is still being built: scene one, the Dead Letter Office, out of the story until it is ready (vee/vee.js). -->
       <a id="building" class="building" href="/?office" aria-label="Under construction: scene one, the Dead Letter Office">
         <svg viewBox="22 12 76 96" aria-hidden="true">
           <text class="z" x="72" y="34">z</text><text class="z two" x="72" y="34">z</text><text class="z three" x="72" y="34">z</text>
@@ -199,7 +199,7 @@
         <p id="status" class="status" role="status" aria-live="polite"></p>
       </div>
       <p id="version" class="version"></p>
-      <!-- The page is a map seen from very far up, and one place is marked on it, at the foot of the page where Penny stands: the portal Penny wants to take you through (penny/walk.js). It itself is not on the page: see penny/pal.js. -->
+      <!-- The page is a map seen from very far up, and one place is marked on it, at the foot of the page where Vee stands: the portal Vee wants to take you through (vee/walk.js). It itself is not on the page: see vee/pal.js. -->
       <div class="map-far home-map" aria-hidden="true"></div>
       <a href="/?hello" id="portal" class="portal home-portal" aria-label="The story, from the beginning"></a>
     </main>
@@ -630,14 +630,14 @@
   </template>
 
   <template id="screen-taste">
-    <!-- Penny's Radio: a work in a gallery that keeps music. It stands on a pale plinth under a light, with its label on the plinth; it is played, and read about.
-         Who shows how it works, and what Penny and Dot make of it, is in jam/taste.js. -->
+    <!-- Vee's Radio: a work in a gallery that keeps music. It stands on a pale plinth under a light, with its label on the plinth; it is played, and read about.
+         Who shows how it works, and what Vee and Stamp make of it, is in jam/taste.js. -->
     <main class="radio-world">
       <!-- The room is part of the world, at dusk: the map's squares faint on its wall, a light from above that falls on the work,
            and the floor, which is the map laid flat and going away from you. -->
       <div class="map-far" aria-hidden="true"></div>
       <div class="gallery-room" aria-hidden="true"><i class="gallery-light cold"></i><i class="gallery-light warm"></i><i class="gallery-floor"></i></div>
-      <a href="/jam/" class="penny-back" aria-label="Back to the music maker"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
+      <a href="/jam/" class="vee-back" aria-label="Back to the music maker"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
       <h1 class="sr-only">Liv Radio</h1>
       <figure class="radio-ground">
         <!-- The floor in front of the plinth, where it stands (drawn over the foot of the plinth: it is nearer). -->
@@ -742,12 +742,12 @@
       </div>
       <!-- Its orders, in words, for a screen reader: what the sign over the label shows. How, and never why. -->
       <p id="dash-says" class="sr-only" role="status"></p>
-      <!-- What Dot says, when Dot says it: an empty line until then. -->
-      <p id="dot-says" class="dot-says" role="status"></p>
+      <!-- What Stamp says, when Stamp says it: an empty line until then. -->
+      <p id="stamp-says" class="stamp-says" role="status"></p>
       <i id="radio-ray" class="radio-ray" aria-hidden="true"></i>
       <p id="radio-story" class="sr-only" role="status"></p>
       <!-- The reading: the gallery's entry for the work, and what the tag on its side adds. Out of sight until the tag is pressed (or
-           Dot says it); it opens at its title. With the label, the one place on this screen where words are welcome. It asks the piece's question
+           Stamp says it); it opens at its title. With the label, the one place on this screen where words are welcome. It asks the piece's question
            before anything of how the experiment stands, and nothing after the question answers it. -->
         <dialog id="taste-behind" class="behind reading" aria-labelledby="reading-title">
           <section class="taste-lab">
@@ -756,8 +756,8 @@
             <h2 id="reading-title" tabindex="-1" autofocus><cite>Liv Radio</cite></h2>
             <p class="tombstone">Steel, enamel<br>Two stations, one listener<br>Anonymous loan</p>
           </header>
-          <!-- The audio guide's stop: what Dot said for Penny, once Dot has said it. -->
-          <figure id="dot-told" class="dot-told" hidden><svg viewBox="13 40 40 40" aria-hidden="true"><rect x="17" y="43" width="32" height="34" rx="3" fill="#2aa198"/><rect x="19.5" y="45.5" width="27" height="29" rx="1.5" fill="none" stroke="#f6f1e7" stroke-width="1.2" stroke-dasharray="0.1 2.6" stroke-linecap="round"/><circle cx="28" cy="58" r="1.9" fill="#22303c"/><circle cx="38" cy="58" r="1.9" fill="#22303c"/><path d="M30 63.5q3 2.6 6 0" fill="none" stroke="#22303c" stroke-width="1.6" stroke-linecap="round"/></svg><blockquote>“You’re part of an experiment.”</blockquote><figcaption><b>Audio guide</b> Dot, for Penny, who saw it first and had no words for it.</figcaption></figure>
+          <!-- The audio guide's stop: what Stamp said for Vee, once Stamp has said it. -->
+          <figure id="stamp-told" class="stamp-told" hidden><svg viewBox="13 40 40 40" aria-hidden="true"><rect x="17" y="43" width="32" height="34" rx="3" fill="#2aa198"/><rect x="19.5" y="45.5" width="27" height="29" rx="1.5" fill="none" stroke="#f6f1e7" stroke-width="1.2" stroke-dasharray="0.1 2.6" stroke-linecap="round"/><circle cx="28" cy="58" r="1.9" fill="#22303c"/><circle cx="38" cy="58" r="1.9" fill="#22303c"/><path d="M30 63.5q3 2.6 6 0" fill="none" stroke="#22303c" stroke-width="1.6" stroke-linecap="round"/></svg><blockquote>“You’re part of an experiment.”</blockquote><figcaption><b>Audio guide</b> Stamp, for Vee, who saw it first and had no words for it.</figcaption></figure>
           <p class="what">The tag on its side, in plain sight all along, is not the gallery’s: this radio is also an experiment. From the stations you keep, a model learns what you like, to see whether it can call your next choice.</p>
           <!-- The question the piece asks, in the exhibit's own words, and left open. -->
           <div class="asks">
@@ -824,15 +824,15 @@
   </template>
 
   <template id="screen-hello">
-    <!-- The introduction: Penny, shy, behind a mailbox; then up against the glass; then a portal. No words: see penny/hello.js. -->
+    <!-- The introduction: Vee, shy, behind a mailbox; then up against the glass; then a portal. No words: see vee/hello.js. -->
     <main class="hello">
-      <a href="/" class="penny-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
+      <a href="/" class="vee-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
       <p id="hello-said" class="sr-only" role="status"></p>
       <p id="hello-broke" class="sr-only" role="status"></p>
       <!-- the street, and the mailbox it hides behind -->
       <svg class="hello-stage hello-far" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A quiet street, and a mailbox. Somebody small is hiding behind it.">
         <rect class="h-sky" x="-2000" y="-2000" width="4200" height="2190"/>
-        <!-- (the street is drawn 20 lower than it stands: its horizon is at 168, the height of Penny's eyes, where the camera is) -->
+        <!-- (the street is drawn 20 lower than it stands: its horizon is at 168, the height of Vee's eyes, where the camera is) -->
         <g transform="translate(0 -20)">
           <circle class="h-sun" cx="52" cy="118" r="34"/>
           <path class="h-hills" d="M-2000 190 V172 H-60 q40 -26 90 -10 q36 -24 78 -6 q40 -22 82 0 q30 -10 70 6 H2200 V190Z"/>
@@ -850,14 +850,14 @@
           <path class="mark" d="M135 174.5h10v6.5h-10zM135 174.5l5 3.6 5 -3.6"/>
         </g></g>
       </svg>
-      <!-- At first there is no street: Penny alone on plain ground, as large as life, going through what it can feel. -->
+      <!-- At first there is no street: Vee alone on plain ground, as large as life, going through what it can feel. -->
       <div class="hello-plain" aria-hidden="true"></div>
-      <!-- the portal that opens behind it: between the street and Penny, so that it is hidden until Penny jumps back -->
+      <!-- the portal that opens behind it: between the street and Vee, so that it is hidden until Vee jumps back -->
       <div class="hello-light" aria-hidden="true"></div>
-      <button type="button" id="hello-portal" class="portal" aria-label="Follow Penny through the portal" hidden></button>
-      <!-- Penny, and the glass between you. Penny's body is drawn afresh as it moves (penny/hello.js): its paper bends, and its corners curl. -->
+      <button type="button" id="hello-portal" class="portal" aria-label="Follow Vee through the portal" hidden></button>
+      <!-- Vee, and the glass between you. Vee's body is drawn afresh as it moves (vee/hello.js): its paper bends, and its corners curl. -->
       <svg class="hello-stage hello-near" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g class="h-penny">
+        <g class="h-vee">
           <ellipse class="shade" cx="0" cy="1.5" rx="27" ry="3"/>
           <g class="act">
             <g class="body"><g class="idle">
@@ -882,7 +882,7 @@
         </g>
         <g class="h-glass"></g>
       </svg>
-      <!-- The glimpse (penny/hello.js): for a blink, the screen breaks up, as if something were trying to get through it. Penny is untouched. -->
+      <!-- The glimpse (vee/hello.js): for a blink, the screen breaks up, as if something were trying to get through it. Vee is untouched. -->
       <div class="hello-static" aria-hidden="true"></div>
       <svg class="hello-defs" width="0" height="0" aria-hidden="true" focusable="false">
         <filter id="hello-tear" x="-5%" y="0" width="110%" height="100%" color-interpolation-filters="sRGB">
@@ -895,18 +895,18 @@
           <feComposite in="red-off" in2="rest" operator="arithmetic" k2="1" k3="1"/>
         </filter>
       </svg>
-      <!-- Penny, to be pressed: over it while it stands there to be looked at, and gone once it has been -->
-      <button type="button" id="hello-penny" class="hello-tap" aria-label="Penny" hidden></button>
+      <!-- Vee, to be pressed: over it while it stands there to be looked at, and gone once it has been -->
+      <button type="button" id="hello-vee" class="hello-tap" aria-label="Vee" hidden></button>
     </main>
   </template>
 
   <template id="screen-office">
-    <!-- Scene one: the Dead Letter Office. No words: see penny/office.js. -->
+    <!-- Scene one: the Dead Letter Office. No words: see vee/office.js. -->
     <main class="office">
       <!-- The one thing here that is not the scene: a door, to the rooms and the friends in them. -->
-      <a href="/" class="penny-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
+      <a href="/" class="vee-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
       <p class="sr-only">Swipe up, or press the up arrow, to go on with the story.</p>
-      <svg class="office-stage penny-art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Penny, a plain letter, alone in a sorting room at night. The express mail is leaving, and the clock on the wall is racing.">
+      <svg class="office-stage vee-art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Vee, a plain letter, alone in a sorting room at night. The express mail is leaving, and the clock on the wall is racing.">
         <path class="o-lamp-light" d="M100 16 L20 262 L180 262 Z"/>
         <path class="o-lamp" d="M100 -600 V10 M92 16 q8 -9 16 0 z" stroke="#3b4d63" stroke-width="1.5"/>
         <rect class="o-wall" x="50" y="36" width="100" height="100" rx="5"/>
@@ -915,7 +915,7 @@
         <g class="o-shelves"><rect class="o-hole" x="6" y="-300" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-300" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-278" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-278" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-256" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-256" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-234" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-234" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-212" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-212" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-190" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-190" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-168" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-168" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-146" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-146" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-124" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-124" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-102" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-102" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-80" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-80" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-58" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-58" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-36" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-36" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="-14" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="-14" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="8" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="8" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="30" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="30" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="52" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="52" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="74" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="74" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="96" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="96" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="118" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="118" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="140" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="140" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="162" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="162" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="184" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="184" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="206" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="206" width="15" height="19" rx="2"/><rect class="o-hole" x="6" y="228" width="15" height="19" rx="2"/><rect class="o-hole" x="23" y="228" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-300" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-300" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-278" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-278" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-256" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-256" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-234" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-234" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-212" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-212" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-190" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-190" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-168" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-168" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-146" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-146" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-124" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-124" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-102" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-102" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-80" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-80" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-58" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-58" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-36" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-36" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="-14" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="-14" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="8" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="8" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="30" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="30" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="52" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="52" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="74" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="74" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="96" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="96" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="118" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="118" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="140" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="140" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="162" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="162" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="184" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="184" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="206" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="206" width="15" height="19" rx="2"/><rect class="o-hole" x="160" y="228" width="15" height="19" rx="2"/><rect class="o-hole" x="177" y="228" width="15" height="19" rx="2"/></g>
         <svg class="o-leaving" x="168" y="87" width="18" height="18" viewBox="0 0 24 24"><use href="#envelope"/></svg>
         <rect class="o-floor" x="-2000" y="262" width="4200" height="60"/>
-        <g class="p-penny">
+        <g class="p-vee">
           <ellipse class="shade" cx="0" cy="1" rx="26" ry="3"/>
           <g class="act"><g class="bob"><g transform="scale(0.9) translate(-90 -76)">
             <path class="foot" d="M76 76 q4 -4 8 0z"/><path class="foot" d="M96 76 q4 -4 8 0z"/>
@@ -937,11 +937,11 @@
   </template>
 
   <template id="screen-slow">
-    <!-- Scene two: what slow hands make. No words: see penny/slow.js. -->
+    <!-- Scene two: what slow hands make. No words: see vee/slow.js. -->
     <main class="office slow">
-      <a href="/" class="penny-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
+      <a href="/" class="vee-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
       <p class="sr-only">Draw in the room with a finger, or with the arrow keys. What is drawn slowly stays, and grows; what is drawn fast fades. A finger held still opens a flower.</p>
-      <svg class="office-stage penny-art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Penny, in the sorting room, now quiet, watching what you draw in the lamplight">
+      <svg class="office-stage vee-art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Vee, in the sorting room, now quiet, watching what you draw in the lamplight">
         <path class="o-lamp-light" d="M100 16 L20 262 L180 262 Z"/>
         <path class="o-lamp" d="M100 -600 V10 M92 16 q8 -9 16 0 z" stroke="#3b4d63" stroke-width="1.5"/>
         <g class="o-clock"><circle cx="66" cy="18" r="9"/><path d="M66 10.5v1.6M66 23.9v1.6M58.5 18h1.6M71.9 18h1.6" fill="none"/><path class="o-hand" d="M66 18V11.8" fill="none"/></g>
@@ -954,13 +954,13 @@
     </main>
   </template>
 
-  <template id="screen-dot">
-    <!-- Where Dot is found: a strange place, a corrupted portal, and Dot caught inside it. See penny/dot.js. -->
-    <main class="dot" data-beat="place">
-      <a href="/" class="penny-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
+  <template id="screen-stamp">
+    <!-- Where Stamp is found: a strange place, a corrupted portal, and Stamp caught inside it. See vee/stamp.js. -->
+    <main class="stamp" data-beat="place">
+      <a href="/" class="vee-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
       <p class="sr-only">A dim, quiet place under a signboard, with an old lamp, and a portal that flickers as if it were broken.</p>
-      <p id="dot-said" class="sr-only" role="status"></p>
-      <svg class="dot-stage" viewBox="20 0 160 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <p id="stamp-said" class="sr-only" role="status"></p>
+      <svg class="stamp-stage" viewBox="20 0 160 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
         <rect class="d-sky" x="-400" y="-400" width="1000" height="640"/>
         <circle class="d-moon" cx="146" cy="46" r="10"/>
         <g class="d-fog"><path d="M-200 200 q60 -14 120 0 t120 0 t120 0 t120 0 V236 H-200Z"/><path d="M-220 170 q70 -10 140 0 t140 0 t140 0 t140 0 V190 H-220Z"/></g>
@@ -969,53 +969,75 @@
         <g class="d-gate"><rect x="66" y="98" width="4" height="138" rx="1"/><rect x="164" y="98" width="4" height="138" rx="1"/></g>
         <g class="d-sign d-sign-big"><rect class="plank" x="58" y="94" width="118" height="18" rx="2"/><g class="words"></g></g>
         <g class="d-sign d-sign-small"><path class="hook" d="M164 122 h-20 M144 122 v4"/><rect class="plank" x="122" y="126" width="40" height="11" rx="1.5"/><g class="words"></g></g>
-        <!-- the portal, broken: it tears at its edges, and more as it comes apart -->
+        <!-- the pull of the portal: wisps of the fog drawn into it, all the time -->
+        <g class="d-pull"><path d="M30 196 Q76 176 116 188"/><path d="M44 230 Q86 222 116 198"/><path d="M60 150 Q96 160 116 180"/><path d="M182 176 Q150 172 126 186"/><path d="M180 226 Q150 220 126 198"/></g>
+        <!-- the portal: the opening's glimpse, made to stay. It tears, its colours come apart, and bands of it go dark or wrong -->
+        <clipPath id="stamp-portal-clip"><ellipse cx="120" cy="190" rx="20" ry="28"/></clipPath>
         <g class="d-portal">
-          <ellipse class="rim" cx="120" cy="190" rx="21" ry="29"/>
-          <ellipse class="core" cx="120" cy="190" rx="16" ry="24"/>
-          <g class="static"><rect x="106" y="176" width="14" height="2"/><rect x="118" y="188" width="18" height="1.6"/><rect x="110" y="200" width="10" height="2.4"/><rect x="124" y="170" width="8" height="1.4"/></g>
+          <ellipse class="core" cx="120" cy="190" rx="20" ry="28"/>
+          <g class="static" clip-path="url(#stamp-portal-clip)"></g>
+          <ellipse class="rim split-a" cx="119.2" cy="190" rx="20" ry="28"/>
+          <ellipse class="rim split-b" cx="120.8" cy="190" rx="20" ry="28"/>
+          <ellipse class="rim" cx="120" cy="190" rx="20" ry="28"/>
         </g>
-        <!-- the lamp, and the light caught in it -->
+        <!-- a jar on a post, corked, with a wind in it that wants out -->
         <g class="d-lamp">
-          <rect class="post" x="32.5" y="148" width="3" height="88" rx="1"/>
-          <path class="cap" d="M27 138 q7 -7 14 0z"/>
-          <circle class="d-globe" cx="34" cy="145" r="7"/>
-          <path class="swirl" d="M30 145 q4 -5 7 -1 t-3 4 t2 -5"/>
+          <rect class="post" x="32.5" y="166" width="3" height="70" rx="1"/>
+          <rect class="post" x="26" y="164" width="16" height="3" rx="1"/>
+          <g class="jar">
+            <path class="d-jar-glass" d="M27.5 164 v-15 q0 -4 3.5 -5 h6 q3.5 1 3.5 5 v15 z"/>
+            <path class="swirl" d="M30 157 q4 -6 8 -2 t-4 4 t3 -6"/>
+            <path class="swirl two" d="M31 151 q3 3 6 0"/>
+            <rect class="cork" x="30.5" y="139" width="7" height="5.5" rx="1.2"/>
+          </g>
         </g>
         <!-- its gust, from the lamp to the portal -->
         <g class="d-wind"><path d="M40 214 q36 -12 76 -24"/><path d="M38 226 q44 -6 80 -30"/><path d="M42 200 q34 -4 72 -12"/></g>
-        <!-- the light Dot reads by, spreading out to the signs -->
+        <!-- the light Stamp reads by, spreading out to the signs -->
         <circle class="d-ring" cx="90" cy="214" r="10"/>
         <g class="d-figures"></g>
       </svg>
-      <button type="button" id="dot-lamp" class="dot-lamp" aria-label="The lamp" hidden></button>
-      <!-- inside the portal: a small game of the game, and Dot caught in its green -->
-      <div class="dot-inside" hidden>
-        <div class="dot-exit" aria-hidden="true"></div>
-        <div class="dot-cage">
-          <div id="dot-board" class="board dot-board" role="group" aria-label="A small map, with someone caught in its green"></div>
-          <svg class="dot-caught" viewBox="5 30 56 52" aria-hidden="true"></svg>
+      <button type="button" id="stamp-lamp" class="stamp-lamp" aria-label="The jar of wind" hidden></button>
+      <!-- the screen, torn for a moment, as the opening's glimpse tears it -->
+      <div class="stamp-static" aria-hidden="true"></div>
+      <!-- inside the portal: a small game of the game, and Stamp caught in its green -->
+      <div class="stamp-inside" hidden>
+        <div class="stamp-exit" aria-hidden="true"></div>
+        <div class="stamp-cage">
+          <div id="stamp-board" class="board stamp-board" role="group" aria-label="A small map, with someone caught in its green"></div>
+          <svg class="stamp-caught" viewBox="5 30 56 52" aria-hidden="true"></svg>
         </div>
-        <svg class="dot-small" viewBox="0 0 72 86" aria-hidden="true"></svg>
+        <svg class="stamp-small" viewBox="0 0 72 86" aria-hidden="true"></svg>
       </div>
-      <button type="button" id="dot-fend" class="dot-fend" aria-label="Push Penny back" hidden></button>
-      <p id="dot-sub" class="dot-sub" aria-live="polite"></p>
-      <div class="dot-curtain" aria-hidden="true"></div>
-      <button type="button" id="dot-portal" class="portal last" aria-label="On, to a game of your own" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg></button>
-      <svg class="dot-defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="dot-tear" x="-10%" y="-5%" width="120%" height="110%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0 0.06" numOctaves="1" seed="7" result="noise"/>
-          <feComponentTransfer in="noise" result="bands"><feFuncR type="discrete" tableValues="0.5 0.5 0.2 0.5 0.8 0.5 0.5 0.35"/><feFuncG type="linear" slope="0" intercept="0.5"/></feComponentTransfer>
-          <feDisplacementMap class="tear-shift" in="SourceGraphic" in2="bands" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      <button type="button" id="stamp-fend" class="stamp-fend" aria-label="Push Vee back" hidden></button>
+      <!-- Stamp's entrance, as an anime gives one: a cut-in on the eyes, focus lines, the pose, the name -->
+      <div class="stamp-reveal" aria-hidden="true" hidden>
+        <div class="lines"></div>
+        <div class="cut"><svg viewBox="0 0 120 40" preserveAspectRatio="xMidYMid slice"><g class="speed"><path d="M-20 6h150M-20 13h150M-20 27h150M-20 34h150"/></g><g class="eye"><ellipse cx="40" cy="21" rx="10" ry="11.5"/><ellipse class="iris" cx="42" cy="22.5" rx="6" ry="8"/><circle class="shine" cx="44.6" cy="17.6" r="2.6"/><circle class="shine" cx="39.4" cy="27" r="1.2"/></g><g class="eye"><ellipse cx="80" cy="21" rx="10" ry="11.5"/><ellipse class="iris" cx="82" cy="22.5" rx="6" ry="8"/><circle class="shine" cx="84.6" cy="17.6" r="2.6"/><circle class="shine" cx="79.4" cy="27" r="1.2"/></g><path class="lash" d="M29 12 q11 -7 22 0M69 12 q11 -7 22 0"/></svg></div>
+        <svg class="posed" viewBox="5 30 56 52"></svg>
+        <p class="name">Stamp</p>
+      </div>
+      <p id="stamp-sub" class="stamp-sub" aria-live="polite"></p>
+      <div class="stamp-curtain" aria-hidden="true"></div>
+      <button type="button" id="stamp-portal" class="portal last" aria-label="On, to a game of your own" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg></button>
+      <svg class="stamp-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="stamp-tear" x="-10%" y="-5%" width="120%" height="110%" color-interpolation-filters="sRGB">
+          <feTurbulence class="tear-noise" type="fractalNoise" baseFrequency="0 0.06" numOctaves="1" seed="7" result="noise"/>
+          <feComponentTransfer in="noise" result="bands"><feFuncR type="discrete" tableValues="0.5 0.5 0.15 0.5 0.85 0.5 0.5 0.3"/><feFuncG type="linear" slope="0" intercept="0.5"/></feComponentTransfer>
+          <feDisplacementMap class="tear-shift" in="SourceGraphic" in2="bands" scale="10" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+          <feColorMatrix in="torn" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+          <feOffset class="tear-split" in="red" dx="1.5" result="red-off"/>
+          <feColorMatrix in="torn" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="rest"/>
+          <feComposite in="red-off" in2="rest" operator="arithmetic" k2="1" k3="1"/>
         </filter>
       </svg>
     </main>
   </template>
 
   <template id="screen-sky">
-    <!-- The night: a picture of five lights, come to life. It is on no menu: it is a tag, hidden in the game, to be found (penny/tags.js). No words: see penny/sky.js. -->
+    <!-- The night: a picture of five lights, come to life. It is on no menu: it is a tag, hidden in the game, to be found (vee/tags.js). No words: see vee/sky.js. -->
     <main class="sky">
-      <a href="/" class="penny-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
+      <a href="/" class="vee-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
       <p class="sr-only">A picture of the night, come to life. Its five lights twinkle and wander, and each has a note. Touch one to hear it, or anywhere else and the nearest answers; a finger held near them stirs them. With a keyboard, the keys 1 to 5 are the five lights, and the space bar is each of them in turn.</p>
       <canvas class="sky-view" role="img" aria-label="Five dim lights on black. Three stars with four points fall in a line from the top left, each bigger than the last, with two small round lights beside them."></canvas>
       <p id="sky-said" class="sr-only" role="status"></p>
@@ -1023,18 +1045,18 @@
   </template>
 
   <template id="screen-reel">
-    <!-- A reel: Marcus Pell, an extension ladder, says something heartfelt, and then something else. Swipe up for each line: see penny/reel.js. -->
+    <!-- A reel: Marcus Pell, an extension ladder, says something heartfelt, and then something else. Swipe up for each line: see vee/reel.js. -->
     <main class="reel" tabindex="-1" aria-label="A reel from marcus.pell. Swipe up, or press the down arrow, for each line.">
       <svg class="reel-scene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label="An aluminium extension ladder with a friendly face films himself in a tidy home office. A chart on the wall shows one line climbing away from another."></svg>
-      <a href="/" class="penny-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
+      <a href="/" class="vee-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
       <div class="reel-rail">
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5l-1.4-1.3C5.4 14.6 2 11.5 2 7.8 2 4.8 4.4 2.5 7.4 2.5c1.7 0 3.4.8 4.6 2.1 1.2-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.3 5.4 5.3 0 3.7-3.4 6.8-8.6 11.4z"/></svg>48.1K</span>
         <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 11.5a8.5 8 0 1 1 4.2 6.9L3 20l1.4-4.3a7.8 7.8 0 0 1-.9-4.2z"/></svg>611</span>
-        <!-- The one mark on the rail that does something: the phone's own share sheet, with the reel's address (penny/reel.js). -->
+        <!-- The one mark on the rail that does something: the phone's own share sheet, with the reel's address (vee/reel.js). -->
         <button type="button" id="reel-share" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7z M10 13l5-5"/></svg><span aria-hidden="true">1,209</span></button>
       </div>
       <p id="reel-shared" class="reel-shared" role="status"></p>
-      <!-- It begins with a tap: a phone lets sound start only on a tap, and a swipe is not one (penny/reel.js). -->
+      <!-- It begins with a tap: a phone lets sound start only on a tap, and a swipe is not one (vee/reel.js). -->
       <button type="button" id="reel-play" class="reel-play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L8.5 4.74a1 1 0 0 0-1.5.86z"/></svg></button>
       <div class="reel-low">
         <button type="button" id="reel-next" class="reel-next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>Swipe up</button>
@@ -1053,13 +1075,13 @@
   </template>
 
   <template id="screen-walk">
-    <!-- Walking the map with Penny. No words on this screen: see penny/walk.js. -->
+    <!-- Walking the map with Vee. No words on this screen: see vee/walk.js. -->
     <main class="walk">
-      <a href="/" class="penny-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
+      <a href="/" class="vee-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
       <!-- Back to the place before, and on to the place after: two tiles of the game's own, in the bottom corners. -->
       <button type="button" id="walk-down" class="walk-step back" aria-label="Back to the place before" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
       <button type="button" id="walk-up" class="walk-step on" aria-label="On to the place after" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
-      <button type="button" id="walk-trail" class="walk-trail" aria-label="The sound Penny is looking for, as far as it has been heard" hidden></button>
+      <button type="button" id="walk-trail" class="walk-trail" aria-label="The sound Vee is looking for, as far as it has been heard" hidden></button>
       <p id="walk-feeling" class="sr-only" role="status"></p>
       <div class="walk-ground">
         <div class="map-far walk-map" aria-hidden="true"></div>

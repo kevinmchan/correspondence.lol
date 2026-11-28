@@ -8,6 +8,25 @@ const ROOMS_KEY = 'correspondence:rooms:v1';
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Penny became Vee, and Dot became Stamp (the owner, 28 November 2026: "I
+// want the characters to be Vee and Stamp"). What a device kept under the old
+// names is moved to the new ones, once, before anything reads it, so nobody
+// loses how far the story has got.
+export const RENAMED = [
+  ['penny:walked:v1', 'vee:walked:v1'], ['penny:place:v1', 'vee:place:v1'], ['penny:dot:v1', 'vee:stamp:v1'],
+  ['penny:story:v1', 'vee:story:v1'], ['penny:sound:v1', 'vee:sound:v1'], ['penny:at-home:v1', 'vee:at-home:v1'],
+];
+try {
+  for (const [old, now] of RENAMED) {
+    const kept = localStorage.getItem(old);
+    if (kept === null) continue;
+    if (localStorage.getItem(now) === null) localStorage.setItem(now, kept);
+    localStorage.removeItem(old);
+  }
+} catch {
+  /* no storage: nothing was kept to move */
+}
+
 export function load(key) {
   try {
     return JSON.parse(localStorage.getItem(key));

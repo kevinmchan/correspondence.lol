@@ -1,5 +1,5 @@
 {
- "what": "Penny’s Radio as main saved it on the device (localStorage \"jam:taste:v1\"), before the meter: version v1.1.58, one phantom, the old bet.",
+ "what": "Vee’s Radio as main saved it on the device (localStorage \"jam:taste:v1\"), before the meter: version v1.1.58, one phantom, the old bet.",
  "how": "Each history was played by a simulated taster with main’s own jam/taste-model.js (v1.1.58) and packed as main’s jam/taste.js packs it; main’s radio was then opened in a browser with it on the device, and two stations were kept by hand (both listened to, Keep pressed), so that what is here is what main’s radio itself saved. \"standing\" is what main’s standing() made of the saved picks. The pair now up (\"current\") was called by main’s model, with one phantom.",
  "made": "2026-11-25T03:26:47.375Z",
  "saves": {

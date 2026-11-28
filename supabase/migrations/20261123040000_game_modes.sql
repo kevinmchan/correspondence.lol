@@ -38,7 +38,7 @@ language sql volatile set search_path = '' as $$
     'better late than never', 'every cloud has a silver lining', 'practice makes perfect',
     'two heads are better than one', 'the pen is mightier than the sword', 'no news is good news',
     'read between the lines', 'signed sealed delivered', 'return to sender', 'wish you were here',
-    'message in a bottle', 'a penny for your thoughts', 'easier said than done', 'once in a blue moon',
+    'message in a bottle', 'a vee for your thoughts', 'easier said than done', 'once in a blue moon',
     'burning the midnight oil', 'back to the drawing board', 'a picture is worth a thousand words',
     'the best of both worlds', 'let the cat out of the bag', 'time flies when you are having fun',
     'many hands make light work', 'look before you leap', 'fortune favours the bold',

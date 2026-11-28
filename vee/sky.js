@@ -30,10 +30,10 @@
 // The five are read together once to each turn of the night, never quite the
 // same way twice, and under them the night holds the game's four chords, one
 // a turn: the notes of the lights do not change, and what is under them does.
-// (The rules are in penny/stars.js, the sounds in penny/chimes.js.)
+// (The rules are in vee/stars.js, the sounds in vee/chimes.js.)
 //
 // It is not on any menu. It is a tag: hidden in the game, to be found
-// (penny/tags.js).
+// (vee/tags.js).
 
 import { audio, holdMusic, isMuted, noise, tone } from '/postmarks/sound.js';
 import { createChimes } from './chimes.js';
@@ -48,7 +48,7 @@ const ECHO_MS = ECHO * STEP_MS;
 const AHEAD = 200; // sounds are written onto the engine's clock this far ahead of time
 const WAKING_MS = 2600; // how long a light takes to come alive, once it has first sounded
 const REACH = 0.22; // how far from a finger a light still feels its warmth, as a share of the picture's side
-const FROM_KEY = 'tags:from'; // where the night was come to from (penny/tags.js)
+const FROM_KEY = 'tags:from'; // where the night was come to from (vee/tags.js)
 const NAMES = ['The small star.', 'The lower dot.', 'The middle star.', 'The upper dot.', 'The big star.'];
 
 // A soft round glow, to be drawn at any size: warmer than the lights
@@ -72,12 +72,12 @@ export function mount(root, life) {
   const main = root.querySelector('.sky');
   const view = root.querySelector('.sky-view');
   const said = root.querySelector('#sky-said');
-  const back = root.querySelector('.penny-back');
+  const back = root.querySelector('.vee-back');
   const pen = view.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // The way back leads to wherever the night was found from: a tumble the
-  // other way (penny/tags.js), with a breath of air and a note that rises.
+  // other way (vee/tags.js), with a breath of air and a note that rises.
   try {
     const from = sessionStorage.getItem(FROM_KEY);
     if (back && from && /^\/(?!\/)/.test(from) && !/[?&]sky\b/.test(from)) back.href = from;
@@ -239,7 +239,7 @@ export function mount(root, life) {
   const hands = new Map(); // the fingers on it
   let heard = Boolean(audio()); // the engine was awake when the night began
   let lastTick = now();
-  // Come to by a tumble (penny/tags.js), the picture is still on its way: the
+  // Come to by a tumble (vee/tags.js), the picture is still on its way: the
   // night's own lights are dark until it has landed, and it waits to begin.
   const arriving = () => document.documentElement.classList.contains('tumbling');
   begin(now() + (arriving() ? 1900 : 1000));

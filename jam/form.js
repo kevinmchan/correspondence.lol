@@ -3,7 +3,7 @@
 // A loop is one bar, eight steps. Played round and round as it stands it is
 // pleasant for a quarter of a minute and then it is a thing stuck: the same
 // tune, the same kick in the same place, for ever. So when a loop is listened
-// to (on Penny's Radio) it is not played as it stands. It is the material of
+// to (on Vee's Radio) it is not played as it stands. It is the material of
 // a piece that never quite comes round again, built the way music is: a small
 // loop inside a longer one inside a longer one, each changing something the
 // one inside it left alone.

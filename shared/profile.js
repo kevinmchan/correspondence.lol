@@ -2,7 +2,7 @@ import { rpc } from './api.js';
 import { copyable, prettyCode } from './handoff.js';
 import { load, myToken, save } from './identity.js';
 import { isMusicOff, isMuted, setMusicOff, setMuted } from '/postmarks/sound.js';
-import { forgetStory, storyBegun } from '/penny/penny.js';
+import { forgetStory, storyBegun } from '/vee/vee.js';
 import { ask as askFirst } from './ask.js';
 
 // A profile is a name plus an avatar: an emoji on one of eight colours.
@@ -260,8 +260,8 @@ export function openProfile({ person, onSave }) {
   });
   sync.append(ask, code, note);
 
-  // Starting the story over: Penny's story from its beginning, and every
-  // walkthrough with it (penny/penny.js says what is forgotten, and what
+  // Starting the story over: Vee's story from its beginning, and every
+  // walkthrough with it (vee/vee.js says what is forgotten, and what
   // stays). Asked first, since it cannot be undone; then the app is opened
   // afresh, so that nothing on screen remembers what was forgotten.
   const again = document.createElement('div');
@@ -274,7 +274,7 @@ export function openProfile({ person, onSave }) {
   restart.textContent = 'Start the story over';
   restart.addEventListener('click', async () => {
     const sure = await askFirst('Start the story over?', {
-      detail: 'Penny’s story, its walkthroughs and your energy begin again. Your games, rooms and beats stay.',
+      detail: 'Vee’s story, its walkthroughs and your energy begin again. Your games, rooms and beats stay.',
       yes: 'Start over',
       no: 'Keep it',
       danger: true,
