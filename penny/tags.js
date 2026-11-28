@@ -186,10 +186,11 @@ const QUIET_MS = 5000; // how long nothing has to have been pressed before it gl
 const SETTLING_MS = 1600; // how long a screen is given to settle before anything is hidden in it
 const NOWHERE_MS = 2500; // how long a screen that had no place for it is left alone before it is looked over again
 // What counts as the empty ground of a screen, besides its own <main>: the
-// wrappers that only lay a screen out, the bare room of the film's scenes,
+// wrappers that only lay a screen out, the bare room of the film's scenes
+// (and the sky of the place where Dot is found),
 // and the plot of map a room's building stands on (where it is the map
 // outside the door, beside the path, that is empty).
-const GROUND = '.walk-ground, .radio-ground, .office-stage, .jam, .plot';
+const GROUND = '.walk-ground, .radio-ground, .office-stage, .jam, .plot, .dot-stage .d-sky';
 // And what is drawn on that ground but lets a finger straight through it, so
 // that looking under a point does not find it: the places already walked,
 // lying below the one Penny is at. The mark is not put on those either.
@@ -375,7 +376,7 @@ export function hide(life, { main, map = null, board = () => null, seed = () => 
 // hides its own, in a square of its map: postmarks/ui.js. The night has none:
 // it is where they lead. And once it has been found, the home page has it
 // where it is kept.)
-const DARK = ['office', 'slow', 'taste'];
+const DARK = ['office', 'slow', 'dot', 'taste'];
 window.addEventListener('screen', (event) => {
   const { name, life, root } = event.detail ?? {};
   const main = root?.querySelector('main');

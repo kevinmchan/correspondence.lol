@@ -45,7 +45,8 @@ export const placeReached = () => {
 };
 export const setPlaceReached = (index) => save(PLACE_KEY, index);
 // Whether Dot has been found yet. Penny sets out alone: Dot is met a quarter
-// of the way through, at the end of the first places, and stays from then on.
+// of the way through, after the first places, inside a corrupted portal
+// (penny/dot.js), and stays from then on.
 const DOT_KEY = 'penny:dot:v1';
 export const hasDot = () => load(DOT_KEY) === true;
 export const setDot = () => save(DOT_KEY, true);
@@ -60,8 +61,8 @@ const STORY_KEY = 'penny:story:v1';
 // November 2026: "remove office from the story flow. I don't think it's ready.
 // Make it accessible from somewhere else"). The introduction's portal leads
 // straight to scene two, and anybody left in the office goes on from there.
-export const STORY = ['hello', 'slow', 'walk'];
-const STORY_AT = { hello: '/?hello', slow: '/?slow', walk: '/?walk' };
+export const STORY = ['hello', 'slow', 'walk', 'dot'];
+const STORY_AT = { hello: '/?hello', slow: '/?slow', walk: '/?walk', dot: '/?dot' };
 export const BEGINNING = STORY_AT.hello;
 // (somebody part of the way along the walk before this was kept is on the walk)
 export const storyReached = () => {
@@ -71,8 +72,11 @@ export const storyReached = () => {
 export function reach(scene) {
   if (STORY.indexOf(scene) > STORY.indexOf(storyReached())) save(STORY_KEY, scene);
 }
-// Where play goes: on with the story from where it was left, or a board once the first places are walked.
-export const playAt = () => (hasWalked() ? '/postmarks/' : STORY_AT[storyReached() ?? 'hello']);
+// Where play goes: on with the story from where it was left; once the first
+// places are walked, to Dot (the first adventure after them); and once Dot is
+// found, a board. (Somebody who found Dot on the walk, before Dot had a scene
+// of its own, has walked and found Dot both: a board.)
+export const playAt = () => (hasWalked() && hasDot() ? '/postmarks/' : hasWalked() ? STORY_AT.dot : STORY_AT[storyReached() ?? 'hello']);
 
 // Starting the story over (the owner, 26 November 2026; from the profile
 // sheet, shared/profile.js). Everything the story and its walkthroughs keep on

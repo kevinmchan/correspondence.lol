@@ -180,8 +180,10 @@ export const SOUND = [[A4, 0.62], [E4, 0.26], [G4, 0.3], [D4, 0.9, E4]];
 
 // Which piece each place gives up, as [first note, one past the last], and how
 // far off it sounds there (1 is a long way; 0 would be in the room). The last
-// place gives up no piece: what is in its last post is Dot.
-const PIECES = [null, { notes: [0, 1], far: 0.85 }, { notes: [0, 2], far: 0.65 }, { notes: [0, 3], far: 0.45 }, 'dot'];
+// place gives up no piece. (Its last post once had Dot in it; Dot is found
+// after the walk now, in an adventure of its own: penny/dot.js. The owner, 28
+// November 2026: "implied is remove Dot from the tutorial".)
+const PIECES = [null, { notes: [0, 1], far: 0.85 }, { notes: [0, 2], far: 0.65 }, { notes: [0, 3], far: 0.45 }, null];
 // Its answer to a piece is the same notes hummed back, an octave up.
 export const echoOf = (notes) => notes.map(([pitch, dur, to]) => [pitch * 2, dur * 0.7, to ? to * 2 : undefined]);
 
@@ -204,12 +206,9 @@ const OTHERS = [
 // What is in the post opened `order`-th (0 for the first) in place `place`.
 // In every place after the first, the last post to be opened is the one with
 // a piece of the sound in it: whichever square that turns out to be.
-// (`dotFound`: Dot has been found already, on an earlier walk. Then that post
-// is somebody's ordinary mail: Dot is only there to be found once.)
-export function mailIn(place, order, posts, dotFound = false) {
+export function mailIn(place, order, posts) {
   const piece = PIECES[place];
-  if (piece === 'dot' && order === posts - 1 && !dotFound) return { dot: true, notes: [] };
-  if (piece && piece !== 'dot' && order === posts - 1) {
+  if (piece && order === posts - 1) {
     const notes = SOUND.slice(...piece.notes);
     return { friend: true, notes, far: piece.far, upTo: piece.notes[1], echo: echoOf(notes) };
   }

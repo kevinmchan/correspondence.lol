@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="/penny/hello.css">
   <link rel="stylesheet" href="/penny/office.css">
   <link rel="stylesheet" href="/penny/slow.css">
+  <link rel="stylesheet" href="/penny/dot.css">
   <link rel="stylesheet" href="/room/room.css">
   <link rel="stylesheet" href="/penny/sky.css">
   <link rel="stylesheet" href="/penny/tags.css">
@@ -950,6 +951,66 @@
       <canvas class="slow-pass" aria-hidden="true"></canvas>
       <i class="slow-tip" aria-hidden="true"></i>
       <button type="button" id="slow-portal" class="portal" aria-label="On, to the map" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg></button>
+    </main>
+  </template>
+
+  <template id="screen-dot">
+    <!-- Where Dot is found: a strange place, a corrupted portal, and Dot caught inside it. See penny/dot.js. -->
+    <main class="dot" data-beat="place">
+      <a href="/" class="penny-back office-door" aria-label="Rooms and friends"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3.5 21h17"/><circle cx="14.6" cy="12.5" r="0.9" fill="currentColor" stroke="none"/></svg></a>
+      <p class="sr-only">A dim, quiet place under a signboard, with an old lamp, and a portal that flickers as if it were broken.</p>
+      <p id="dot-said" class="sr-only" role="status"></p>
+      <svg class="dot-stage" viewBox="20 0 160 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <rect class="d-sky" x="-400" y="-400" width="1000" height="640"/>
+        <circle class="d-moon" cx="146" cy="46" r="10"/>
+        <g class="d-fog"><path d="M-200 200 q60 -14 120 0 t120 0 t120 0 t120 0 V236 H-200Z"/><path d="M-220 170 q70 -10 140 0 t140 0 t140 0 t140 0 V190 H-220Z"/></g>
+        <rect class="d-ground" x="-400" y="236" width="1000" height="200"/>
+        <!-- the gateway over the portal, its sign, and a smaller one hung from it -->
+        <g class="d-gate"><rect x="66" y="98" width="4" height="138" rx="1"/><rect x="164" y="98" width="4" height="138" rx="1"/></g>
+        <g class="d-sign d-sign-big"><rect class="plank" x="58" y="94" width="118" height="18" rx="2"/><g class="words"></g></g>
+        <g class="d-sign d-sign-small"><path class="hook" d="M164 122 h-20 M144 122 v4"/><rect class="plank" x="122" y="126" width="40" height="11" rx="1.5"/><g class="words"></g></g>
+        <!-- the portal, broken: it tears at its edges, and more as it comes apart -->
+        <g class="d-portal">
+          <ellipse class="rim" cx="120" cy="190" rx="21" ry="29"/>
+          <ellipse class="core" cx="120" cy="190" rx="16" ry="24"/>
+          <g class="static"><rect x="106" y="176" width="14" height="2"/><rect x="118" y="188" width="18" height="1.6"/><rect x="110" y="200" width="10" height="2.4"/><rect x="124" y="170" width="8" height="1.4"/></g>
+        </g>
+        <!-- the lamp, and the light caught in it -->
+        <g class="d-lamp">
+          <rect class="post" x="32.5" y="148" width="3" height="88" rx="1"/>
+          <path class="cap" d="M27 138 q7 -7 14 0z"/>
+          <circle class="d-globe" cx="34" cy="145" r="7"/>
+          <path class="swirl" d="M30 145 q4 -5 7 -1 t-3 4 t2 -5"/>
+        </g>
+        <!-- its gust, from the lamp to the portal -->
+        <g class="d-wind"><path d="M40 214 q36 -12 76 -24"/><path d="M38 226 q44 -6 80 -30"/><path d="M42 200 q34 -4 72 -12"/></g>
+        <!-- the light Dot reads by, spreading out to the signs -->
+        <circle class="d-ring" cx="90" cy="214" r="10"/>
+        <g class="d-figures"></g>
+        <!-- what Dot sees, behind Penny: only that there is something -->
+        <g class="d-behind"><rect x="-40" y="150" width="70" height="90"/><rect x="-40" y="176" width="90" height="4"/><rect x="-40" y="204" width="60" height="3"/></g>
+      </svg>
+      <button type="button" id="dot-lamp" class="dot-lamp" aria-label="The lamp" hidden></button>
+      <!-- inside the portal: nine panes, and Dot behind them -->
+      <div class="dot-inside" hidden>
+        <div class="dot-exit" aria-hidden="true"></div>
+        <div class="dot-cage">
+          <svg class="dot-caught" viewBox="5 30 56 52" aria-hidden="true"></svg>
+          <div id="dot-panes" class="dot-panes" role="group" aria-label="Nine panes, with someone caught behind them"></div>
+        </div>
+        <svg class="dot-small" viewBox="0 0 72 86" aria-hidden="true"></svg>
+      </div>
+      <button type="button" id="dot-fend" class="dot-fend" aria-label="Push Penny back" hidden></button>
+      <p id="dot-sub" class="dot-sub" aria-live="polite"></p>
+      <div class="dot-curtain" aria-hidden="true"></div>
+      <button type="button" id="dot-portal" class="portal last" aria-label="On, to a game of your own" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg></button>
+      <svg class="dot-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="dot-tear" x="-10%" y="-5%" width="120%" height="110%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0 0.06" numOctaves="1" seed="7" result="noise"/>
+          <feComponentTransfer in="noise" result="bands"><feFuncR type="discrete" tableValues="0.5 0.5 0.2 0.5 0.8 0.5 0.5 0.35"/><feFuncG type="linear" slope="0" intercept="0.5"/></feComponentTransfer>
+          <feDisplacementMap class="tear-shift" in="SourceGraphic" in2="bands" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </svg>
     </main>
   </template>
 

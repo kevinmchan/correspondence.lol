@@ -30,7 +30,7 @@
 // to you and says what Penny means, "You're part of an experiment.", as the
 // audio guide would, and the reading opens.
 //
-// Without Dot (who is met on the walk, a quarter of the way through) there is
+// Without Dot (who is found after the walk, a quarter of the way through) there is
 // nobody to say it: Penny tries, cannot, and rests. The tag can be pressed at
 // any time by anybody, and that opens the reading too; the telling waits for a
 // visit when Dot is there. How far the story has got is kept on the device
@@ -434,7 +434,7 @@ export function mount(root, life) {
   const label = root.querySelector('.gallery-label'); // the gallery's, on the plinth
   const [dashEl, sign, orders, bubble, ray, aloud] = [$('radio-dash'), $('dash-sign'), $('dash-says'), $('dot-says'), $('radio-ray'), $('radio-story')];
   const [cue, reticle] = [root.querySelector('.radio .cue'), root.querySelector('.radio .reticle')];
-  const withDot = hasDot(); // Dot is met on the walk: without it there is nobody to say what Penny means
+  const withDot = hasDot(); // Dot is found after the walk (penny/dot.js): without it there is nobody to say what Penny means
   const HOME = 0.2; // where Penny stands when nothing is going on
   const pal = callPal(life, { x: HOME, height: 'low', mood: 'calm', dot: withDot });
   const told = () => load(STORY_KEY) ?? null;

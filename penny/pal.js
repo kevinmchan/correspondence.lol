@@ -13,8 +13,9 @@
 // with how warm it is; and it hums. Where a screen asks for it, the feeling
 // goes further than Penny and colours the world it is looking at.
 //
-// Penny sets out alone. Dot, a stamp, is found a quarter of the way through
-// (penny/walk.js), and from then on stands tucked in beside Penny.
+// Penny sets out alone. Dot, a stamp, is found a quarter of the way through,
+// after the first places (penny/dot.js), and from then on stands tucked in
+// beside Penny.
 //
 // A screen that wants Penny asks with claim(). Penny goes back under the edge
 // when that screen has gone and no other has asked.

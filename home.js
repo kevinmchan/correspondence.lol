@@ -404,7 +404,7 @@ export function mount(root, life) {
   // Those moves are made without the usual sound, so the next thing heard is
   // Penny.
   const portal = $('portal');
-  const pal = callPal(life, { x: 0.7, height: 'peek', mood: 'calm', dot: hasDot() }); // it is alone until Dot is found, a quarter of the way through (penny/walk.js)
+  const pal = callPal(life, { x: 0.7, height: 'peek', mood: 'calm', dot: hasDot() }); // it is alone until Dot is found, a quarter of the way through (penny/dot.js)
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   const quiet = () => document.visibilityState !== 'visible' || Boolean(document.querySelector('dialog[open], #splash'));
   const installButton = () => root.querySelector('.install-banner [data-act="install"]');

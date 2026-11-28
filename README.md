@@ -13,7 +13,7 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
-| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
+| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), where Dot is found at `/?dot` (`dot.js`, with the panes Dot is caught behind in `panes.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
 | `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
@@ -77,7 +77,8 @@ Play goes on from where you are: the first time, that is the beginning too;
 after that, the furthest scene reached (the introduction, scene two or the
 walk, at the place it had got to; somebody left in scene one when it was in
 the story goes on from scene two). Once the first places have been
-walked, play is a board of your own, and the story is the portal's. How far
+walked, play goes on to where Dot is found; once Dot has been found, play is a
+board of your own, and the story is the portal's. How far
 the story has got is kept on the device (`penny/penny.js`: `reach()`,
 `playAt()`); seeing an earlier scene again does not lose the place. A tap on
 Penny on the home page goes through the portal with it.
@@ -532,15 +533,47 @@ underneath. With nothing known it waits for your finger, and now and then a
 loud post stirs of its own accord.
 
 One day passes over the five places: early light in the first, evening by the
-last. In the last post of the last place there is no sound. There is Dot, who
-looks out, map-small, and then crosses over to stand beside Penny. The portal
-that opens after that leads out to a real solo game, and Penny and Dot come
-through with you.
+last. Dot is not on the walk (the owner, 28 November 2026: "implied is remove
+Dot from the tutorial"): the last post of the last place is somebody's
+ordinary mail, and the portal that opens after it leads on to where Dot is
+found ("Where Dot is found", below).
 
 The places can be walked again afterwards, by going through the story again
 from the portal, now quieter.
-Dot is beside Penny from the start then, and is not found a second time: that
-last post is somebody's ordinary mail. Nothing already heard is lost.
+Once Dot has been found, Dot is beside Penny from the start, and the last
+portal leads out to a real solo game. Nothing already heard is lost.
+
+### Where Dot is found
+
+The first adventure after the first places (`/?dot`, `penny/dot.js`; the
+owner, 28 November 2026: what it means is in the story doc, "The first
+adventure after the tutorial"). Penny is "her" in it (the owner: "feels more
+natural to say her than it"). It is the film again, not the map: Penny and Dot
+are in the place, small, and Penny at life size (`pal.js`) stands aside.
+
+| Beat | What happens | What is asked of you |
+| --- | --- | --- |
+| The place | Penny comes into a dim, quiet place under a signboard she cannot read: each letter is a scrawl, the same scrawl for the same letter. A warble comes out of a broken portal under it; she starts, and creeps nearer. | Nothing, until the lamp is lit up to be pressed. Left alone, Penny glances at the lamp and at you, and the portal calls again. |
+| The lamp | It breaks open, and its gust blows Penny across and into the portal. The screen tears for a moment on the way in. | A tap on the lamp. |
+| Inside | Nine panes, corrupted, and Dot behind them, dim; now and then a muffled "help", heard through a wall and shown blurred. A tap turns a pane and the ones beside it (`panes.js`); it begins two taps from green, at the two corners. The way out above shakes harder the nearer the panes come to green. All green, they give way, Dot is out, and the two of them jump into the way out. | The panes. Left a while, or lost among them, the pane to tap next glows from behind; no tap can ever spoil it. |
+| Out | They are spat back out. Penny tells Dot everything at once, in hums nobody watching can follow; Dot answers, in words, as subtitles (a bell for each word, falling, as at the radio). Dot reads the sign: a light goes out from Dot, and the scrawl turns into the words, letter by letter. With Dot beside her, Penny can read. Dot says what the place was and what happened. | Nothing. |
+| The fight | Penny looks at the broken lamp, and at you, and comes at the glass, cross, bigger than the screen, bonking it softly. Dot: "Not cool…" and "…but thank you." | Three taps to push her back; any tap counts, at the glass or while she is coming back to it. |
+| The address | Penny shows Dot the smudge on her front and asks Dot to read it. Dot looks, then glances behind her: for a moment something dark and torn is there at the edge, and the scene goes to black. | Nothing. |
+
+In the dark, a portal on to a game of your own (`/postmarks/`), and Penny and
+Dot come through with you. Dot is found the moment the panes are green
+(`penny:dot:v1`), so somebody who leaves after that has Dot from then on; play
+goes on to `/?dot` once the places are walked and until Dot is found
+(`penny.js`, `playAt()`).
+
+Dot's lines and the words on the signs are drafts, in the fewest words, for
+the owner to rewrite; they are all in `LINES` and `SIGNS` at the top of
+`penny/dot.js`. Two readings there are not the owner's yet: green is the
+panes' solved state, and "Dot glimpses behind Dot" is Dot glancing behind
+Penny. A beat can be gone to directly (`&at=inside`, `out`, `fight`,
+`address`). The scene is the film, so it keeps to "How a place says it" in
+its own way: nothing is timed, nothing is counted, and the dark is shown at
+the edges, as the story doc's tone asks.
 
 ### Seeing the film again
 
@@ -633,8 +666,9 @@ November 2026): until the five places have been walked on this device, the
 button leads through the portal to the walk with Penny (`/?walk`, "Walking the
 map"), where the rules are shown one at a time, and goes on leading there, to
 the place that had been reached, whatever has been played already. The last of
-them opens onto a board, and from then on play is a board and the walk is the
-portal's, at the foot of the page. Only this button is turned: a game somebody
+them opens onto where Dot is found (`/?dot`), and play leads there until Dot
+has been found; from then on play is a board and the walk is the portal's, at
+the foot of the page. Only this button is turned: a game somebody
 shared, or one in a room, still opens as itself.
 
 **Air** (the owner, 27 November 2026: "give the Home Screen some more air. It's a

@@ -146,7 +146,7 @@ test('after any first post in the last place, the rest follow one at a time', ()
   }
 });
 
-test('what is in the posts: pieces of the sound in the middle places, and Dot at the quarter mark', () => {
+test('what is in the posts: pieces of the sound in the middle places, and no Dot on the walk', () => {
   const lasts = PLACES.map((place, i) => mailIn(i, place.posts.length - 1, place.posts.length));
   assert.ok(!lasts[0].friend && !lasts[0].dot, 'the first post of all is somebody else\'s');
   // a longer piece each time, each nearer than the last, and never all of it
@@ -154,16 +154,13 @@ test('what is in the posts: pieces of the sound in the middle places, and Dot at
   assert.ok(pieces.every((mail) => mail.friend));
   assert.deepEqual(pieces.map((mail) => mail.notes.length), [1, 2, 3]);
   assert.ok(pieces[0].far > pieces[1].far && pieces[1].far > pieces[2].far);
-  // Dot is in the last post of the last place, and nowhere before it
-  assert.ok(lasts[4].dot && !lasts[4].friend);
+  // Dot is found after the walk now (penny/dot.js): every other post is somebody's ordinary mail
+  assert.ok(!lasts[4].friend && lasts[4].notes.length > 0, 'the last place gives up no piece');
   PLACES.forEach((place, i) => {
     for (let order = 0; order < place.posts.length; order++) {
       const mail = mailIn(i, order, place.posts.length);
-      assert.equal(Boolean(mail.dot), i === 4 && order === place.posts.length - 1, `place ${i + 1}, post ${order + 1}`);
+      assert.ok(!mail.dot, `place ${i + 1}, post ${order + 1}: no Dot`);
       if (order < place.posts.length - 1) assert.ok(!mail.friend && mail.notes.length > 0, 'the earlier posts are other people\'s');
     }
   });
-  // and only once: with Dot already found, that post is somebody's ordinary mail
-  const again = mailIn(4, PLACES[4].posts.length - 1, PLACES[4].posts.length, true);
-  assert.ok(!again.dot && !again.friend && again.notes.length > 0);
 });

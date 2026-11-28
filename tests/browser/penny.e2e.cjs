@@ -3,8 +3,8 @@
 // The rules of the places are checked in tests/penny.test.js, which needs only
 // Node. This checks the part that only exists in a browser: that Penny is
 // where it should be and nowhere else, that the whole first quarter can be
-// walked from the home page to Dot, by touch and by keyboard and with reduced
-// motion, and that nothing throws on the way. It needs Playwright with
+// walked from the home page, by touch and by keyboard and with reduced motion,
+// that Dot can be found after it, and that nothing throws on the way. It needs Playwright with
 // Chromium; where that is not installed it says so and passes (unless
 // REQUIRE_BROWSER is set, as it is where pull requests are checked).
 //
@@ -496,7 +496,7 @@ async function main() {
       assert.notEqual((await pal()).height, 'gone', 'and Penny is at home again');
     }),
 
-    check('play: the story comes first for everybody, from its beginning the first time and then from wherever it was left, until the first places have been walked, whatever has been played already; then a board, and the portal always goes back to the beginning', { storage: { ...ACCOUNT, 'postmarks:howto-solo:v1': true, 'correspondence:energy:v1': { earned: 5, spent: 0, boards: [] } } }, async (page) => {
+    check('play: the story comes first for everybody, from its beginning the first time and then from wherever it was left, until the first places have been walked and Dot found, whatever has been played already; then a board, and the portal always goes back to the beginning', { storage: { ...ACCOUNT, 'postmarks:howto-solo:v1': true, 'correspondence:energy:v1': { earned: 5, spent: 0, boards: [] } } }, async (page) => {
       const store = (values) => page.evaluate((all) => { for (const [key, value] of Object.entries(all)) localStorage.setItem(key, JSON.stringify(value)); }, values);
       const home = async () => {
         await page.goto(`${origin}/`);
@@ -545,8 +545,17 @@ async function main() {
       await page.locator('#play').click();
       await page.waitForURL(/\?walk/);
       await page.waitForFunction(() => document.querySelectorAll('#walk-board .cell').length > 1);
-      // walked: a board
+      // walked: on to where Dot is found, and left there: still there
       await store({ 'penny:walked:v1': true });
+      await home();
+      assert.equal(await playGoes(), '/?dot', 'walked: on to where Dot is found');
+      await page.locator('#play').click();
+      await page.waitForURL(/\?dot/);
+      await page.waitForSelector('.dot-stage');
+      await home();
+      assert.equal(await playGoes(), '/?dot');
+      // Dot found: a board
+      await store({ 'penny:dot:v1': true });
       await home();
       await page.locator('#play').click();
       await page.waitForURL(/\/postmarks\/$/);
@@ -651,21 +660,20 @@ async function main() {
       await h.says('alarmed');
       await h.tap(2);
       await h.says('relieved');
-      assert.equal((await h.pal()).alone, true, 'still no Dot');
       for (const cell of [4, 13, 11]) await h.open(cell);
       await h.open(2);
       assert.equal(await h.board(), 'xxLxLxxxxxxLxLxx');
-      assert.equal((await h.pal()).alone, false, 'Dot is beside Penny');
-      assert.equal(await h.stored('penny:dot:v1'), true);
+      assert.equal((await h.pal()).alone, true, 'Dot is not on the walk: Dot is found after it');
+      assert.equal(await h.stored('penny:dot:v1'), null);
+      assert.ok(!(await h.feeling()).includes('stamp'));
       assert.equal(await h.stored('penny:sound:v1'), 3, 'the last place gives up no piece');
       assert.ok(await h.portalOpen());
       await sleep(800);
+      // and its portal leads on to where Dot is found
       await page.locator('#walk-portal').click({ force: true });
-      await page.waitForURL(/\/postmarks\//);
-      await sleep(900);
+      await page.waitForURL(/\?dot/);
+      await page.waitForSelector('.dot-stage');
       assert.equal(await h.stored('penny:walked:v1'), true);
-      assert.notEqual((await h.pal()).height, 'gone', 'Penny comes through into the game');
-      assert.equal((await h.pal()).alone, false, 'and Dot with it');
     }),
 
     check('the introduction: Penny hides behind the mailbox and looks out; comes up the street, shy of a touch; fills the glass, wider than the screen, its eyes on a finger; a portal opens behind it, it jumps back and then in; and the portal, which could not be pressed before, leads on; not a word', {}, async (page, h) => {
@@ -933,12 +941,86 @@ async function main() {
       }
     }),
 
-    check('reduced motion: the last place can be played, and Dot is found', { reducedMotion: 'reduce', storage: { 'penny:place:v1': 4 } }, async (page, h) => {
+    check('reduced motion: the last place can be played, and its portal leads to where Dot is found, which can be played to its end', { reducedMotion: 'reduce', storage: { 'penny:place:v1': 4 } }, async (page, h) => {
       await page.goto(`${origin}/?walk`);
       await sleep(1200);
       for (const cell of [4, 13, 11, 2]) await h.open(cell);
-      assert.equal((await h.pal()).alone, false);
+      assert.equal((await h.pal()).alone, true);
       assert.ok(await h.portalOpen());
+      await page.locator('#walk-portal').click({ force: true });
+      await page.waitForURL(/\?dot/);
+      await page.waitForSelector('#dot-lamp:not([hidden])', { timeout: 30000 });
+      await page.locator('#dot-lamp').click();
+      await page.waitForSelector('.pane', { state: 'visible', timeout: 10000 });
+      for (const cell of [0, 8]) await page.locator('.pane').nth(cell).click();
+      await page.waitForSelector('#dot-fend:not([hidden])', { timeout: 60000 });
+      for (let i = 0; i < 3; i++) {
+        await page.locator('#dot-fend').click();
+        await sleep(400);
+      }
+      await page.waitForSelector('#dot-portal:not([hidden])', { timeout: 30000 });
+      assert.equal(await h.stored('penny:dot:v1'), true);
+    }),
+
+    check('where Dot is found: signs Penny cannot read; a sound from the portal; the lamp blows her in; Dot heard, muffled, behind nine panes, and freed on green; spat back out, Dot answers Penny in subtitles and reads the sign, and the words come clear; Penny comes at the glass and is pushed off; she asks Dot to read her address, and Dot glances behind her; and the portal on leads to a game, with Dot', { storage: { 'penny:walked:v1': true, 'penny:place:v1': 4, 'penny:sound:v1': 3 } }, async (page, h) => {
+      const said = (text, timeout = 30000) => page.waitForFunction((want) => document.querySelector('#dot-said')?.textContent.includes(want), text, { timeout });
+      const sub = (text, timeout = 30000) => page.waitForFunction((want) => document.querySelector('#dot-sub')?.textContent.includes(want), text, { timeout });
+      const shown = (selector) => page.evaluate((s) => [...document.querySelectorAll(s)].map((el) => Number(getComputedStyle(el).opacity)), selector);
+      await page.goto(`${origin}/?dot`);
+      await said('letters she cannot read');
+      assert.ok((await shown('.d-sign .letter')).every((o) => o === 0), 'no word of the signs can be read');
+      assert.ok((await shown('.d-sign .scrawl')).every((o) => o > 0.5), 'only their scrawl');
+      await said('A sound comes out of the portal');
+      // the lamp: and nothing hurries anyone to it
+      await page.waitForSelector('#dot-lamp:not([hidden])', { timeout: 20000 });
+      await sleep(1500);
+      assert.equal(await page.evaluate(() => document.querySelector('.dot').dataset.beat), 'lamp', 'it waits for the lamp');
+      await page.locator('#dot-lamp').click();
+      await said('blows Penny into the portal');
+      // inside: nine panes, and a muffled voice behind them
+      await page.waitForSelector('.pane', { state: 'visible', timeout: 10000 });
+      assert.equal(await page.locator('.pane').count(), 9);
+      await sub('help', 15000);
+      assert.equal(await page.evaluate(() => document.querySelector('#dot-sub').classList.contains('muffled')), true);
+      assert.equal(await h.stored('penny:dot:v1'), null);
+      // a wrong tap spoils nothing; then the two corners
+      await page.locator('.pane').nth(4).click();
+      await page.locator('.pane').nth(4).click();
+      await page.locator('.pane').nth(0).click();
+      assert.equal(await page.locator('.pane.green').count(), 6);
+      await page.locator('.pane').nth(8).click();
+      await said('Dot is free');
+      assert.equal(await page.locator('.pane.green').count(), 9);
+      assert.equal(await h.stored('penny:dot:v1'), true, 'Dot found');
+      // out: Penny hums; Dot answers in words
+      await said('spits them both out', 20000);
+      await said('in hums');
+      await sub('Slow down.');
+      await sub('Blown in?');
+      // Dot reads, and the words come clear for Penny
+      await said('Dot reads the sign');
+      await page.waitForFunction(() => [...document.querySelectorAll('.d-sign .letter')].every((el) => Number(getComputedStyle(el).opacity) === 1), null, { timeout: 8000 });
+      await sub('It says: The Crossing.');
+      // the fight
+      await page.waitForSelector('#dot-fend:not([hidden])', { timeout: 30000 });
+      await said('Push her back');
+      for (let i = 0; i < 3; i++) {
+        await sleep(700);
+        await page.locator('#dot-fend').click();
+      }
+      await page.waitForSelector('#dot-fend', { state: 'hidden', timeout: 10000 });
+      await sub('Not cool…');
+      await sub('…but thank you.');
+      // the address
+      await said('asks Dot to read it');
+      await sub('Your address…');
+      await said('Dot glances behind Penny');
+      await page.waitForSelector('#dot-portal:not([hidden])', { timeout: 15000 });
+      await page.locator('#dot-portal').click({ force: true }); // (it breathes, so it is never still)
+      await page.waitForURL(/\/postmarks\//);
+      await sleep(900);
+      assert.notEqual((await h.pal()).height, 'gone', 'Penny comes through into the game');
+      assert.equal((await h.pal()).alone, false, 'and Dot with her');
     }),
 
     check('keyboard only: a place can be finished and left', { storage: { 'penny:place:v1': 1 } }, async (page, h) => {

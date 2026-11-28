@@ -55,9 +55,11 @@
 // a moment longer than it lasts. One day passes over the five places, early
 // in the first and evening by the last, and it only goes one way.
 //
-// The last post of the last place has no sound in it. It has Dot. (The
-// places can be walked again, and then Dot is there from the start and that
-// post is somebody's ordinary mail: Dot is found once.)
+// Dot is not on the walk (the owner, 28 November 2026: "implied is remove Dot
+// from the tutorial"). The portal out of the last place leads to where Dot is
+// found, the first adventure after these places (penny/dot.js); once Dot has
+// been found, Dot is beside Penny here from the start, and that portal leads
+// to a board.
 
 import { audio, isMuted, play as sfx, noise } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
@@ -66,7 +68,7 @@ import { claim } from './pal.js';
 import { heard, murmur, playMail, remembered, soundSoFar } from './mail.js';
 import {
   ALARM, ASK, FAR, GASP, HELLO, LET_GO, LONGING, MM, NEAR, NO_NO, OOPS, RELIEF, SAG, THIS_WAY, TRILL, WONDER, YES,
-  hasDot, hasWalked, placeReached, reach, setDot, setPlaceReached, setWalked,
+  hasDot, hasWalked, placeReached, reach, setPlaceReached, setWalked,
 } from './penny.js';
 
 const ENVELOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg>';
@@ -534,43 +536,6 @@ export function mount(root, life) {
   }
   let wondered = false;
 
-  // The last post of the last of these places has no sound in it. It has Dot:
-  // a stamp, map-small, who looks out, and then comes across to stand beside
-  // it. This is the quarter of the way: from here on it is not alone.
-  async function findDot(cell) {
-    rise(11000); // (up before Dot's place on the map is measured from where Penny stands, not during)
-    pal.mood('holding').look(tile(cell));
-    await wait(420);
-    pal.mood('listening');
-    say('Penny listens. Nothing comes out');
-    await wait(1300);
-    pal.mood('curious').look(tile(cell));
-    await wait(500);
-    const arriving = pal.arrive(tile(cell).getBoundingClientRect(), 1500);
-    ring(cell, false);
-    pal.mood('surprised').gesture('start');
-    say('There is someone in this one: a stamp, looking out');
-    life.setTimeout(() => { sfx('squeak'); pal.gesture('hop', 'dot'); }, 350);
-    life.setTimeout(() => { sfx('squeak'); pal.gesture('hop', 'dot'); }, 1000);
-    await arriving;
-    if (life.over) return;
-    setDot();
-    sfx('squeak');
-    pal.gesture('hop', 'dot').look(pal.dot).look(pal.penny, 'dot');
-    await wait(700);
-    // and it is beside itself
-    pal.mood('thrilled').gesture('jump').hearts(3);
-    say('Penny has found a friend');
-    pal.sing(TRILL, 1);
-    await wait(650);
-    pal.gesture('jump', 'dot').hearts(1, 'dot');
-    await wait(800);
-    pal.gesture('jump');
-    await pal.sing(TRILL, 1);
-    pal.mood('glad').look(null).look(null, 'dot');
-    await wait(500);
-  }
-
   // Opening a square. Should anything in the long business that follows go
   // wrong, the map is not left waiting for ever: it is handed back, and if
   // that was the last post the way on still opens.
@@ -698,48 +663,44 @@ export function mount(root, life) {
     // And what was inside it. Every time, this could be the one: it can
     // hardly bear it. Then it holds still to listen.
     await wait(Math.max(900, Math.min(at + 250, 1700)));
-    const mail = mailIn(index, found.length - 1, place.posts.length, hasDot()); // (Dot is only there to be found once)
-    if (mail.dot) {
-      await findDot(cell);
+    const mail = mailIn(index, found.length - 1, place.posts.length);
+    pal.mood('holding').look(tile(cell));
+    await wait(420);
+    pal.mood('listening');
+    say('Penny listens to what was inside');
+    await playMail(life, mail, () => ring(cell, mail.friend));
+    if (life.over) return;
+    if (mail.friend) {
+      // That is part of the sound. Penny knows it at once, and it goes
+      // through Penny like light; Penny hums it back.
+      heard(mail);
+      showTrail();
+      pal.mood('surprised').gesture('start');
+      await wait(260);
+      rise(5200);
+      pal.mood('thrilled').look(null).gesture('jump').hearts(3);
+      say('It is part of the sound it is looking for');
+      await wait(280);
+      await pal.sing(mail.echo, 1);
+      // And then it is over, as everything it hears is. It holds on to
+      // it a moment longer than it lasts, and looks a long way up the map.
+      pal.mood('listening').glow(0.9).glow(0.2, 1300);
+      await wait(1100);
+      pal.mood('hopeful').look({ x: window.innerWidth / 2, y: 0 });
+      await pal.sing(LONGING, 0.55);
     } else {
-      pal.mood('holding').look(tile(cell));
+      // Somebody else's. A post found is a good thing, and Penny is glad
+      // of it with you: that comes first and it is the larger part. That it
+      // was not the sound Penny is after is one breath, a glance up the map,
+      // and gone. (Nobody watching knows yet what Penny is looking for; a
+      // Penny that slumped at every find would only seem sad that you had
+      // done well.)
+      pal.mood('curious').look({ x: window.innerWidth / 2, y: 0 });
+      hum(LET_GO, 0.3, 'not it');
+      say('Someone else’s post');
       await wait(420);
-      pal.mood('listening');
-      say('Penny listens to what was inside');
-      await playMail(life, mail, () => ring(cell, mail.friend));
-      if (life.over) return;
-      if (mail.friend) {
-        // That is part of the sound. Penny knows it at once, and it goes
-        // through Penny like light; Penny hums it back.
-        heard(mail);
-        showTrail();
-        pal.mood('surprised').gesture('start');
-        await wait(260);
-        rise(5200);
-        pal.mood('thrilled').look(null).gesture('jump').hearts(3);
-        say('It is part of the sound it is looking for');
-        await wait(280);
-        await pal.sing(mail.echo, 1);
-        // And then it is over, as everything it hears is. It holds on to
-        // it a moment longer than it lasts, and looks a long way up the map.
-        pal.mood('listening').glow(0.9).glow(0.2, 1300);
-        await wait(1100);
-        pal.mood('hopeful').look({ x: window.innerWidth / 2, y: 0 });
-        await pal.sing(LONGING, 0.55);
-      } else {
-        // Somebody else's. A post found is a good thing, and Penny is glad
-        // of it with you: that comes first and it is the larger part. That it
-        // was not the sound Penny is after is one breath, a glance up the map,
-        // and gone. (Nobody watching knows yet what Penny is looking for; a
-        // Penny that slumped at every find would only seem sad that you had
-        // done well.)
-        pal.mood('curious').look({ x: window.innerWidth / 2, y: 0 });
-        hum(LET_GO, 0.3, 'not it');
-        say('Someone else’s post');
-        await wait(420);
-        pal.mood('glad').look(tile(cell)).gesture(done ? 'jump' : 'hop');
-        pal.sing(done ? TRILL : YES, 0.8); // (not waited for: the map is yours again at once)
-      }
+      pal.mood('glad').look(tile(cell)).gesture(done ? 'jump' : 'hop');
+      pal.sing(done ? TRILL : YES, 0.8); // (not waited for: the map is yours again at once)
     }
     if (life.over) return;
     setBusy(false);
@@ -1150,7 +1111,7 @@ export function mount(root, life) {
     if (busy || portal.hidden || main.classList.contains('through')) return; // (busy: the sound so far is being played back)
     if (index === PLACES.length - 1) {
       setWalked();
-      go('/postmarks/');
+      go(hasDot() ? '/postmarks/' : '/?dot'); // (on to where Dot is found, the first time: penny/dot.js)
       return;
     }
     // the map rushes up through the portal, and settles, from high above, on the next place

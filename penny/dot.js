@@ -1,0 +1,772 @@
+// Where Dot is found (/?dot): the first adventure after the first places.
+//
+// The owner's scene (28 November 2026; the story doc, "The first adventure
+// after the tutorial"), beat by beat:
+//
+//   The place. Penny comes into somewhere eerie, under signs she cannot read.
+//     A sound comes out of a corrupted portal under the biggest of them.
+//   The lamp. You tap the lamp. It breaks open, and its gust blows Penny into
+//     the portal.
+//   Inside. A small game: nine panes, and Dot behind them, heard asking for
+//     help, muffled. A tap turns a pane and those beside it; all green, and
+//     Dot is free (penny/panes.js). The way out opens, more unstable the
+//     nearer they come, and the two of them jump in.
+//   Out. They are spat back out. Penny tells Dot everything, in hums no one
+//     else can follow; Dot answers, in words, as subtitles. Dot reads the
+//     sign and says what happened, and as Dot reads, the words come out of
+//     the scrawl, lit from Dot: with Dot beside her, Penny can read.
+//   The fight. Penny remembers who tapped the lamp. She comes at the glass,
+//     and you tap to push her off. Dot: "Not cool..." and "...but thank you."
+//   The address. Penny asks Dot to read her address. Dot looks, and glances
+//     behind Penny. The scene ends there.
+//
+// Then, in the dark, a portal on to a game of your own, with the two of them.
+//
+// Penny is "her" here (the owner, same day: "feels more natural to say her
+// than it"). Penny never speaks: she hums, and nobody watching can follow it.
+// Dot's words, and the signs', are drafts, in the fewest words, for the owner
+// to rewrite. So are two readings the owner has not settled: green is the
+// panes' solved state, and "Dot glimpses behind Dot" is Dot glancing behind
+// Penny.
+//
+// A beat can be gone to directly (`&at=inside`, `out`, `fight`, `address`).
+
+import { audio, isMuted, noise, play as sfx, tone } from '/postmarks/sound.js';
+import { go } from '/shared/nav.js';
+import { SIDE, allGreen, greens, start as firstPanes, tap as turn, turnedBy, wayToGreen } from './panes.js';
+import { ALARM, ASK, HELLO, LET_GO, NO_NO, OOPS, PLEASE, SAG, TRILL, WONDER, createVoice, reach, setDot } from './penny.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+// Penny, as she is drawn everywhere else (penny/pal.js), with two small brows
+// for when she is cross, and the smudge of her address. Her feet are at 0 0.
+const PENNY = `
+  <ellipse class="shade" cx="90" cy="78.4" rx="27" ry="3"/>
+  <g class="act"><g class="idle">
+    <path class="foot" d="M76 76.6 q4 -4 8 0z"/><path class="foot" d="M96 76.6 q4 -4 8 0z"/>
+    <rect class="paper" x="60" y="32" width="60" height="42" rx="5"/>
+    <path class="flap" d="M61.5 34 L90 55 L118.5 34"/>
+    <path class="smudge" d="M99 69 q3 -1.4 6 0 t6 0"/>
+    <circle class="warmth" cx="90" cy="54.5" r="9.5"/><circle class="seal" cx="90" cy="54.5" r="4.6"/>
+    <circle class="cheek" cx="71" cy="62.6" r="3.4"/><circle class="cheek" cx="109" cy="62.6" r="3.4"/>
+    <g class="brows"><path d="M74 52.6 l7.4 2.4"/><path d="M106 52.6 l-7.4 2.4"/></g>
+    <g class="eyes">
+      <g class="eye"><ellipse class="ball" cx="78" cy="58.6" rx="2.4" ry="3"/><circle class="shine" cx="78.9" cy="57.3" r="0.8"/><path class="arc" d="M75.3 59.8 q2.7 -3.6 5.4 0"/></g>
+      <g class="eye"><ellipse class="ball" cx="102" cy="58.6" rx="2.4" ry="3"/><circle class="shine" cx="102.9" cy="57.3" r="0.8"/><path class="arc" d="M99.3 59.8 q2.7 -3.6 5.4 0"/></g>
+    </g>
+    <path class="mouth m-smile" d="M86.5 65.6 q3.5 3 7 0"/>
+    <path class="mouth m-grin" d="M85.6 64.9 q4.4 5.4 8.8 0 z"/>
+    <path class="mouth m-flat" d="M87.2 66.5 h5.6"/>
+    <path class="mouth m-frown" d="M87 67.5 q3 -2.4 6 0"/>
+    <path class="mouth m-wavy" d="M86.2 66.7 q1.9 -1.9 3.8 0 t3.8 0"/>
+    <circle class="mouth m-o" cx="90" cy="66.5" r="1.7"/>
+  </g></g>`;
+const PENNY_FEET = 'translate(-90 -78.4)';
+
+// Dot, a stamp, as drawn beside Penny everywhere (penny/pal.js), with a light
+// behind for when Dot reads. Its feet are at 0 0.
+const DOT = `
+  <circle class="halo" cx="33" cy="60" r="26"/>
+  <ellipse class="shade" cx="33" cy="78.6" rx="15" ry="2.6"/>
+  <g class="act"><g class="idle">
+    <rect class="stamp" x="17" y="43" width="32" height="34" rx="3"/>
+    <rect class="perf" x="17" y="43" width="32" height="34" rx="3"/>
+    <rect class="frame" x="22.5" y="48.5" width="21" height="23" rx="1.5"/>
+    <g class="eyes"><circle cx="28" cy="58" r="1.9"/><circle cx="38" cy="58" r="1.9"/></g>
+    <path class="mouth m-smile" d="M30 63.5 q3 2.6 6 0"/>
+    <path class="mouth m-wavy" d="M29.6 64.4 q1.6 -1.6 3.2 0 t3.2 0"/>
+    <circle class="mouth m-o" cx="33" cy="64.4" r="1.5"/>
+  </g></g>`;
+const DOT_FEET = 'translate(-33 -78.6)';
+
+// Where things stand, in the scene's units (from 20 to 180 across, every bit of which
+// is on every phone; 300 down, the ground at 236).
+const GROUND = 236;
+const HOME = { penny: { x: 60, y: GROUND, s: 0.62 }, dot: { x: 91, y: GROUND, s: 0.82 } };
+const PORTAL = { x: 120, y: 190 };
+
+// What the signs say. (Drafts: the owner's to write.)
+const SIGNS = {
+  big: { words: 'THE CROSSING', x: 63, y: 107, w: 108, size: 9 },
+  small: { words: 'KEEP CLEAR', x: 125, y: 134.6, w: 34, size: 5 },
+};
+// What Dot says (drafts, in the fewest words), and what the screen reader is told of what is shown.
+const LINES = {
+  slowly: 'Slow down.',
+  blown: 'Blown in? By them?',
+  out: 'Well. They got me out.',
+  reads: 'It says: The Crossing.',
+  was: 'Letters cross here. To everywhere.',
+  then: 'Then something got into it.',
+  me: 'It swallowed me.',
+  notCool: 'Not cool…',
+  thanks: '…but thank you.',
+  address: 'Your address…',
+};
+
+// A letter nobody can read: a scrawl the size of a letter, the same for the same letter.
+const SCRAWLS = [
+  (w, h) => `M0 ${h} L${w * 0.5} 0 L${w} ${h * 0.6}`,
+  (w, h) => `M${w * 0.1} ${h * 0.2} Q${w} 0 ${w * 0.5} ${h * 0.5} T${w * 0.3} ${h}`,
+  (w, h) => `M0 ${h * 0.5} H${w} M${w * 0.5} 0 V${h}`,
+  (w, h) => `M${w} 0 L0 ${h * 0.4} L${w} ${h * 0.8} L${w * 0.2} ${h}`,
+  (w, h) => `M${w * 0.5} ${h} V${h * 0.3} M${w * 0.15} ${h * 0.15} Q${w * 0.5} ${h * 0.5} ${w * 0.85} ${h * 0.15}`,
+  (w, h) => `M0 0 Q${w * 0.5} ${h * 1.3} ${w} 0 M${w * 0.2} ${h} H${w * 0.8}`,
+  (w, h) => `M${w * 0.8} ${h * 0.1} A${w * 0.4} ${h * 0.4} 0 1 0 ${w * 0.8} ${h * 0.8} L${w} ${h}`,
+  (w, h) => `M0 ${h} L${w * 0.3} ${h * 0.2} L${w * 0.6} ${h * 0.8} L${w} 0`,
+];
+const scrawl = (letter, w, h) => SCRAWLS[(letter.charCodeAt(0) * 7) % SCRAWLS.length](w, h);
+
+export function mount(root, life) {
+  document.title = 'correspondence.lol';
+  reach('dot'); // (where play goes on from: penny/penny.js)
+  const $ = (id) => root.querySelector(`#${id}`);
+  const main = root.querySelector('.dot');
+  const stage = root.querySelector('.dot-stage');
+  const portal = stage.querySelector('.d-portal');
+  const tear = root.querySelector('#dot-tear .tear-shift');
+  const lampButton = $('dot-lamp');
+  const lamp = stage.querySelector('.d-lamp');
+  const inside = root.querySelector('.dot-inside');
+  const panes = $('dot-panes');
+  const exit = root.querySelector('.dot-exit');
+  const caught = root.querySelector('.dot-caught');
+  const small = root.querySelector('.dot-small');
+  const fend = $('dot-fend');
+  const onward = $('dot-portal');
+  const sub = $('dot-sub');
+  const said = $('dot-said');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const query = new URLSearchParams(location.search);
+  const from = ['inside', 'out', 'fight', 'address'].includes(query.get('at')) ? query.get('at') : 'place';
+
+  // --- The two of them, drawn ------------------------------------------------------
+  const figure = (art, feet, kind) => {
+    const g = document.createElementNS(SVG, 'g');
+    g.setAttribute('class', `d-${kind}`);
+    g.innerHTML = `<g transform="${feet}">${art}</g>`;
+    return g;
+  };
+  const penny = figure(PENNY, PENNY_FEET, 'penny');
+  const dot = figure(DOT, DOT_FEET, 'dot');
+  stage.querySelector('.d-figures').append(dot, penny);
+  // (and small, inside the portal: Penny by the panes, Dot behind them)
+  small.innerHTML = `<g class="d-penny" transform="translate(36 82)"><g transform="${PENNY_FEET}">${PENNY}</g></g>`;
+  caught.innerHTML = DOT;
+
+  const seal = penny.querySelector('.seal');
+  const voice = createVoice(life, {
+    alone: true,
+    onNote(pitch, dur) {
+      for (const one of [seal, small.querySelector('.seal')]) {
+        one.style.setProperty('--d', `${Math.max(260, dur * 1000)}ms`);
+        one.classList.remove('sound');
+        void one.getBoundingClientRect();
+        one.classList.add('sound');
+      }
+    },
+  });
+  const hum = (phrase, level = 0.8) => voice.sing(phrase, level);
+
+  // Where one of them stands, and how big: nearer is bigger and lower, and only by moving.
+  const at = { penny: { ...HOME.penny }, dot: { ...HOME.dot } };
+  const who = (name) => (name === 'dot' ? dot : penny);
+  function place(name, to, ms = 0) {
+    Object.assign(at[name], to);
+    const { x, y, s } = at[name];
+    const el = who(name);
+    el.style.transition = ms && !still ? `transform ${ms}ms cubic-bezier(0.4, 0, 0.3, 1)` : 'none';
+    el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  }
+  // A face: eyes (open, happy, closed, big), a mouth, and whether she is cross.
+  function face(name, { eyes = 'open', mouth = 'smile', cross = false } = {}) {
+    for (const el of name === 'penny' ? [penny, small.querySelector('.d-penny')] : [dot, caught]) {
+      el.dataset.eyes = eyes;
+      el.dataset.mouth = mouth;
+      el.classList.toggle('cross', cross);
+    }
+  }
+  const look = (name, dx = 0, dy = 0) => {
+    for (const el of name === 'penny' ? [penny, small] : [dot, caught]) {
+      const eyes = el.querySelector('.eyes');
+      if (eyes) eyes.style.translate = `${dx}px ${dy}px`;
+    }
+  };
+  // One movement, of Penny's or Dot's.
+  function act(name, move, el = who(name)) {
+    const body = el.querySelector('.act');
+    body.classList.remove('hop', 'shake', 'nod', 'start', 'spin', 'bonk', 'flinch', 'jump');
+    void body.getBoundingClientRect();
+    body.classList.add(move);
+  }
+
+  // --- Words: what the screen reader is told, and Dot's, as subtitles ----------------
+  const tell = (words) => { if (said.textContent !== words) said.textContent = words; };
+  class Left extends Error {}
+  const rest = (ms) => new Promise((done, stop) => {
+    if (life.over) { stop(new Left()); return; }
+    life.setTimeout(done, still ? Math.min(ms, 80) : ms);
+    life.onEnd(() => stop(new Left()));
+  });
+  const sounding = () => Boolean(audio()) && !isMuted();
+  const BELLS = [783.99, 659.25, 523.25, 587.33]; // a bell for each word, falling: a thing said comes down
+  // Dot says a line, a word at a time; it stays up until the next.
+  async function says(line, { muffled = false } = {}) {
+    sub.classList.toggle('muffled', muffled);
+    const words = line.split(' ');
+    sub.innerHTML = `<span class="sr-only">${muffled ? 'A muffled voice' : 'Dot'}: </span>${words.map((word) => `<span>${word}</span>`).join(' ')}`;
+    const spans = [...sub.querySelectorAll('span:not(.sr-only)')];
+    if (!muffled && beat !== 'inside') act('dot', 'nod');
+    for (const [i, span] of spans.entries()) {
+      span.classList.add('said');
+      if (!muffled && sounding()) tone({ freq: BELLS[i % BELLS.length], dur: 0.2, type: 'sine', gain: 0.08 });
+      await rest(200 + words[i].length * 30);
+    }
+    await rest(muffled ? 1400 : 900);
+  }
+  const hush = () => { sub.innerHTML = ''; };
+
+  // --- Sounds of the place --------------------------------------------------------------
+  // A low wind under everything, that never quite settles.
+  function drone() {
+    const live = audio();
+    if (!live || isMuted()) return;
+    const { ctx, mix } = live;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.0001;
+    bus.gain.setTargetAtTime(0.06, ctx.currentTime, 1.6);
+    bus.connect(mix);
+    const soft = ctx.createBiquadFilter();
+    soft.type = 'lowpass';
+    soft.frequency.value = 360;
+    soft.connect(bus);
+    const parts = [[55, 'sine', 1, 0], [82.4, 'sine', 0.55, 6], [110.6, 'triangle', 0.16, -9]].map(([freq, type, level, cents]) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = freq;
+      osc.detune.value = cents;
+      const amp = ctx.createGain();
+      amp.gain.value = level;
+      osc.connect(amp).connect(soft);
+      osc.start();
+      return osc;
+    });
+    const sway = ctx.createOscillator();
+    sway.frequency.value = 0.08;
+    const depth = ctx.createGain();
+    depth.gain.value = 150;
+    sway.connect(depth).connect(soft.frequency);
+    sway.start();
+    life.onEnd(() => {
+      bus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3);
+      for (const osc of [...parts, sway]) osc.stop(ctx.currentTime + 1.5);
+    });
+  }
+  // Something heard through a wall: everything over its low notes is gone.
+  function through(cutoff = 560) {
+    const { ctx, mix } = audio();
+    const wall = ctx.createBiquadFilter();
+    wall.type = 'lowpass';
+    wall.frequency.value = cutoff;
+    wall.connect(mix);
+    return wall;
+  }
+  // The sound out of the portal: a warble, and a crackle round it.
+  function fromPortal() {
+    if (!sounding()) return;
+    const wall = through(700);
+    tone({ freq: 330, to: 290, dur: 0.55, type: 'triangle', gain: 0.14, into: wall });
+    tone({ at: 0.6, freq: 250, to: 300, dur: 0.7, type: 'triangle', gain: 0.12, into: wall });
+    noise({ at: 0.1, dur: 0.9, from: 2400, to: 1200, q: 3, gain: 0.025 });
+  }
+  // Dot, behind the panes: "help", muffled.
+  function help() {
+    if (!sounding()) return;
+    const wall = through(520);
+    tone({ freq: 640, to: 590, dur: 0.2, type: 'triangle', gain: 0.16, into: wall });
+    tone({ at: 0.26, freq: 540, to: 440, dur: 0.42, type: 'triangle', gain: 0.16, into: wall });
+    noise({ dur: 0.7, from: 320, to: 220, q: 0.8, gain: 0.05, into: wall });
+  }
+  const gust = () => { if (sounding()) { noise({ dur: 1.7, from: 240, to: 2000, q: 0.6, gain: 0.14 }); noise({ at: 0.3, dur: 1.2, from: 600, to: 3200, q: 0.9, gain: 0.07 }); } };
+  const thud = () => { if (sounding()) { noise({ dur: 0.26, from: 220, to: 90, q: 1, gain: 0.26 }); tone({ freq: 120, to: 70, dur: 0.2, gain: 0.18 }); } };
+  const bonk = () => { if (sounding()) { noise({ dur: 0.16, from: 300, to: 140, q: 1.2, gain: 0.18 }); tone({ freq: 150, to: 95, dur: 0.14, gain: 0.16 }); } };
+  const crackle = (level = 1) => { if (sounding()) noise({ dur: 0.35, from: 3200, to: 900, q: 4, gain: 0.03 * level }); };
+
+  // --- The portal, and how unstable it is ------------------------------------------
+  // Unstable is 0 (as it is) to 1 (coming apart). It tears the picture of it
+  // a little, and more, now and then; the panes make it worse.
+  let unstable = 0.25;
+  const setUnstable = (to) => {
+    unstable = to;
+    main.style.setProperty('--unstable', to);
+  };
+  setUnstable(0.25);
+  if (!still) {
+    life.setInterval(() => {
+      const jolt = Math.random() < 0.18 + unstable * 0.5 ? 1 : 0.25;
+      tear.setAttribute('scale', String(Math.round((8 + unstable * 40) * jolt * Math.random())));
+    }, 140);
+  }
+  // The whole screen, torn for a moment: a way in or out of the portal.
+  async function torn(ms = 520) {
+    main.classList.add('tearing');
+    crackle(1.4);
+    await rest(ms);
+    main.classList.remove('tearing');
+  }
+
+  // --- The signs -------------------------------------------------------------------
+  // Each letter twice: as it is, and as a scrawl over it. Until Dot reads them,
+  // only the scrawl shows; then, a letter at a time, the words come through.
+  for (const [name, sign] of Object.entries(SIGNS)) {
+    const g = stage.querySelector(`.d-sign-${name} .words`);
+    const letters = [...sign.words];
+    const pitch = sign.w / letters.length;
+    letters.forEach((letter, i) => {
+      if (letter === ' ') return;
+      const x = sign.x + pitch * (i + 0.5);
+      const text = document.createElementNS(SVG, 'text');
+      text.setAttribute('class', 'letter');
+      text.setAttribute('x', x);
+      text.setAttribute('y', sign.y);
+      text.style.setProperty('--i', i);
+      text.textContent = letter;
+      const mark = document.createElementNS(SVG, 'path');
+      mark.setAttribute('class', 'scrawl');
+      const [w, h] = [sign.size * 0.6, sign.size * 0.75];
+      mark.setAttribute('d', scrawl(letter, w, h));
+      mark.setAttribute('transform', `translate(${x - w / 2} ${sign.y - h})`);
+      mark.style.setProperty('--i', i);
+      g.append(mark, text);
+    });
+  }
+
+  // --- The lamp, and the button over it --------------------------------------------
+  function fit() {
+    const globe = stage.querySelector('.d-globe').getBoundingClientRect();
+    const frame = main.getBoundingClientRect();
+    const side = Math.max(48, globe.width * 1.6);
+    lampButton.style.width = `${side}px`;
+    lampButton.style.height = `${side}px`;
+    lampButton.style.left = `${globe.left - frame.left + globe.width / 2 - side / 2}px`;
+    lampButton.style.top = `${globe.top - frame.top + globe.height / 2 - side / 2}px`;
+  }
+  life.on(window, 'resize', fit);
+
+  // --- The beats -------------------------------------------------------------------
+  let beat = from;
+  const setBeat = (name) => { beat = name; main.dataset.beat = name; };
+
+  // The place: eerie, signs she cannot read, and a sound out of the portal.
+  async function arriving() {
+    setBeat('place');
+    place('penny', { x: -10, y: GROUND, s: 0.62 });
+    face('penny', { mouth: 'o' });
+    await rest(400);
+    tell('Penny comes into a strange, quiet place. The signs are in letters she cannot read');
+    place('penny', { x: 48 }, 1100);
+    act('penny', 'hop');
+    await rest(1200);
+    // the big sign: she looks up at it, and cannot read it
+    look('penny', 1, -2.4);
+    face('penny', { mouth: 'wavy' });
+    await rest(900);
+    hum(ASK, 0.55);
+    act('penny', 'shake');
+    await rest(1400);
+    look('penny', -1.2, -1);
+    face('penny', { eyes: 'big', mouth: 'wavy' });
+    await rest(1100);
+    // and out of the portal, a sound
+    fromPortal();
+    portal.classList.add('calling');
+    tell('A sound comes out of the portal under the sign');
+    act('penny', 'start');
+    face('penny', { eyes: 'big', mouth: 'o' });
+    look('penny', 2, 0);
+    await rest(1500);
+    portal.classList.remove('calling');
+    place('penny', { x: 62 }, 1300);
+    face('penny', { mouth: 'wavy' });
+    await rest(1500);
+    fromPortal();
+    portal.classList.add('calling');
+    act('penny', 'start');
+    await rest(1200);
+    portal.classList.remove('calling');
+    hum(ASK, 0.45);
+    // the lamp: it can be pressed now
+    lamp.classList.add('ready');
+    lampButton.hidden = false;
+    fit();
+    setBeat('lamp');
+    tell('Beside Penny, an old lamp, full of a swirl of light');
+  }
+  // Left waiting at the lamp: Penny glances at it, and at you; the portal calls.
+  let alone = 0;
+  life.on(window, 'pointerdown', () => { alone = 0; });
+  life.setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    alone += 1;
+    if (beat === 'lamp' && alone % 8 === 5) {
+      look('penny', -2.4, -1.4);
+      lamp.classList.remove('called');
+      void lamp.getBoundingClientRect();
+      lamp.classList.add('called');
+      life.setTimeout(() => look('penny', 0, 1.2), 1200);
+      life.setTimeout(() => { if (beat === 'lamp') { fromPortal(); look('penny', 2, 0); } }, 3000);
+    }
+  }, 1000);
+
+  // The gust: out of the lamp, and Penny with it, into the portal.
+  async function blown() {
+    setBeat('gust');
+    lampButton.hidden = true;
+    lamp.classList.add('broken');
+    stage.classList.add('windy');
+    gust();
+    tell('The lamp breaks open. A gust blows Penny into the portal');
+    face('penny', { eyes: 'big', mouth: 'o' });
+    act('penny', 'start');
+    hum(ALARM, 0.9);
+    await rest(500);
+    place('penny', { x: 82, y: GROUND - 6 }, 700);
+    await rest(700);
+    act('penny', 'spin');
+    place('penny', { x: PORTAL.x, y: PORTAL.y + 12, s: 0.08 }, 800);
+    await rest(820);
+    penny.classList.add('gone');
+    stage.classList.remove('windy');
+    await rest(500);
+    await torn(600);
+  }
+
+  // Inside: the panes, and Dot behind them.
+  let state = firstPanes();
+  let taps = 0;
+  let solved = false;
+  let freed = null;
+  const freedNow = new Promise((done) => { freed = done; });
+  const buttons = [];
+  for (let cell = 0; cell < SIDE * SIDE; cell++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pane';
+    button.addEventListener('click', () => pressed(cell));
+    panes.append(button);
+    buttons.push(button);
+  }
+  function paintPanes(changed = []) {
+    buttons.forEach((button, cell) => {
+      button.classList.toggle('green', state[cell]);
+      button.setAttribute('aria-label', `Pane ${cell + 1}, ${state[cell] ? 'green' : 'corrupted'}`);
+      if (changed.includes(cell)) {
+        button.classList.remove('turned');
+        void button.offsetWidth;
+        button.classList.add('turned');
+      }
+    });
+    // the nearer to green, the more the way out comes apart
+    setUnstable(0.3 + 0.7 * (greens(state) / state.length));
+  }
+  let stuck = 0; // seconds since the last pane came green, while it is up
+  function pressed(cell) {
+    if (beat !== 'inside' || solved) return;
+    const before = greens(state);
+    state = turn(state, cell);
+    taps += 1;
+    for (const button of buttons) button.classList.remove('hint');
+    paintPanes(turnedBy(cell));
+    const now = greens(state);
+    if (sounding()) tone({ freq: now > before ? 659.25 + now * 40 : 392, dur: 0.18, type: 'sine', gain: 0.12 });
+    crackle(0.5 + unstable);
+    const smallBody = small.querySelector('.d-penny');
+    if (now > before) { stuck = 0; act('penny', 'hop', smallBody); face('penny', { mouth: 'smile' }); }
+    else { act('penny', 'shake', smallBody); face('penny', { mouth: 'wavy' }); }
+    if (allGreen(state)) {
+      solved = true;
+      freed();
+    }
+  }
+  // Left at the panes a while, or lost among them: the pane to tap next glows from behind.
+  life.setInterval(() => {
+    if (beat !== 'inside' || solved || document.visibilityState !== 'visible') return;
+    stuck += 1;
+    if (stuck % 14 === 13 || (taps >= 8 && stuck % 6 === 5)) {
+      const way = wayToGreen(state);
+      if (way?.length) buttons[way[0]].classList.add('hint');
+    }
+    if (stuck % 7 === 3) {
+      help();
+      says('…help…', { muffled: true }).then(() => { if (beat === 'inside' && sub.classList.contains('muffled')) hush(); }).catch(() => {});
+    }
+  }, 1000);
+
+  async function within() {
+    setBeat('inside');
+    inside.hidden = false;
+    paintPanes();
+    face('penny', { eyes: 'big', mouth: 'o' });
+    face('dot', { mouth: 'wavy' });
+    tell('Inside the portal: nine panes, all wrong, and someone small caught behind them');
+    await rest(900);
+    help();
+    await says('…help…', { muffled: true });
+    hush();
+    await freedNow;
+    // green, all of it: the panes give way, and Dot is out
+    setDot();
+    tell('Every pane is green. They give way, and Dot is free');
+    sfx('win');
+    panes.classList.add('free');
+    await rest(700);
+    caught.classList.add('out');
+    face('dot', { eyes: 'big', mouth: 'smile' });
+    act('dot', 'jump', caught);
+    sfx('squeak');
+    face('penny', { eyes: 'happy', mouth: 'grin' });
+    act('penny', 'jump', small.querySelector('.d-penny'));
+    hum(TRILL, 0.9);
+    await rest(1500);
+    // the way out opens, coming apart
+    exit.classList.add('open');
+    setUnstable(1);
+    tell('The way out opens, coming apart. They jump in');
+    crackle(1.6);
+    await rest(1300);
+    inside.classList.add('away');
+    await rest(900);
+    await torn(700);
+    inside.hidden = true;
+  }
+
+  // Out: spat back out of the portal.
+  async function spatOut() {
+    setBeat('out');
+    setUnstable(0.55);
+    stage.classList.add('found');
+    penny.classList.remove('gone');
+    for (const name of ['penny', 'dot']) place(name, { x: PORTAL.x, y: PORTAL.y, s: 0.1 });
+    portal.classList.add('spits');
+    crackle(1.4);
+    await rest(80);
+    act('penny', 'spin');
+    place('penny', { ...HOME.penny }, 650);
+    face('penny', { eyes: 'closed', mouth: 'wavy' });
+    await rest(420);
+    act('dot', 'spin');
+    place('dot', { ...HOME.dot }, 650);
+    face('dot', { eyes: 'closed', mouth: 'wavy' });
+    await rest(300);
+    thud();
+    act('penny', 'flinch');
+    await rest(350);
+    thud();
+    sfx('squeak');
+    act('dot', 'flinch');
+    portal.classList.remove('spits');
+    tell('The portal spits them both out, onto the ground');
+    await rest(1100);
+    face('dot', { mouth: 'smile' });
+    face('penny', { eyes: 'open', mouth: 'o' });
+    look('penny', 2, 0);
+    look('dot', -1.6, 0);
+    await rest(700);
+
+    // Penny tells Dot everything, all at once, in hums
+    tell('Penny tells Dot everything at once, in hums: the lamp, the wind, the portal, and you');
+    face('penny', { eyes: 'big', mouth: 'o' });
+    act('penny', 'hop');
+    await hum(HELLO, 0.9);
+    look('penny', -2.6, -1);
+    await hum(ALARM, 0.8);
+    act('penny', 'spin');
+    await hum(OOPS, 0.8);
+    look('penny', 0, 1.4);
+    act('penny', 'shake');
+    await hum(ASK, 0.8);
+    look('penny', 2, 0);
+    face('dot', { eyes: 'happy', mouth: 'smile' });
+    await says(LINES.slowly);
+    face('penny', { mouth: 'wavy' });
+    await hum(SAG, 0.6);
+    look('penny', 0, 1.4); // at you
+    act('penny', 'nod');
+    await rest(500);
+    look('dot', 0, 1.2);
+    face('dot', { mouth: 'o' });
+    await says(LINES.blown);
+    face('dot', { mouth: 'smile' });
+    await says(LINES.out);
+    look('dot', -1.6, 0);
+    await rest(400);
+
+    // Dot reads the sign, and the words come out of the scrawl, lit from Dot
+    face('penny', { eyes: 'open', mouth: 'o' });
+    look('dot', 1, -2.6);
+    look('penny', 1.4, -2.6);
+    await rest(700);
+    dot.classList.add('reading');
+    stage.classList.add('lit');
+    tell('Dot reads the sign. With Dot beside her, the letters come clear for Penny too: The Crossing. Keep clear');
+    if (sounding()) for (const [i, freq] of [523.25, 659.25, 783.99, 1046.5].entries()) tone({ at: i * 0.14, freq, dur: 0.5, type: 'sine', gain: 0.07 });
+    await rest(900);
+    stage.querySelectorAll('.d-sign').forEach((sign) => sign.classList.add('read'));
+    await rest(1300);
+    face('penny', { eyes: 'big', mouth: 'grin' });
+    act('penny', 'jump');
+    hum(WONDER, 0.8);
+    await says(LINES.reads);
+    look('dot', -1.6, 0);
+    await says(LINES.was);
+    face('dot', { mouth: 'wavy' });
+    look('dot', 2, -0.4);
+    await says(LINES.then);
+    face('penny', { eyes: 'big', mouth: 'o' });
+    await says(LINES.me);
+    hush();
+    dot.classList.remove('reading');
+    await rest(600);
+  }
+
+  // The fight: Penny remembers who tapped the lamp.
+  // Every tap counts, at the glass or while she is on her way back to it; each is played out in turn.
+  let pushes = 0;
+  let shoves = 0;
+  let nudge = null;
+  const shoved = () => new Promise((done) => { if (shoves > pushes) done(); else nudge = done; });
+  async function fight() {
+    setBeat('fight');
+    face('dot', { mouth: 'smile' });
+    look('penny', -2.6, -1); // the lamp
+    face('penny', { mouth: 'flat' });
+    await rest(900);
+    look('penny', 0, 1.4); // and you
+    face('penny', { mouth: 'frown', cross: true });
+    tell('Penny looks at the broken lamp, and then at you. She is cross');
+    hum(NO_NO, 0.9);
+    act('penny', 'shake');
+    await rest(1000);
+    // and she comes at the glass
+    for (const [s, y, x] of [[1.1, 252, 74], [1.9, 276, 90], [3, 304, 100]]) {
+      act('penny', 'hop');
+      place('penny', { x, y, s }, 520);
+      await rest(620);
+    }
+    fend.hidden = false;
+    tell('Penny comes at the glass. Push her back');
+    while (pushes < 3) {
+      // she bonks the glass, again and again, until pushed
+      let bonking = true;
+      (async () => {
+        while (bonking && !life.over) {
+          act('penny', 'bonk');
+          main.classList.remove('thud');
+          void main.offsetWidth;
+          main.classList.add('thud');
+          bonk();
+          await rest(1700);
+        }
+      })().catch(() => {});
+      await shoved();
+      bonking = false;
+      pushes += 1;
+      act('penny', 'flinch');
+      face('penny', { eyes: 'closed', mouth: 'frown', cross: true });
+      hum(OOPS, 0.7);
+      const back = [[2.1, 282, 94], [1.3, 258, 78], [HOME.penny.s, GROUND, HOME.penny.x]][pushes - 1];
+      place('penny', { s: back[0], y: back[1], x: back[2] }, 420);
+      await rest(520);
+      face('penny', { mouth: 'frown', cross: true });
+      if (pushes < 3) {
+        await rest(600);
+        act('penny', 'hop');
+        place('penny', { s: 3, y: 304, x: 100 }, 480);
+        await rest(520);
+      }
+    }
+    fend.hidden = true;
+    tell('Penny gives up, and sits back down in a huff');
+    face('penny', { eyes: 'closed', mouth: 'flat' });
+    hum(SAG, 0.5);
+    await rest(900);
+    look('dot', 0, 1.2);
+    face('dot', { mouth: 'wavy' });
+    await says(LINES.notCool);
+    face('dot', { eyes: 'happy', mouth: 'smile' });
+    act('dot', 'hop');
+    await says(LINES.thanks);
+    hush();
+    face('penny', { eyes: 'open', mouth: 'smile' });
+    hum(LET_GO, 0.5);
+    await rest(700);
+  }
+  fend.addEventListener('click', () => {
+    if (beat !== 'fight' || fend.hidden) return;
+    shoves = Math.min(shoves + 1, 3);
+    nudge?.();
+    nudge = null;
+  });
+
+  // The address: Penny asks Dot to read it; Dot glances behind her.
+  async function address() {
+    setBeat('address');
+    place('dot', { x: 82 }, 900);
+    look('penny', 1.8, 0);
+    look('dot', -1.6, 0.6);
+    face('penny', { eyes: 'big', mouth: 'wavy' });
+    tell('Penny turns to Dot, and shows the smudged address on her front. She asks Dot to read it');
+    await rest(500);
+    penny.classList.add('showing');
+    await hum(PLEASE, 0.7);
+    act('penny', 'nod');
+    await rest(500);
+    act('dot', 'nod');
+    look('dot', -1.8, 1.6);
+    face('dot', { mouth: 'wavy' });
+    await says(LINES.address);
+    await rest(500);
+    // and over her, past her: something behind her
+    look('dot', -2.6, -2);
+    face('dot', { eyes: 'big', mouth: 'o' });
+    tell('Dot glances behind Penny');
+    main.classList.add('behind');
+    crackle(0.8);
+    await rest(1600);
+    hush();
+    main.classList.add('ending');
+    await rest(2400);
+    setBeat('end');
+    onward.hidden = false;
+    tell('A portal, on to a game of your own, with Penny and Dot');
+  }
+  onward.addEventListener('click', () => { if (beat === 'end') go('/postmarks/'); });
+
+  // --- From the beginning, or from a beat ----------------------------------------------
+  const lit = new Promise((done) => { lampButton.addEventListener('click', () => { if (beat === 'lamp') done(); }); });
+  drone();
+  if (from !== 'place') penny.classList.toggle('gone', from === 'inside');
+  if (['out', 'fight', 'address'].includes(from)) {
+    stage.classList.add('found');
+    lamp.classList.add('broken');
+    for (const name of ['penny', 'dot']) place(name, { ...HOME[name] });
+    face('penny', { mouth: 'smile' });
+    face('dot', { mouth: 'smile' });
+  }
+  if (['fight', 'address'].includes(from)) {
+    stage.querySelectorAll('.d-sign').forEach((sign) => sign.classList.add('read'));
+  }
+  if (from === 'inside') lamp.classList.add('broken');
+  main.dataset.beat = from;
+  (async () => {
+    if (from === 'place') {
+      await arriving();
+      await lit;
+      await blown();
+    }
+    if (['place', 'inside'].includes(from)) await within();
+    if (['place', 'inside', 'out'].includes(from)) await spatOut();
+    if (from !== 'address') await fight();
+    await address();
+  })().catch((error) => { if (!(error instanceof Left)) console.error(error); });
+}
