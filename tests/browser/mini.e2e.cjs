@@ -393,12 +393,14 @@ async function states() {
     { name: 'the game, together, energy beside the turn', screen: 'game', at: `/postmarks/?game=${TOGETHER_ID}`, storage: { ...ACCOUNT, 'postmarks:howto:v1': TOGETHER_ID }, server: together, ready: '#energy:not([hidden])' },
     { name: 'the game, how to play', screen: 'game', at: '/postmarks/', ready: 'dialog.howto[open]' },
     { name: 'the walk, the first place', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 0 }, ready: '#walk-board .cell', whole: ['#walk-board', '.penny-back'] },
-    // Where Dot is found (penny/dot.js): the lamp to tap; the panes, and Dot free of them; Dot's words as subtitles, under the sign Dot has read; Penny at the
-    // glass, to be pushed back; and the dark at the end, with the portal on.
+    // Where Dot is found (penny/dot.js): the lamp to tap; the small map, Dot caught in its green, then free, then the map solved; Dot's words as subtitles,
+    // under the sign Dot has read; Penny at the glass, to be pushed back; and the dark at the end, with the portal on.
     { name: 'where Dot is found, the lamp', screen: 'dot', at: '/?dot', ready: '.dot-stage', settle: '#dot-lamp:not([hidden])', wait: 25000, whole: ['.office-door', '#dot-lamp'] },
-    { name: 'where Dot is found, the panes', screen: 'dot', at: '/?dot&at=inside', ready: '.pane', whole: ['.office-door', '.dot-panes', '.dot-exit'] },
-    { name: 'where Dot is found, Dot free', screen: 'dot', at: '/?dot&at=inside', ready: '.pane',
-      then: async (page) => { await page.locator('.pane').nth(0).click(); await page.locator('.pane').nth(8).click(); }, settle: '.dot-exit.open', wait: 8000, whole: ['.office-door', '.dot-exit'] },
+    { name: 'where Dot is found, the map, Dot caught in its green', screen: 'dot', at: '/?dot&at=inside', ready: '#dot-board .cell', whole: ['.office-door', '#dot-board', '.dot-exit', '.dot-caught'] },
+    { name: 'where Dot is found, the map, Dot free', screen: 'dot', at: '/?dot&at=inside', ready: '#dot-board .cell',
+      then: async (page) => { for (const cell of [21, 12]) { await page.locator('#dot-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); } }, settle: '.dot-caught.out', wait: 8000, whole: ['.office-door', '#dot-board', '.dot-exit', '.dot-caught'] },
+    { name: 'where Dot is found, the map solved, the way out open', screen: 'dot', at: '/?dot&at=inside', ready: '#dot-board .cell',
+      then: async (page) => { for (const cell of [21, 12, 3, 5, 19]) { await page.locator('#dot-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); } }, settle: '.dot-exit.open', wait: 8000, whole: ['.office-door', '.dot-exit'] },
     { name: 'where Dot is found, Dot reads the sign', screen: 'dot', at: '/?dot&at=out', ready: '.dot-stage', settle: '.d-sign.read', wait: 40000, whole: ['.office-door'] },
     { name: 'where Dot is found, Dot speaking', screen: 'dot', at: '/?dot&at=address', ready: '.dot-stage', settle: '#dot-sub span.said', wait: 15000, whole: ['.office-door', '#dot-sub'] },
     { name: 'where Dot is found, Penny at the glass', screen: 'dot', at: '/?dot&at=fight', ready: '.dot-stage', settle: '#dot-fend:not([hidden])', wait: 15000, whole: ['.office-door', '#dot-fend'] },

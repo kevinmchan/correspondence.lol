@@ -59,8 +59,6 @@ html:has(.screen-dot), html:has(.screen-dot) body { overscroll-behavior: none; }
 .dot .seal { fill: #c8442e; }
 .dot .warmth { fill: #f6a070; opacity: 0.2; }
 .dot .cheek { fill: #f3a08f; opacity: 0.5; }
-.dot .smudge { fill: none; stroke: #8a97a3; stroke-width: 1.6; stroke-linecap: round; opacity: 0.55; }
-.dot .d-penny.showing .smudge { opacity: 1; filter: drop-shadow(0 0 1.5px rgb(248 217 90 / 0.9)); }
 .dot .ball { fill: #22303c; }
 .dot .shine { fill: #fff; opacity: 0.9; }
 .dot .arc { fill: none; stroke: #22303c; stroke-width: 1.9; stroke-linecap: round; opacity: 0; }
@@ -92,12 +90,7 @@ html:has(.screen-dot), html:has(.screen-dot) body { overscroll-behavior: none; }
 .dot-stage.lit .d-ring { animation: dot-ring 2200ms ease-out both; }
 @keyframes dot-ring { 0% { opacity: 0.9; scale: 0.2; } 100% { opacity: 0; scale: 17; } }
 
-/* What is behind Penny: for a moment, and only a darkness that will not hold still */
-.dot-stage .d-behind { fill: #050409; opacity: 0; filter: url(#dot-tear); }
-.dot.behind .d-behind { animation: dot-behind 1500ms ease-in-out both; }
-@keyframes dot-behind { 0%, 100% { opacity: 0; } 20% { opacity: 0.7; } 30% { opacity: 0.1; } 45% { opacity: 0.85; } 70% { opacity: 0.4; } }
-
-/* Inside the portal: the panes, Dot behind them, and the way out above */
+/* Inside the portal: a small map of the game, Dot caught in its green, and the way out above */
 .dot-inside {
   position: absolute; inset: 0; z-index: 2;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem;
@@ -113,22 +106,16 @@ html:has(.screen-dot), html:has(.screen-dot) body { overscroll-behavior: none; }
 }
 .dot-exit.open { width: 6rem; opacity: 1; box-shadow: 0 0 1.5rem rgb(138 92 200 / 0.7); }
 .dot-cage { position: relative; display: grid; place-items: center; }
-.dot-caught { position: absolute; width: 11rem; height: auto; opacity: 0.4; filter: blur(1.5px) saturate(0.6); transition: opacity 700ms ease, filter 700ms ease; }
-.dot-caught.out { opacity: 1; filter: none; }
-.dot-panes { position: relative; display: grid; grid-template-columns: repeat(3, 4.5rem); gap: 0.4rem; transition: opacity 700ms ease; }
-.dot-panes.free { opacity: 0; pointer-events: none; }
-.dot-panes .pane {
-  width: 4.5rem; aspect-ratio: 1; padding: 0; border-radius: 0.9rem; cursor: pointer;
-  border: 0.14rem solid #5a4a7c;
-  background: repeating-linear-gradient(0deg, rgb(111 106 140 / 0.22) 0 2px, transparent 2px 7px), rgb(36 28 58 / 0.86);
-  transition: background-color 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
-}
-.dot-panes .pane.green { border-color: #7cc46a; background: rgb(124 196 106 / 0.26); box-shadow: inset 0 0 0.9rem rgb(124 196 106 / 0.35); }
-.dot-panes .pane.hint { box-shadow: 0 0 0 0.2rem rgb(248 217 90 / 0.55), 0 0 1rem rgb(248 217 90 / 0.4); }
-.dot-panes .pane:focus-visible { outline: 3px solid #f3e3b8; outline-offset: 2px; }
+.dot-board { width: min(18.5rem, calc(100vw - 2rem)); background: none; }
+.dot-board .cell { box-shadow: inset 0 -0.14em 0 rgb(0 0 0 / 0.14); }
+/* the square the rules make certain, glowing, for whoever is stuck */
+.dot-board .cell.hint { outline: 0.2rem solid rgb(248 217 90 / 0.75); outline-offset: 0.1rem; }
+/* Dot, dim in the green it is caught in; out, and above the map, once that post is found */
+.dot-caught { position: absolute; width: 5.5rem; height: auto; translate: -50% -50%; pointer-events: none; opacity: 0.8; filter: saturate(0.55) drop-shadow(0 0 0.6rem rgb(138 92 200 / 0.95)); transition: opacity 700ms ease, filter 700ms ease, left 900ms cubic-bezier(0.3, 1.3, 0.5, 1), top 900ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+.dot-caught.out { left: calc(100% - 2.75rem); top: -2.75rem; opacity: 1; filter: none; }
 .dot-small { position: absolute; left: max(1rem, env(safe-area-inset-left)); bottom: max(1.25rem, env(safe-area-inset-bottom)); width: 5rem; height: auto; overflow: visible; }
 
-/* Dot's words, as subtitles; muffled, when heard through the panes */
+/* Dot's words, as subtitles; muffled, when heard from where Dot is caught */
 .dot-sub {
   position: absolute; z-index: 5; left: 1rem; right: 1rem; bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.5rem)); margin: 0 auto; max-width: 20rem; width: fit-content;
   padding: 0.45rem 0.85rem; border-radius: 0.8rem; pointer-events: none;
@@ -180,11 +167,10 @@ html:has(.screen-dot), html:has(.screen-dot) body { overscroll-behavior: none; }
   .dot .mouth, .dot .ball, .dot .arc, .dot .shine, .dot .brows path { transition: opacity 140ms ease; }
   .dot .eye { transition: scale 220ms cubic-bezier(0.3, 1.5, 0.5, 1); }
   .dot.thud .dot-stage { animation: dot-thud 300ms ease-out; }
-  .dot-panes .pane.turned { animation: dot-turn 380ms ease-out; }
-  .dot-panes .pane.hint { animation: dot-glow 1.8s ease-in-out infinite; }
-  .dot-inside { animation: dot-unsteady calc(2.2s - var(--unstable) * 1.4s) ease-in-out infinite; }
+      .dot-inside { animation: dot-unsteady calc(2.2s - var(--unstable) * 1.4s) ease-in-out infinite; }
   .dot-exit.open { animation: dot-waver 900ms ease-in-out infinite; }
   .dot-caught.out .act { animation: dot-jump 620ms cubic-bezier(0.3, 0, 0.4, 1) 2; }
+  .dot-board .cell.hint { animation: dot-glow 1.8s ease-in-out infinite; }
   .dot-inside.away .dot-cage, .dot-inside.away .dot-small { transition: translate 800ms cubic-bezier(0.5, 0, 0.8, 0.4), scale 800ms cubic-bezier(0.5, 0, 0.8, 0.4), opacity 800ms ease; translate: 0 -12rem; scale: 0.1; opacity: 0; }
   .dot-sub:not(:empty) { animation: dot-sub-in 220ms ease-out; }
 }
@@ -208,12 +194,11 @@ html:has(.screen-dot), html:has(.screen-dot) body { overscroll-behavior: none; }
 @keyframes dot-bonk { 0%, 100% { scale: 1; translate: 0 0; } 45% { scale: 1.09; translate: 0 2px; } 60% { scale: 0.97 1.03; } }
 @keyframes dot-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.015 0.985; } }
 @keyframes dot-thud { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -1px; } }
-@keyframes dot-turn { 0% { scale: 1; } 40% { scale: 0.9; } 100% { scale: 1; } }
-@keyframes dot-glow { 0%, 100% { box-shadow: 0 0 0 0.2rem rgb(248 217 90 / 0.35), 0 0 0.6rem rgb(248 217 90 / 0.2); } 50% { box-shadow: 0 0 0 0.2rem rgb(248 217 90 / 0.7), 0 0 1.2rem rgb(248 217 90 / 0.5); } }
+@keyframes dot-glow { 0%, 100% { outline-color: rgb(248 217 90 / 0.4); } 50% { outline-color: rgb(248 217 90 / 0.95); } }
 @keyframes dot-unsteady { 0%, 100% { translate: 0 0; } 25% { translate: calc(var(--unstable) * 2px) calc(var(--unstable) * -1px); } 75% { translate: calc(var(--unstable) * -2px) calc(var(--unstable) * 1px); } }
 @keyframes dot-sub-in { from { opacity: 0; translate: 0 0.4rem; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .dot-stage .d-portal, .dot-exit, .dot-stage .d-behind { filter: none; }
+  .dot-stage .d-portal, .dot-exit { filter: none; }
   .dot.tearing .dot-stage, .dot.tearing .dot-inside { filter: saturate(0.6); }
   .dot-curtain { transition-duration: 300ms; }
 }

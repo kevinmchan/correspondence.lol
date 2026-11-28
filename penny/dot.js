@@ -7,46 +7,49 @@
 //     A sound comes out of a corrupted portal under the biggest of them.
 //   The lamp. You tap the lamp. It breaks open, and its gust blows Penny into
 //     the portal.
-//   Inside. A small game: nine panes, and Dot behind them, heard asking for
-//     help, muffled. A tap turns a pane and those beside it; all green, and
-//     Dot is free (penny/panes.js). The way out opens, more unstable the
-//     nearer they come, and the two of them jump in.
+//   Inside. A small game of the game itself, Postmarks (the owner: "The easy
+//     game is the Queens puzzle game"), with Dot caught in its green, heard
+//     asking for help, muffled. The green post found, Dot is free; the whole
+//     map solved, the way out opens (the owner: "Release Dot on green but the
+//     whole puzzle needs to be solved to release the portal back out"),
+//     coming apart more the nearer it is, and the two of them jump in
+//     (penny/caught.js).
 //   Out. They are spat back out. Penny tells Dot everything, in hums no one
 //     else can follow; Dot answers, in words, as subtitles. Dot reads the
 //     sign and says what happened, and as Dot reads, the words come out of
 //     the scrawl, lit from Dot: with Dot beside her, Penny can read.
-//   The fight. Penny remembers who tapped the lamp. She comes at the glass,
-//     and you tap to push her off. Dot: "Not cool..." and "...but thank you."
-//   The address. Penny asks Dot to read her address. Dot looks, and glances
-//     behind Penny. The scene ends there.
+//   The fight. Penny remembers the gust, and who tapped the lamp, and comes at
+//     the glass at you: it is the fright she felt, let out (the owner). You
+//     tap to push her off. Dot, to you: "Not cool..." and "...but thank you."
+//   The address. Penny asks Dot to read her address. It is on her back, the
+//     front of the envelope, where she cannot see it (the owner: "She can't
+//     see her back"). Dot glimpses behind Penny. The scene ends there.
 //
 // Then, in the dark, a portal on to a game of your own, with the two of them.
 //
 // Penny is "her" here (the owner, same day: "feels more natural to say her
 // than it"). Penny never speaks: she hums, and nobody watching can follow it.
 // Dot's words, and the signs', are drafts, in the fewest words, for the owner
-// to rewrite. So are two readings the owner has not settled: green is the
-// panes' solved state, and "Dot glimpses behind Dot" is Dot glancing behind
-// Penny.
+// to rewrite.
 //
 // A beat can be gone to directly (`&at=inside`, `out`, `fight`, `address`).
 
 import { audio, isMuted, noise, play as sfx, tone } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
-import { SIDE, allGreen, greens, start as firstPanes, tap as turn, turnedBy, wayToGreen } from './panes.js';
+import { MAP, certain, crossedBy, inGreen, isPost } from './caught.js';
 import { ALARM, ASK, HELLO, LET_GO, NO_NO, OOPS, PLEASE, SAG, TRILL, WONDER, createVoice, reach, setDot } from './penny.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
+const ENVELOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg>';
 
 // Penny, as she is drawn everywhere else (penny/pal.js), with two small brows
-// for when she is cross, and the smudge of her address. Her feet are at 0 0.
+// for when she is cross. (Her address is on her back: it is not drawn.) Her feet are at 0 0.
 const PENNY = `
   <ellipse class="shade" cx="90" cy="78.4" rx="27" ry="3"/>
   <g class="act"><g class="idle">
     <path class="foot" d="M76 76.6 q4 -4 8 0z"/><path class="foot" d="M96 76.6 q4 -4 8 0z"/>
     <rect class="paper" x="60" y="32" width="60" height="42" rx="5"/>
     <path class="flap" d="M61.5 34 L90 55 L118.5 34"/>
-    <path class="smudge" d="M99 69 q3 -1.4 6 0 t6 0"/>
     <circle class="warmth" cx="90" cy="54.5" r="9.5"/><circle class="seal" cx="90" cy="54.5" r="4.6"/>
     <circle class="cheek" cx="71" cy="62.6" r="3.4"/><circle class="cheek" cx="109" cy="62.6" r="3.4"/>
     <g class="brows"><path d="M74 52.6 l7.4 2.4"/><path d="M106 52.6 l-7.4 2.4"/></g>
@@ -101,7 +104,7 @@ const LINES = {
   me: 'It swallowed me.',
   notCool: 'Not cool…',
   thanks: '…but thank you.',
-  address: 'Your address…',
+  address: 'Your address? Hold still.',
 };
 
 // A letter nobody can read: a scrawl the size of a letter, the same for the same letter.
@@ -128,7 +131,7 @@ export function mount(root, life) {
   const lampButton = $('dot-lamp');
   const lamp = stage.querySelector('.d-lamp');
   const inside = root.querySelector('.dot-inside');
-  const panes = $('dot-panes');
+  const board = $('dot-board');
   const exit = root.querySelector('.dot-exit');
   const caught = root.querySelector('.dot-caught');
   const small = root.querySelector('.dot-small');
@@ -150,7 +153,7 @@ export function mount(root, life) {
   const penny = figure(PENNY, PENNY_FEET, 'penny');
   const dot = figure(DOT, DOT_FEET, 'dot');
   stage.querySelector('.d-figures').append(dot, penny);
-  // (and small, inside the portal: Penny by the panes, Dot behind them)
+  // (and small, inside the portal: Penny beside the map, Dot caught in it)
   small.innerHTML = `<g class="d-penny" transform="translate(36 82)"><g transform="${PENNY_FEET}">${PENNY}</g></g>`;
   caught.innerHTML = DOT;
 
@@ -279,7 +282,7 @@ export function mount(root, life) {
     tone({ at: 0.6, freq: 250, to: 300, dur: 0.7, type: 'triangle', gain: 0.12, into: wall });
     noise({ at: 0.1, dur: 0.9, from: 2400, to: 1200, q: 3, gain: 0.025 });
   }
-  // Dot, behind the panes: "help", muffled.
+  // Dot, caught in the map: "help", muffled.
   function help() {
     if (!sounding()) return;
     const wall = through(520);
@@ -294,7 +297,7 @@ export function mount(root, life) {
 
   // --- The portal, and how unstable it is ------------------------------------------
   // Unstable is 0 (as it is) to 1 (coming apart). It tears the picture of it
-  // a little, and more, now and then; the panes make it worse.
+  // a little, and more, now and then; solving the map makes it worse.
   let unstable = 0.25;
   const setUnstable = (to) => {
     unstable = to;
@@ -441,99 +444,170 @@ export function mount(root, life) {
     await torn(600);
   }
 
-  // Inside: the panes, and Dot behind them.
-  let state = firstPanes();
-  let taps = 0;
-  let solved = false;
-  let freed = null;
-  const freedNow = new Promise((done) => { freed = done; });
-  const buttons = [];
-  for (let cell = 0; cell < SIDE * SIDE; cell++) {
+  // Inside: a small game of the game, and Dot caught in its green.
+  // A double tap opens a square, a tap crosses one out (and takes the cross
+  // off again), as in the game; from a keyboard, a press opens it.
+  const n = MAP.n;
+  const cells = MAP.regions.map(() => 'empty'); // 'empty' | 'cross' | 'letter' | 'miss'
+  const found = [];
+  const misses = [];
+  const byHand = new Set();
+  let freedYet = false;
+  let solved = null;
+  const solvedNow = new Promise((done) => { solved = done; });
+  board.style.setProperty('--n', n);
+  const tiles = MAP.regions.map((region, cell) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'pane';
-    button.addEventListener('click', () => pressed(cell));
-    panes.append(button);
-    buttons.push(button);
+    button.className = `cell d${region}`;
+    button.dataset.cell = cell;
+    board.append(button);
+    return button;
+  });
+  function paint(cell, fx, delay = 0) {
+    const button = tiles[cell];
+    const state = cells[cell];
+    button.dataset.state = state;
+    button.innerHTML = state === 'letter' ? ENVELOPE : ['cross', 'miss'].includes(state) ? '×' : '';
+    button.setAttribute('aria-label', `row ${Math.floor(cell / n) + 1}, column ${(cell % n) + 1}, ${state === 'letter' ? 'post found' : state === 'empty' ? 'empty' : 'crossed out'}`);
+    button.classList.remove('fx-post', 'fx-cross', 'fx-clear', 'fx-miss', 'hint');
+    if (!fx) return;
+    void button.getBoundingClientRect();
+    button.style.setProperty('--d', `${delay}ms`);
+    button.classList.add(fx);
   }
-  function paintPanes(changed = []) {
-    buttons.forEach((button, cell) => {
-      button.classList.toggle('green', state[cell]);
-      button.setAttribute('aria-label', `Pane ${cell + 1}, ${state[cell] ? 'green' : 'corrupted'}`);
-      if (changed.includes(cell)) {
-        button.classList.remove('turned');
-        void button.offsetWidth;
-        button.classList.add('turned');
-      }
+  // Dot, dim, over the middle of the green it is caught in.
+  function placeCaught() {
+    if (freedYet) return;
+    const greens = tiles.filter((_, cell) => inGreen(cell)).map((tile) => tile.getBoundingClientRect());
+    const cage = caught.parentElement.getBoundingClientRect();
+    if (!greens.length || !cage.width) return;
+    const [x, y] = [greens.reduce((sum, box) => sum + box.left + box.width / 2, 0) / greens.length, greens.reduce((sum, box) => sum + box.top + box.height / 2, 0) / greens.length];
+    caught.style.left = `${x - cage.left}px`;
+    caught.style.top = `${y - cage.top}px`;
+  }
+  life.on(window, 'resize', placeCaught);
+  let stuck = 0; // seconds since a post was last found, while the map is up
+  const smallPenny = () => small.querySelector('.d-penny');
+  function cross(cell) {
+    if (cells[cell] === 'empty') {
+      cells[cell] = 'cross';
+      byHand.add(cell);
+      sfx('cross');
+      paint(cell, 'fx-cross');
+    } else if (cells[cell] === 'cross' && byHand.has(cell)) {
+      cells[cell] = 'empty';
+      byHand.delete(cell);
+      sfx('clear');
+      paint(cell, 'fx-clear');
+    }
+  }
+  function open(cell) {
+    if (beat !== 'inside' || found.length === n || ['letter', 'miss'].includes(cells[cell])) return;
+    if (cells[cell] === 'cross' && !byHand.has(cell)) { // (the rules have taken it out already)
+      paint(cell, 'fx-miss');
+      return;
+    }
+    byHand.delete(cell);
+    for (const each of tiles) each.classList.remove('hint');
+    if (!isPost(cell)) {
+      // Nothing there: a cross that stays, and costs nothing.
+      cells[cell] = 'miss';
+      misses.push(cell);
+      sfx('miss');
+      paint(cell, 'fx-miss');
+      act('penny', 'flinch', smallPenny());
+      face('penny', { eyes: 'big', mouth: 'wavy' });
+      return;
+    }
+    cells[cell] = 'letter';
+    found.push(cell);
+    stuck = 0;
+    sfx('post');
+    paint(cell, 'fx-post');
+    const delays = [];
+    crossedBy(cell).forEach((other, i) => {
+      if (cells[other] === 'letter' || cells[other] === 'miss') return;
+      byHand.delete(other);
+      cells[other] = 'cross';
+      delays.push(120 + i * 35);
+      paint(other, 'fx-cross', 120 + i * 35);
     });
-    // the nearer to green, the more the way out comes apart
-    setUnstable(0.3 + 0.7 * (greens(state) / state.length));
-  }
-  let stuck = 0; // seconds since the last pane came green, while it is up
-  function pressed(cell) {
-    if (beat !== 'inside' || solved) return;
-    const before = greens(state);
-    state = turn(state, cell);
-    taps += 1;
-    for (const button of buttons) button.classList.remove('hint');
-    paintPanes(turnedBy(cell));
-    const now = greens(state);
-    if (sounding()) tone({ freq: now > before ? 659.25 + now * 40 : 392, dur: 0.18, type: 'sine', gain: 0.12 });
+    if (delays.length) sfx('cascade', { delays });
+    act('penny', 'hop', smallPenny());
+    face('penny', { eyes: 'happy', mouth: 'grin' });
+    // the nearer it is to solved, the more the way out comes apart
+    setUnstable(0.3 + 0.7 * (found.length / n));
     crackle(0.5 + unstable);
-    const smallBody = small.querySelector('.d-penny');
-    if (now > before) { stuck = 0; act('penny', 'hop', smallBody); face('penny', { mouth: 'smile' }); }
-    else { act('penny', 'shake', smallBody); face('penny', { mouth: 'wavy' }); }
-    if (allGreen(state)) {
-      solved = true;
-      freed();
-    }
+    if (inGreen(cell)) free();
+    else if (freedYet) { act('dot', 'hop', caught); sfx('squeak'); }
+    if (found.length === n) solved();
   }
-  // Left at the panes a while, or lost among them: the pane to tap next glows from behind.
-  life.setInterval(() => {
-    if (beat !== 'inside' || solved || document.visibilityState !== 'visible') return;
-    stuck += 1;
-    if (stuck % 14 === 13 || (taps >= 8 && stuck % 6 === 5)) {
-      const way = wayToGreen(state);
-      if (way?.length) buttons[way[0]].classList.add('hint');
+  // Two taps on a square, close together, open it; one crosses it out.
+  let lastTap = { cell: -1, at: 0 };
+  tiles.forEach((tile, cell) => tile.addEventListener('click', (event) => {
+    if (beat !== 'inside') return;
+    if (event.detail === 0) { open(cell); return; } // (a key: it opens)
+    const now = performance.now();
+    if (lastTap.cell === cell && now - lastTap.at < 380) {
+      lastTap = { cell: -1, at: 0 };
+      if (byHand.has(cell)) { cells[cell] = 'empty'; byHand.delete(cell); paint(cell); } // (the first tap's cross)
+      open(cell);
+      return;
     }
-    if (stuck % 7 === 3) {
+    lastTap = { cell, at: now };
+    cross(cell);
+  }));
+  // Dot, out of the green.
+  function free() {
+    freedYet = true;
+    setDot();
+    hush();
+    tell('The green post is found, and Dot is free. The way out is still shut');
+    caught.classList.add('out');
+    caught.style.left = '';
+    caught.style.top = '';
+    face('dot', { eyes: 'big', mouth: 'smile' });
+    act('dot', 'jump', caught);
+    sfx('squeak');
+    hum(TRILL, 0.9);
+  }
+  // Left a while, or after a guess that found nothing: the square the rules make certain glows.
+  // Until Dot is out, Dot is heard now and then, through the map.
+  life.setInterval(() => {
+    if (beat !== 'inside' || found.length === n || document.visibilityState !== 'visible') return;
+    stuck += 1;
+    if (stuck % 12 === 11 || (misses.length && stuck % 6 === 5)) {
+      const next = certain(found, misses)[0];
+      if (next !== undefined && cells[next] !== 'letter') tiles[next].classList.add('hint');
+    }
+    if (!freedYet && stuck % 8 === 4) {
       help();
-      says('…help…', { muffled: true }).then(() => { if (beat === 'inside' && sub.classList.contains('muffled')) hush(); }).catch(() => {});
+      says('…help…', { muffled: true }).then(() => { if (!freedYet && sub.classList.contains('muffled')) hush(); }).catch(() => {});
     }
   }, 1000);
 
   async function within() {
     setBeat('inside');
     inside.hidden = false;
-    paintPanes();
+    tiles.forEach((_, cell) => paint(cell));
+    placeCaught();
     face('penny', { eyes: 'big', mouth: 'o' });
     face('dot', { mouth: 'wavy' });
-    tell('Inside the portal: nine panes, all wrong, and someone small caught behind them');
+    tell('Inside the portal: a small map of colours, and someone caught in its green. A double tap opens a square; a tap crosses one out');
     await rest(900);
     help();
-    await says('…help…', { muffled: true });
-    hush();
-    await freedNow;
-    // green, all of it: the panes give way, and Dot is out
-    setDot();
-    tell('Every pane is green. They give way, and Dot is free');
+    if (!freedYet) await says('…help…', { muffled: true });
+    if (!freedYet) hush();
+    await solvedNow;
+    // all of it solved: the way out opens, coming apart
+    await rest(900);
     sfx('win');
-    panes.classList.add('free');
-    await rest(700);
-    caught.classList.add('out');
-    face('dot', { eyes: 'big', mouth: 'smile' });
-    act('dot', 'jump', caught);
-    sfx('squeak');
-    face('penny', { eyes: 'happy', mouth: 'grin' });
-    act('penny', 'jump', small.querySelector('.d-penny'));
-    hum(TRILL, 0.9);
-    await rest(1500);
-    // the way out opens, coming apart
     exit.classList.add('open');
     setUnstable(1);
-    tell('The way out opens, coming apart. They jump in');
+    tell('The whole map is solved. The way out opens, coming apart. They jump in');
     crackle(1.6);
-    await rest(1300);
+    await rest(1500);
     inside.classList.add('away');
     await rest(900);
     await torn(700);
@@ -638,14 +712,20 @@ export function mount(root, life) {
   async function fight() {
     setBeat('fight');
     face('dot', { mouth: 'smile' });
+    // the gust comes back to her, and the fright of it
     look('penny', -2.6, -1); // the lamp
-    face('penny', { mouth: 'flat' });
-    await rest(900);
-    look('penny', 0, 1.4); // and you
-    face('penny', { mouth: 'frown', cross: true });
-    tell('Penny looks at the broken lamp, and then at you. She is cross');
-    hum(NO_NO, 0.9);
+    face('penny', { eyes: 'big', mouth: 'wavy' });
+    tell('Penny looks at the broken lamp. The fright of the gust comes back to her');
     act('penny', 'shake');
+    await rest(1100);
+    act('penny', 'shake');
+    await rest(700);
+    // and it comes out, at you
+    look('penny', 0, 1.4);
+    face('penny', { mouth: 'frown', cross: true });
+    tell('Then she looks at you, who tapped the lamp');
+    hum(NO_NO, 0.9);
+    act('penny', 'start');
     await rest(1000);
     // and she comes at the glass
     for (const [s, y, x] of [[1.1, 252, 74], [1.9, 276, 90], [3, 304, 100]]) {
@@ -686,10 +766,13 @@ export function mount(root, life) {
       }
     }
     fend.hidden = true;
-    tell('Penny gives up, and sits back down in a huff');
+    tell('Penny gives up, and sits back down. The fright is out of her');
     face('penny', { eyes: 'closed', mouth: 'flat' });
     hum(SAG, 0.5);
-    await rest(900);
+    await rest(1200);
+    face('penny', { eyes: 'closed', mouth: 'wavy' });
+    act('penny', 'nod');
+    await rest(700);
     look('dot', 0, 1.2);
     face('dot', { mouth: 'wavy' });
     await says(LINES.notCool);
@@ -711,29 +794,33 @@ export function mount(root, life) {
   // The address: Penny asks Dot to read it; Dot glances behind her.
   async function address() {
     setBeat('address');
-    place('dot', { x: 82 }, 900);
     look('penny', 1.8, 0);
-    look('dot', -1.6, 0.6);
+    look('dot', -1.6, 0);
     face('penny', { eyes: 'big', mouth: 'wavy' });
-    tell('Penny turns to Dot, and shows the smudged address on her front. She asks Dot to read it');
-    await rest(500);
-    penny.classList.add('showing');
+    tell('Penny asks Dot to read her address. It is on her back, where she cannot see it');
     await hum(PLEASE, 0.7);
-    act('penny', 'nod');
-    await rest(500);
-    act('dot', 'nod');
-    look('dot', -1.8, 1.6);
-    face('dot', { mouth: 'wavy' });
+    // she tries to see it herself, and cannot
+    look('penny', -2.4, 0);
+    act('penny', 'spin');
+    await rest(800);
+    look('penny', 1.8, 0);
+    face('penny', { eyes: 'open', mouth: 'wavy' });
+    await hum(ASK, 0.6);
+    face('dot', { mouth: 'smile' });
     await says(LINES.address);
-    await rest(500);
-    // and over her, past her: something behind her
-    look('dot', -2.6, -2);
-    face('dot', { eyes: 'big', mouth: 'o' });
-    tell('Dot glances behind Penny');
-    main.classList.add('behind');
-    crackle(0.8);
-    await rest(1600);
     hush();
+    // round behind her, to look
+    look('dot', -2, 0);
+    act('dot', 'hop');
+    place('dot', { x: 40 }, 1400);
+    await rest(1500);
+    look('dot', 2.4, 0);
+    face('dot', { mouth: 'o' });
+    tell('Dot glimpses behind Penny, at her back');
+    await rest(900);
+    face('dot', { eyes: 'big', mouth: 'o' });
+    act('dot', 'start');
+    await rest(1400);
     main.classList.add('ending');
     await rest(2400);
     setBeat('end');

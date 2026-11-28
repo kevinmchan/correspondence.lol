@@ -951,8 +951,8 @@ async function main() {
       await page.waitForURL(/\?dot/);
       await page.waitForSelector('#dot-lamp:not([hidden])', { timeout: 30000 });
       await page.locator('#dot-lamp').click();
-      await page.waitForSelector('.pane', { state: 'visible', timeout: 10000 });
-      for (const cell of [0, 8]) await page.locator('.pane').nth(cell).click();
+      await page.waitForSelector('#dot-board .cell', { state: 'visible', timeout: 10000 });
+      for (const cell of [21, 12, 3, 5, 19]) { await page.locator('#dot-board .cell').nth(cell).focus(); await page.keyboard.press('Enter'); }
       await page.waitForSelector('#dot-fend:not([hidden])', { timeout: 60000 });
       for (let i = 0; i < 3; i++) {
         await page.locator('#dot-fend').click();
@@ -962,7 +962,7 @@ async function main() {
       assert.equal(await h.stored('penny:dot:v1'), true);
     }),
 
-    check('where Dot is found: signs Penny cannot read; a sound from the portal; the lamp blows her in; Dot heard, muffled, behind nine panes, and freed on green; spat back out, Dot answers Penny in subtitles and reads the sign, and the words come clear; Penny comes at the glass and is pushed off; she asks Dot to read her address, and Dot glances behind her; and the portal on leads to a game, with Dot', { storage: { 'penny:walked:v1': true, 'penny:place:v1': 4, 'penny:sound:v1': 3 } }, async (page, h) => {
+    check('where Dot is found: signs Penny cannot read; a sound from the portal; the lamp blows her in; Dot heard, muffled, in the green of a small map of the game, freed when the green post is found, and the way out open only when the whole map is solved; spat back out, Dot answers Penny in subtitles and reads the sign, and the words come clear; Penny comes at the glass and is pushed off; she asks Dot to read the address on her back, and Dot glimpses behind her; and the portal on leads to a game, with Dot', { storage: { 'penny:walked:v1': true, 'penny:place:v1': 4, 'penny:sound:v1': 3 } }, async (page, h) => {
       const said = (text, timeout = 30000) => page.waitForFunction((want) => document.querySelector('#dot-said')?.textContent.includes(want), text, { timeout });
       const sub = (text, timeout = 30000) => page.waitForFunction((want) => document.querySelector('#dot-sub')?.textContent.includes(want), text, { timeout });
       const shown = (selector) => page.evaluate((s) => [...document.querySelectorAll(s)].map((el) => Number(getComputedStyle(el).opacity)), selector);
@@ -977,21 +977,40 @@ async function main() {
       assert.equal(await page.evaluate(() => document.querySelector('.dot').dataset.beat), 'lamp', 'it waits for the lamp');
       await page.locator('#dot-lamp').click();
       await said('blows Penny into the portal');
-      // inside: nine panes, and a muffled voice behind them
-      await page.waitForSelector('.pane', { state: 'visible', timeout: 10000 });
-      assert.equal(await page.locator('.pane').count(), 9);
+      // inside: a small map of the game, and a muffled voice from its green
+      await page.waitForSelector('#dot-board .cell', { state: 'visible', timeout: 10000 });
+      assert.equal(await page.locator('#dot-board .cell').count(), 25);
       await sub('help', 15000);
       assert.equal(await page.evaluate(() => document.querySelector('#dot-sub').classList.contains('muffled')), true);
       assert.equal(await h.stored('penny:dot:v1'), null);
-      // a wrong tap spoils nothing; then the two corners
-      await page.locator('.pane').nth(4).click();
-      await page.locator('.pane').nth(4).click();
-      await page.locator('.pane').nth(0).click();
-      assert.equal(await page.locator('.pane.green').count(), 6);
-      await page.locator('.pane').nth(8).click();
+      const square = (cell) => page.locator('#dot-board .cell').nth(cell);
+      const state = (cell) => square(cell).getAttribute('data-state');
+      const open = async (cell) => { await square(cell).focus(); await page.keyboard.press('Enter'); };
+      // a tap crosses a square out, and the next takes the cross off
+      await square(6).click();
+      assert.equal(await state(6), 'cross');
+      await sleep(600);
+      await square(6).click();
+      assert.equal(await state(6), 'empty');
+      // a guess that finds nothing leaves a cross, and costs nothing
+      await open(0);
+      assert.equal(await state(0), 'miss');
+      // a double tap opens a square (its two taps given straight to the page: the timing of a hand is not what is tested)
+      await page.evaluate(() => {
+        const cell = document.querySelectorAll('#dot-board .cell')[21];
+        for (const detail of [1, 2]) cell.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+      });
+      assert.equal(await state(21), 'letter');
+      assert.equal(await state(16), 'cross', 'a post takes out what touches it');
+      // the green post: Dot is free, and the way out is still shut
+      await open(12);
       await said('Dot is free');
-      assert.equal(await page.locator('.pane.green').count(), 9);
       assert.equal(await h.stored('penny:dot:v1'), true, 'Dot found');
+      await sleep(1500);
+      assert.equal(await page.locator('.dot-exit.open').count(), 0, 'the way out stays shut until the whole map is solved');
+      assert.equal(await page.evaluate(() => document.querySelector('.dot').dataset.beat), 'inside');
+      for (const cell of [3, 5, 19]) await open(cell);
+      await said('The whole map is solved');
       // out: Penny hums; Dot answers in words
       await said('spits them both out', 20000);
       await said('in hums');
@@ -1012,9 +1031,9 @@ async function main() {
       await sub('Not cool…');
       await sub('…but thank you.');
       // the address
-      await said('asks Dot to read it');
-      await sub('Your address…');
-      await said('Dot glances behind Penny');
+      await said('on her back, where she cannot see it');
+      await sub('Your address?');
+      await said('Dot glimpses behind Penny');
       await page.waitForSelector('#dot-portal:not([hidden])', { timeout: 15000 });
       await page.locator('#dot-portal').click({ force: true }); // (it breathes, so it is never still)
       await page.waitForURL(/\/postmarks\//);

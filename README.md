@@ -13,7 +13,7 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
-| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), where Dot is found at `/?dot` (`dot.js`, with the panes Dot is caught behind in `panes.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
+| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), where Dot is found at `/?dot` (`dot.js`, with the small map Dot is caught in in `caught.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
 | `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
@@ -555,22 +555,20 @@ are in the place, small, and Penny at life size (`pal.js`) stands aside.
 | --- | --- | --- |
 | The place | Penny comes into a dim, quiet place under a signboard she cannot read: each letter is a scrawl, the same scrawl for the same letter. A warble comes out of a broken portal under it; she starts, and creeps nearer. | Nothing, until the lamp is lit up to be pressed. Left alone, Penny glances at the lamp and at you, and the portal calls again. |
 | The lamp | It breaks open, and its gust blows Penny across and into the portal. The screen tears for a moment on the way in. | A tap on the lamp. |
-| Inside | Nine panes, corrupted, and Dot behind them, dim; now and then a muffled "help", heard through a wall and shown blurred. A tap turns a pane and the ones beside it (`panes.js`); it begins two taps from green, at the two corners. The way out above shakes harder the nearer the panes come to green. All green, they give way, Dot is out, and the two of them jump into the way out. | The panes. Left a while, or lost among them, the pane to tap next glows from behind; no tap can ever spoil it. |
+| Inside | A small game of the game itself, Postmarks (the owner: "The easy game is the Queens puzzle game"): five by five, by all its rules (`caught.js`). Dot is caught in its green, dim, and now and then a muffled "help" is heard, as through a wall, and shown blurred. Finding the green post frees Dot, who hops out above the map; the way out opens only once the whole map is solved (the owner: "Release Dot on green but the whole puzzle needs to be solved to release the portal back out"), and it shakes harder the nearer the map comes to solved. Then the two of them jump in. | The map, as in the game: a double tap opens a square, a tap crosses one out and takes the cross off; from a keyboard, a press opens. It is made easy, as the first places are: one square is alone in its colour, and every post after it is certain in turn, the green one second. A guess that finds nothing leaves a cross and costs nothing; left a while, or after one, the square the rules make certain glows. |
 | Out | They are spat back out. Penny tells Dot everything at once, in hums nobody watching can follow; Dot answers, in words, as subtitles (a bell for each word, falling, as at the radio). Dot reads the sign: a light goes out from Dot, and the scrawl turns into the words, letter by letter. With Dot beside her, Penny can read. Dot says what the place was and what happened. | Nothing. |
-| The fight | Penny looks at the broken lamp, and at you, and comes at the glass, cross, bigger than the screen, bonking it softly. Dot: "Not cool…" and "…but thank you." | Three taps to push her back; any tap counts, at the glass or while she is coming back to it. |
-| The address | Penny shows Dot the smudge on her front and asks Dot to read it. Dot looks, then glances behind her: for a moment something dark and torn is there at the edge, and the scene goes to black. | Nothing. |
+| The fight | The fright of the gust comes back to Penny, and comes out at you, who tapped the lamp (the owner: "this angry attack is Penny letting out the fright she felt"). She comes at the glass, cross, bigger than the screen, bonking it softly; pushed off three times, she sits down with the fright out of her. Dot, to you: "Not cool…" and "…but thank you." | Three taps to push her back; any tap counts, at the glass or while she is coming back to it. |
+| The address | Penny asks Dot to read her address. It is on her back, the front of the envelope, where she cannot see it (the owner: "She can't see her back"): she turns to look and cannot. Dot goes round behind her and glimpses it, startled, and the scene goes to black. What Dot sees is not shown. | Nothing. |
 
 In the dark, a portal on to a game of your own (`/postmarks/`), and Penny and
-Dot come through with you. Dot is found the moment the panes are green
+Dot come through with you. Dot is found the moment the green post is found
 (`penny:dot:v1`), so somebody who leaves after that has Dot from then on; play
 goes on to `/?dot` once the places are walked and until Dot is found
 (`penny.js`, `playAt()`).
 
 Dot's lines and the words on the signs are drafts, in the fewest words, for
 the owner to rewrite; they are all in `LINES` and `SIGNS` at the top of
-`penny/dot.js`. Two readings there are not the owner's yet: green is the
-panes' solved state, and "Dot glimpses behind Dot" is Dot glancing behind
-Penny. A beat can be gone to directly (`&at=inside`, `out`, `fight`,
+`penny/dot.js`. A beat can be gone to directly (`&at=inside`, `out`, `fight`,
 `address`). The scene is the film, so it keeps to "How a place says it" in
 its own way: nothing is timed, nothing is counted, and the dark is shown at
 the edges, as the story doc's tone asks.

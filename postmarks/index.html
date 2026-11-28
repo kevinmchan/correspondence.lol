@@ -987,16 +987,14 @@
         <!-- the light Dot reads by, spreading out to the signs -->
         <circle class="d-ring" cx="90" cy="214" r="10"/>
         <g class="d-figures"></g>
-        <!-- what Dot sees, behind Penny: only that there is something -->
-        <g class="d-behind"><rect x="-40" y="150" width="70" height="90"/><rect x="-40" y="176" width="90" height="4"/><rect x="-40" y="204" width="60" height="3"/></g>
       </svg>
       <button type="button" id="dot-lamp" class="dot-lamp" aria-label="The lamp" hidden></button>
-      <!-- inside the portal: nine panes, and Dot behind them -->
+      <!-- inside the portal: a small game of the game, and Dot caught in its green -->
       <div class="dot-inside" hidden>
         <div class="dot-exit" aria-hidden="true"></div>
         <div class="dot-cage">
+          <div id="dot-board" class="board dot-board" role="group" aria-label="A small map, with someone caught in its green"></div>
           <svg class="dot-caught" viewBox="5 30 56 52" aria-hidden="true"></svg>
-          <div id="dot-panes" class="dot-panes" role="group" aria-label="Nine panes, with someone caught behind them"></div>
         </div>
         <svg class="dot-small" viewBox="0 0 72 86" aria-hidden="true"></svg>
       </div>
