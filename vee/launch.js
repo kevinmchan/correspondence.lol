@@ -19,7 +19,7 @@
 //
 //   Vee can be dragged, or swiped, out of the way. It minds: it is upset
 //   while it is being moved, keeps its eyes on the button and strains towards
-//   it; and when it is let go it waits a moment and hurries back, a step at a time (it never
+//   it; and when it is let go it hurries back, a step at a time (it never
 //   slides: vee/hello.js, HOW VEE MOVES), to stand in front of the button
 //   again. While it is out of the way the button is there to be pressed, and
 //   leads to the introduction (/?hello).
@@ -37,7 +37,7 @@ import { go } from '/shared/nav.js';
 import { ASK, BEGINNING, NO_NO, OOPS, createVoice } from './vee.js';
 
 export const LINES = ['Install the app?', 'Vee would love that.', 'And you get the whole screen.'];
-const WAITS = 1200; // how long Vee stays where it was put before it sets off back
+const LANDS = 340; // how long a swipe carries it, before it can set off back
 const STEP_MS = 250; // one step of its way back
 const BELLS = [783.99, 659.25, 523.25, 587.33]; // a bell for each word, falling (vee/stamp.js)
 
@@ -112,6 +112,7 @@ export function mount(root, life) {
     pos.y = Math.max(-home.y, Math.min(box.height - home.y + over, y));
     art.style.setProperty('--dx', `${pos.x.toFixed(1)}px`);
     art.style.setProperty('--dy', `${pos.y.toFixed(1)}px`);
+    art.classList.toggle('aloft', Math.abs(pos.y) > 24); // (its shadow is on the ground, and nowhere else)
   }
   const tilt = (deg) => art.style.setProperty('--tilt', `${deg.toFixed(1)}deg`);
   // Its eyes go to the button, wherever it has been taken.
@@ -183,7 +184,6 @@ export function mount(root, life) {
     if (mine !== talk) return false;
     letters.forEach((letter) => letter.classList.add('on'));
     typing = null;
-    box.classList.add('waiting');
     return true;
   }
   // The asking: the question, the two reasons, and the question again, which stays.
@@ -195,14 +195,16 @@ export function mount(root, life) {
       if (i < lines.length - 1) await rest(1700);
       if (steps || typing) return; // (pressed meanwhile: Stamp is saying something else)
     }
+    box.classList.add('waiting'); // the question stays, and a press is the yes
   }
   // A press on the box, or on Stamp.
   function press() {
     if (typing) { typing.skip = true; return; } // (the rest of the line at once)
     if (steps) {
       step += 1;
-      if (step < steps.length) says(steps[step]).catch(gone);
-      else { steps = null; says(LINES[0]).catch(gone); }
+      const waits = () => box.classList.add('waiting');
+      if (step < steps.length) says(steps[step]).then((said) => said && waits()).catch(gone);
+      else { steps = null; says(LINES[0]).then((said) => said && waits()).catch(gone); }
       return;
     }
     const state = window.installState?.();
@@ -211,7 +213,7 @@ export function mount(root, life) {
     if (!list.length) { once('shake'); return; } // (nothing to install it with, from this browser)
     steps = list;
     step = 0;
-    says(steps[0]).catch(gone);
+    says(steps[0]).then((said) => said && box.classList.add('waiting')).catch(gone);
   }
   stamp.addEventListener('click', press);
   box.addEventListener('click', press);
@@ -221,7 +223,7 @@ export function mount(root, life) {
   let turn = 0; // (a new hold on Vee ends the way back it was on)
   async function hurryBack() {
     const mine = ++turn;
-    await wait(WAITS);
+    if (art.classList.contains('thrown')) await wait(still ? 0 : LANDS); // (still in the air from a swipe)
     if (mine !== turn) return;
     const from = { ...pos };
     const stride = Math.max(60, art.getBoundingClientRect().width * 0.34);
@@ -299,16 +301,20 @@ export function mount(root, life) {
   vee.addEventListener('pointercancel', letGo);
   life.on(window, 'resize', () => { place(pos.x, pos.y); clear(); });
 
-  // A finger presses the button only where it is clear of Vee, wherever Vee is on its way to (a key is not a finger).
+  // A finger that is on Vee's paper does not press the button, wherever Vee is on its way to (a key is not a finger).
   play.addEventListener('click', (event) => {
     if (play.disabled) return;
-    if (event.detail !== 0 && !clear()) {
+    const on = paper.getBoundingClientRect();
+    if (event.detail !== 0 && event.clientX >= on.left && event.clientX <= on.right && event.clientY >= on.top && event.clientY <= on.bottom) {
       act('wiggle');
       voice.sing(NO_NO);
       return;
     }
     go(BEGINNING);
   });
+
+  // The script is for where the app is not installed. Installed, this is not the way in: on to the chapter.
+  if (window.installState?.() === 'installed') { go(BEGINNING, { replace: true, quiet: true }); return; }
 
   clear();
   (async () => {
