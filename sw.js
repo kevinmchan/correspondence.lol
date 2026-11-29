@@ -74,6 +74,7 @@ const PRECACHE = [
   '/postmarks/game.js',
   '/postmarks/howto.js',
   '/postmarks/hint.js',
+  '/postmarks/difficulty.js',
   '/postmarks/finale.js',
   '/postmarks/sound.js',
   '/jam/',

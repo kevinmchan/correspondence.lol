@@ -15,12 +15,12 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
 | `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
-| `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `ui.js` the page) |
+| `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `hint.js` the reasoning, `difficulty.js` the rating of a board, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
 | `reels/` | Each reel at an address of its own, so a link to it shows a frame of it: the list and what a link to each shows (`reels.js`), the copies of the page (`marcus/index.html`, written by `npm run shell` with `shell.js`), and the frames (`marcus/preview.jpg`, made by `frame.cjs`) |
 | `vendor/` | Third-party code committed as-is (the Supabase Realtime client) |
 | `supabase/migrations/` | Database schema (Supabase project `correspondence`) |
-| `tests/` | Tests for the game rules, the puzzle generator, Penny's places and the night's rules (`npm test`, needs only Node); `tests/browser/` plays Penny's part of the app in a real browser (`npm run e2e`, needs Playwright and takes a couple of minutes) and puts every screen on an iPhone mini (`npm run e2e:mini`); `tests/pr-control.cjs` is the control on pull requests |
+| `tests/` | Tests for the game rules, the puzzle generator, the rating of a board, Penny's places and the night's rules (`npm test`, needs only Node); `tests/browser/` plays Penny's part of the app in a real browser (`npm run e2e`, needs Playwright and takes a couple of minutes) and puts every screen on an iPhone mini (`npm run e2e:mini`); `tests/pr-control.cjs` is the control on pull requests |
 | `.github/workflows/` | What GitHub runs on every pull request: the control (`pr-control.yml`) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Install metadata, offline caching, app icons |
 | `CNAME`, `.nojekyll` | GitHub Pages custom domain / serve files as-is |
@@ -1462,6 +1462,79 @@ In the solo modes there are no turns and no Submit: moves are played at once. An
 Any member of a room can delete any of its games. A deleted game is kept in the database but marked, and is gone as far as the app is concerned: off the room's list, not found when opened, and closed to further moves.
 
 The board is generated in the browser of whoever starts the game, so that player's device briefly knows the solution. That is accepted for games among friends; it is not a defence against cheating.
+
+## How hard a board is
+
+Every board the game makes can be rated (`rate` in `postmarks/difficulty.js`).
+The rating is measured by the work of each move. The board is reasoned through
+from empty exactly as the hints would do it (`reasonThrough` in
+`postmarks/hint.js`), simplest reasoning first, and each step is given a cost:
+how much has to be looked at and held together to see it.
+
+| A move | Its cost |
+|---|---|
+| One square left in a row, column or district: its post | 1 |
+| A district confined to one line, or a line to one district | 2 |
+| A square whose post would crowd a row, column or district out of every square it has left | 3 |
+| A group: N districts that fit only in N lines, or the reverse | 2 × N |
+| "Suppose a post went here" | 4, and twice the cost of every step it is followed through, the dead end included |
+
+What follows a supposition counts twice because none of it can be marked on the
+board. A board cannot be finished without its hardest move, so its level is
+read from that one, the peak:
+
+| Level | Name | Peak | Of 1,000 boards of 5 × 5 | Of 1,000 of 9 × 9 |
+|---|---|---|---|---|
+| 0 | open | up to 3, and an obvious starting post | 439 | 321 |
+| 1 | plain | up to 3 | 470 | 156 |
+| 2 | pairs | 4 | 81 | 354 |
+| 3 | groups | 5 to 9 | 0 | 89 |
+| 4 | supposing | 10 to 19 | 10 | 59 |
+| 5 | long supposing | 20 and over | 0 | 21 |
+
+Level 0 is the one level that also asks how a board begins. An obvious
+starting post is one that a single look at the empty board leaves forced: one
+confinement or one squeeze, and then a row, column or district with a single
+square (`openingPosts` in `postmarks/hint.js`). That is two moves and 5 of work
+at most. A harder board can have such an opening too, and the rating lists it
+(`openings`), but only a plain board is level 0 for it.
+
+The rating also carries the cost of every move in order, their mean and their
+total, which tell boards of one level apart; a bigger board has more moves and
+so a bigger total at any level. It takes a millisecond or two.
+
+**The ladder.** Playing alone, the next board is drawn at a level, and the
+level moves with how the boards go (the owner's rules, 29 November 2026;
+`climb` in `postmarks/difficulty.js`). It begins at level 0.
+
+- Up a level after three boards at it solved clean: no hint asked for, no
+  heart lost. The three need not be in a row.
+- Down a level after any board failed (out of hearts).
+- Down a level after two boards in a row solved with help: a hint asked for,
+  or a heart lost.
+
+A move to another level begins both counts again; there is nothing below
+level 0 or above level 5. A board counts once: begun again, it keeps the help
+it has had, and tried again after it was won or lost it counts for nothing. A
+board left unfinished for a new one counts for nothing either. The ladder is
+kept in the browser (`postmarks:ladder:v1`), like the solo game itself.
+
+A board of a level is found by drawing boards as before (any size from 5 to 9,
+any seed) and rating each until one is of that level (`puzzleOfLevel`), so a
+solo board still comes back from its size and seed. Levels 3 to 5 are rare and
+take some drawing, about seventy boards for a level 5; after 150 it settles
+for the nearest level it has.
+
+So that this is seldom waited for, boards that are drawn and rated are kept:
+a pool, by level, of sizes and seeds (`postmarks:boards:v1` in the browser, up
+to six of a level). The boards of other levels met on the way to one go into
+it, and while a solo board is being played the page draws one more in each
+quiet moment until there are two of the ladder's level and of the levels
+either side. The next board is taken from the pool when one is there, and
+leaves it, so no board is dealt twice. The pool holds what the rating said
+when a board went in: a change to the scale needs a new key for it (`POOL_KEY`
+in `postmarks/ui.js`). Nothing on a screen shows the level or the
+ladder yet, and boards started in a room are drawn as they always were.
 
 ## Rooms
 

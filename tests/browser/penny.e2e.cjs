@@ -3364,6 +3364,77 @@ async function main() {
       await sleep(1500);
       assert.deepEqual(await reads(), { count: 72, fill: 2 / 70, kept: 72, sparks: 0, meadow: true }, 'a post found again earns nothing');
     }),
+    // The ladder (postmarks/difficulty.js): playing alone begins at level 0; three clean boards go up, a failed one
+    // goes down, and so do two in a row solved with help. What is drawn is of the level the ladder is on.
+    check('the ladder: boards begin at level 0, and the next are got ready while one is played; three solved clean go up a level; one failed goes down, and counts once however often it is tried again; two in a row with a hint or a heart lost go down', { storage: { 'postmarks:howto-solo:v1': true } }, async (page) => {
+      const { generatePuzzle } = await import('../../postmarks/game.js');
+      const { rate } = await import('../../postmarks/difficulty.js');
+      await page.goto(`${origin}/postmarks/`);
+      await page.waitForSelector('#board .cell');
+      const kept = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+      const board = () => kept('postmarks:solo:v1');
+      const ladder = () => kept('postmarks:ladder:v1');
+      const drawnAt = async (level, why) => {
+        const game = await board();
+        assert.equal(game.level, level, why);
+        assert.equal(rate(generatePuzzle(game.size, game.seed)).level, level, `${why}: and the board is of that level`);
+        return game;
+      };
+      const guess = (game, cell) => page.locator(`#board .cell[data-cell="${cell}"]`).dblclick();
+      const miss = (game) => guess(game, game.solution[0] === 0 ? 1 : 0); // a square of the first row that is no post
+      const solve = async (game) => {
+        for (let row = 0; row < game.size; row++) { await guess(game, row * game.size + game.solution[row]); await sleep(200); }
+        await page.waitForSelector('dialog.finale[open]', { timeout: 15000 });
+      };
+      const leave = async (game, how = 'button.quiet') => { // on to the next board, or (button.again) the same one again
+        await page.locator(`dialog.finale[open] ${how}`).click();
+        await page.waitForFunction(([seed, moves]) => { const now = JSON.parse(localStorage.getItem('postmarks:solo:v1')); return now.seed !== seed || now.moves < moves; }, [game.seed, game.size], { timeout: 8000 });
+        await page.waitForSelector('#board .cell');
+      };
+      assert.equal(await ladder(), null, 'nothing kept until a board is over');
+      // three clean boards
+      let game = await drawnAt(0, 'the first board');
+      // while it is played, the next boards are got ready: a couple of this level and of the one above, kept by level
+      await page.waitForFunction(() => { const pool = JSON.parse(localStorage.getItem('postmarks:boards:v1')); return pool && pool[0].length >= 2 && pool[1].length >= 2; }, null, { timeout: 30000 });
+      const next = (await kept('postmarks:boards:v1'))[0][0];
+      await solve(game);
+      assert.deepEqual(await ladder(), { level: 0, clean: 1, helped: 0 });
+      await leave(game);
+      game = await drawnAt(0, 'the second');
+      assert.deepEqual({ size: game.size, seed: game.seed }, next, 'the second board is the one that was waiting');
+      assert.ok(!(await kept('postmarks:boards:v1'))[0].some((board) => board.seed === next.seed), 'and it waits no longer: no board is dealt twice');
+      await solve(game);
+      await leave(game);
+      game = await drawnAt(0, 'the third');
+      await solve(game);
+      assert.deepEqual(await ladder(), { level: 1, clean: 0, helped: 0 }, 'three clean: up a level');
+      await leave(game);
+      // a failed board, and the same board again
+      game = await drawnAt(1, 'the fourth, a level up');
+      const wrong = [0, 1, 2, 3].filter((cell) => cell !== game.solution[0]).slice(0, 3);
+      for (const cell of wrong) { await guess(game, cell); await sleep(200); }
+      await page.waitForSelector('dialog.finale[open]', { timeout: 15000 });
+      assert.deepEqual(await ladder(), { level: 0, clean: 0, helped: 0 }, 'out of hearts: down a level');
+      await leave(game, 'button.again');
+      assert.equal((await board()).seed, game.seed, 'the same board');
+      await solve(game);
+      assert.deepEqual(await ladder(), { level: 0, clean: 0, helped: 0 }, 'solved the second time round: it had counted already');
+      // two in a row with help, from level 2
+      await page.evaluate(() => localStorage.setItem('postmarks:ladder:v1', JSON.stringify({ level: 2, clean: 2, helped: 0 })));
+      await leave(game);
+      game = await drawnAt(2, 'a board of level 2');
+      await page.locator('#hint').click();
+      await solve(game);
+      assert.deepEqual(await ladder(), { level: 2, clean: 2, helped: 1 }, 'a hint asked for: no nearer the next level, and one towards the one below');
+      await leave(game);
+      game = await drawnAt(2, 'another of level 2');
+      await miss(game);
+      await sleep(200);
+      await solve(game);
+      assert.deepEqual(await ladder(), { level: 1, clean: 0, helped: 0 }, 'a heart lost, after a hint: two in a row, down a level');
+      await leave(game);
+      await drawnAt(1, 'and the next board is of the level below');
+    }),
     // The fourth bar filled: the owner's thanks, in words, once, before the sheet at the end of the game.
     check('energy: the fourth bar filled brings the owner\'s thanks, once, before the end of the game', { storage: { 'postmarks:howto:v1': true, 'correspondence:energy:v1': { earned: 272, spent: 0, boards: [] } } }, async (page) => {
       const { newGame } = await import('../../postmarks/game.js');

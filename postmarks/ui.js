@@ -2,7 +2,7 @@ import { ask, choose, tell } from '/shared/ask.js';
 import { go } from '/shared/nav.js';
 import {
   CROSS, EMPTY, LETTER, MISS, START_HEARTS,
-  applyMove, canMove, isLetterCell, lettersFound, newGame, randomSize,
+  applyMove, canMove, isLetterCell, lettersFound, newGame,
 } from './game.js';
 import { rpc } from '/shared/api.js';
 import { createChat } from '/shared/chat.js';
@@ -10,6 +10,7 @@ import { UUID, gameUrl, load, myToken, roomUrl, save, setMyName } from '/shared/
 import { pollDelay, watchRoom } from '/shared/live.js';
 import { HOWTO_KEY, openHowTo, openTogether } from './howto.js';
 import { COLOUR_NAMES, findHint } from './hint.js';
+import { climb, ladderFrom, poolFrom, poolWants, puzzleOfLevel, stock } from './difficulty.js';
 import { openFeedback, openFinale } from './finale.js';
 import { applyPatterns } from '/shared/profile.js';
 import { isMusicOff, isMuted, play as sfx, setMusicOff, setMuted } from './sound.js';
@@ -28,6 +29,8 @@ export function mount(root, life) {
   // room (?game=<id>, stored on the server and open to everyone in that room).
 
   const GAME_KEY = 'postmarks:solo:v1';
+  const POOL_KEY = 'postmarks:boards:v1'; // boards drawn and rated but not yet played, by level (difficulty.js); a new key if the scale changes
+  const LADDER_KEY = 'postmarks:ladder:v1'; // the level the next solo board is drawn at, and how the last ones went (difficulty.js)
   const SOLO_HOWTO_KEY = 'postmarks:howto-solo:v1'; // set once the how-to has been shown in solo play
   const DISTRICTS = COLOUR_NAMES;
   const ENVELOPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg>';
@@ -199,9 +202,26 @@ export function mount(root, life) {
   // --- Solo games -----------------------------------------------------------
   // A new solo puzzle, or (given one to repeat) the same board again from the
   // start: a board is made from its size and seed, so those two bring it back.
+  //
+  // A new one is drawn at the level the ladder is on (difficulty.js), and
+  // carries that level. A board begun again is still the one board for the
+  // ladder: help taken before (a hint, a heart lost) stays with it, and once
+  // it has counted, won or lost, it does not count a second time.
   function startSolo(again = null) {
-    const seed = again ? again.seed : crypto.getRandomValues(new Uint32Array(1))[0];
-    game = newGame({ size: again ? again.size : randomSize(), seed, players: ['You'] });
+    const before = game;
+    const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+    const level = ladderFrom(load(LADDER_KEY)).level;
+    const pool = poolFrom(load(POOL_KEY));
+    const board = again ?? puzzleOfLevel(level, random, 150, pool);
+    if (!again) save(POOL_KEY, pool);
+    game = newGame({ size: board.size, seed: board.seed, players: ['You'] });
+    if (again) {
+      game.level = before?.level;
+      game.helped = Boolean(before?.helped) || (before?.hearts ?? START_HEARTS) < START_HEARTS;
+      game.counted = Boolean(before?.counted);
+    } else {
+      game.level = level;
+    }
     hint = null;
     tool = 'mark';
     draft = null;
@@ -209,6 +229,30 @@ export function mount(root, life) {
     save(GAME_KEY, game);
     say('');
     el.narration.textContent = '';
+    stockSoon();
+  }
+
+  // While a solo board is being played, the next ones are got ready: a board is
+  // drawn and rated in each quiet moment and kept (POOL_KEY), until there are a
+  // couple of the ladder's level and of the levels either side, so that the
+  // next board is there at once. No more than STOCK_DRAWS for one board played.
+  const STOCK_DRAWS = 240;
+  let stocking = null;
+  function stockSoon() {
+    if (stocking) return;
+    const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+    const quiet = (run) => (window.requestIdleCallback ? requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 250));
+    let left = STOCK_DRAWS;
+    const one = () => {
+      stocking = null;
+      if (life.over || online || document.hidden) return;
+      const pool = poolFrom(load(POOL_KEY));
+      if (left-- <= 0 || !poolWants(pool, ladderFrom(load(LADDER_KEY)).level)) return;
+      stock(pool, random);
+      save(POOL_KEY, pool);
+      stocking = quiet(one);
+    };
+    stocking = setTimeout(() => { stocking = quiet(one); }, 1500); // not while the board is arriving
   }
 
   // --- Keeping in step with the server (room games) -------------------------
@@ -818,6 +862,10 @@ export function mount(root, life) {
   el.hint.addEventListener('click', () => {
     if (!game || game.status !== 'playing') return;
     hint = findHint(game) ?? { kind: 'none', cells: [], because: [], text: 'Nothing left to work out.' };
+    if (!online && !game.helped) { // a hint is help, as far as the ladder goes
+      game.helped = true;
+      save(GAME_KEY, game);
+    }
     sfx('pick');
     if (online?.mode === 'trial') { // asking for help in a race: Penny thinks that is a fine idea
       pal.rise().mood('glad').look(null).gesture('nod');
@@ -1096,6 +1144,12 @@ export function mount(root, life) {
     if (!online) {
       game = local.state;
       tool = 'mark'; // each turn starts on the safe tool, so a stray tap never costs a heart
+      // a board over, the first time it is: the ladder moves by it (a board from before there was a ladder has no level)
+      if (game.status !== 'playing' && !game.counted && Number.isInteger(game.level)) {
+        const helped = Boolean(game.helped) || game.hearts < START_HEARTS;
+        save(LADDER_KEY, climb(ladderFrom(load(LADDER_KEY)), { won: game.status === 'won', helped }));
+        game.counted = true;
+      }
       save(GAME_KEY, game);
       announceLast();
       render();
@@ -1559,6 +1613,7 @@ export function mount(root, life) {
       });
   } else if (game) {
     announceLast();
+    stockSoon();
   } else {
     startSolo(); // nothing to set up: opening the page starts a puzzle
     render();
