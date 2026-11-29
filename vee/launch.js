@@ -17,7 +17,8 @@
 //   own prompt where it has one, and otherwise Stamp says the steps, one to a
 //   press (the app's own words for them: app.js, installSteps).
 //
-//   Vee can be dragged, or swiped, out of the way. It minds: it is upset
+//   A tap on Vee makes her bounce away, to one side (the owner, in
+//   conversation, 29 November 2026). Vee can also be dragged, or swiped, out of the way. It minds: it is upset
 //   while it is being moved, keeps its eyes on the button and strains towards
 //   it; and when it is let go it hurries back, a step at a time (it never
 //   slides: vee/hello.js, HOW VEE MOVES), to stand in front of the button
@@ -455,6 +456,16 @@ export function mount(root, life) {
     grab = null;
     art.classList.remove('held', 'strain');
     tilt(0);
+    if (!held.moved) {
+      // A tap on Vee: she bounces away from the finger, to the other side of it, clear of the button (the owner, 29
+      // November 2026: "make it so that tapping Vee causes her to bounce away"). And then hurries back, as ever.
+      const on = paper.getBoundingClientRect();
+      const away = held.x < on.left + on.width / 2 ? 1 : -1;
+      if (!still) art.classList.add('thrown');
+      act('hop');
+      place(pos.x + away * art.getBoundingClientRect().width * 0.8, 0);
+      tell('Vee bounces away from the tap, clear of the play button.');
+    }
     const speed = Math.hypot(held.vx, held.vy);
     if (held.moved && speed > 0.25 && event.timeStamp - held.at < 90) {
       // a swipe: it carries on the way it was sent, and far enough to be out of the way
