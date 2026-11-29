@@ -1485,11 +1485,19 @@ read from that one, the peak:
 
 | Level | Name | Peak | Of 1,000 boards of 5 × 5 | Of 1,000 of 9 × 9 |
 |---|---|---|---|---|
-| 1 | plain | up to 3 | 909 | 477 |
+| 0 | open | up to 3, and an obvious starting post | 439 | 321 |
+| 1 | plain | up to 3 | 470 | 156 |
 | 2 | pairs | 4 | 81 | 354 |
 | 3 | groups | 5 to 9 | 0 | 89 |
 | 4 | supposing | 10 to 19 | 10 | 59 |
 | 5 | long supposing | 20 and over | 0 | 21 |
+
+Level 0 is the one level that also asks how a board begins. An obvious
+starting post is one that a single look at the empty board leaves forced: one
+confinement or one squeeze, and then a row, column or district with a single
+square (`openingPosts` in `postmarks/hint.js`). That is two moves and 5 of work
+at most. A harder board can have such an opening too, and the rating lists it
+(`openings`), but only a plain board is level 0 for it.
 
 The rating also carries the cost of every move in order, their mean and their
 total, which tell boards of one level apart; a bigger board has more moves and

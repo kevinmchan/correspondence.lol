@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generatePuzzle } from '../postmarks/game.js';
+import { EMPTY, generatePuzzle } from '../postmarks/game.js';
+import { findHint } from '../postmarks/hint.js';
 import { LEVELS, levelOf, moveCost, rate } from '../postmarks/difficulty.js';
 
 test('a move costs what has to be looked at to see it', () => {
@@ -23,7 +24,38 @@ test('a supposition costs twice what it is followed through, and the supposing',
 
 test('the level is read from the hardest move', () => {
   assert.deepEqual([1, 3, 4, 5, 6, 8, 9, 10, 19, 20, 400].map((peak) => levelOf(peak).level), [1, 1, 2, 3, 3, 3, 3, 4, 4, 5, 5]);
-  assert.deepEqual(LEVELS.map((entry) => entry.level), [1, 2, 3, 4, 5]);
+  assert.deepEqual(LEVELS.map((entry) => entry.level), [0, 1, 2, 3, 4, 5]);
+});
+
+test('level 0 is a plain board with an obvious starting post', () => {
+  assert.equal(levelOf(3, true).level, 0);
+  assert.equal(levelOf(3, false).level, 1);
+  // an opening does not make a harder board easy
+  assert.equal(levelOf(4, true).level, 2);
+  assert.equal(levelOf(14, true).level, 4);
+});
+
+// What level 0 promises: the look is really there on the empty board, the
+// post it gives is really a post, and the hints get to one as quickly.
+test('an opening is one look at the empty board, and then a post', () => {
+  let rated = 0;
+  for (let size = 5; size <= 9; size++) {
+    for (let seed = 1; seed <= 60; seed++) {
+      const puzzle = generatePuzzle(size, seed * 7919 + size);
+      const rating = rate(puzzle);
+      const at = `size ${size} seed ${seed * 7919 + size}`;
+      assert.equal(rating.level === 0, rating.peak <= 3 && rating.openings.length > 0, at);
+      for (const opening of rating.openings) {
+        assert.equal(puzzle.solution[Math.floor(opening.post / size)], opening.post % size, `${at}: the opening is a post`);
+        assert.ok(opening.cost === 3 || opening.cost === 4, at);
+        // the same look, taken by hand: cross what it rules out and the hint is that post
+        const first = findHint({ size, regions: puzzle.regions, cells: new Array(size * size).fill(EMPTY) });
+        assert.ok(['confined', 'squeeze'].includes(first.rule), `${at}: the board opens with a plain look`);
+      }
+      if (rating.level === 0) rated++;
+    }
+  }
+  assert.ok(rated > 60, 'a good share of boards are level 0');
 });
 
 test('a board always gets the same rating', () => {
@@ -43,12 +75,12 @@ test('every generated puzzle is rated, across many puzzles', () => {
       assert.equal(rating.rules.single, size, `${at}: a move for every post`);
       assert.equal(rating.peak, Math.max(...rating.moves), at);
       assert.equal(rating.total, rating.moves.reduce((sum, cost) => sum + cost, 0), at);
-      assert.equal(rating.level, levelOf(rating.peak).level, at);
+      assert.equal(rating.level, levelOf(rating.peak, rating.openings.length > 0).level, at);
       assert.ok(rating.moves.every((cost) => Number.isInteger(cost) && cost >= 1), at);
       seen.add(rating.level);
     }
   }
-  assert.deepEqual([...seen].sort(), [1, 2, 3, 4, 5], 'the game makes boards of every level');
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3, 4, 5], 'the game makes boards of every level');
 });
 
 test('a bigger board is more work in all, level for level', () => {

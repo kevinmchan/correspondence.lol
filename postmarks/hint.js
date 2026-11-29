@@ -217,7 +217,44 @@ function reasoner(size, regions) {
     return null;
   }
 
-  return { all, rowOf, colOf, start, place, step, trial };
+  // --- The posts that one look at the empty board leaves forced -----------------------------
+  // Every confinement and every squeeze there is on the empty board is tried
+  // by itself; a row, column or district it leaves with one square has its
+  // post there. Returns [{ rule, post }], the rule being the look that did it.
+  function openings() {
+    const units = waiting(start());
+    const districts = units.filter((unit) => unit.kind === 'district');
+    const looks = [];
+    for (const line of ['row', 'column']) {
+      for (const district of districts) {
+        const index = lineOf[line](district.cells[0]);
+        if (district.cells.every((cell) => lineOf[line](cell) === index)) {
+          looks.push({ rule: 'confined', remove: all.filter((cell) => lineOf[line](cell) === index && regions[cell] !== district.index) });
+        }
+      }
+      for (const unit of units.filter((u) => u.kind === line)) {
+        const district = regions[unit.cells[0]];
+        if (unit.cells.every((cell) => regions[cell] === district)) {
+          looks.push({ rule: 'confined', remove: all.filter((cell) => regions[cell] === district && lineOf[line](cell) !== unit.index) });
+        }
+      }
+    }
+    for (const unit of units) {
+      const remove = all.filter((cell) => !unit.cells.includes(cell) && unit.cells.every((other) => blocks(cell, other)));
+      if (remove.length) looks.push({ rule: 'squeeze', remove });
+    }
+    const found = [];
+    for (const look of looks) {
+      const gone = new Set(look.remove);
+      for (const unit of units) {
+        const left = unit.cells.filter((cell) => !gone.has(cell));
+        if (left.length === 1 && !found.some((f) => f.post === left[0])) found.push({ rule: look.rule, post: left[0] });
+      }
+    }
+    return found;
+  }
+
+  return { all, rowOf, colOf, start, place, step, trial, openings };
 }
 
 // state: { size, regions, cells }. Returns
@@ -296,3 +333,8 @@ export function reasonThrough({ size, regions }) {
   }
   return { steps, finished: posts === size };
 }
+
+// The obvious places to start: the posts that one look at the empty board
+// leaves forced (one confinement or one squeeze, and then a row, column or
+// district with a single square). [{ rule, post }], empty if there are none.
+export const openingPosts = ({ size, regions }) => reasoner(size, regions).openings();
