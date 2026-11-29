@@ -79,6 +79,12 @@ are made.
   a speaker, a title card, a button that is an object in the world. Not a
   tooltip, a toast, a flat icon button or a page of headings. It stays
   soothing. The `script-review` agent checks every element for it.
+- Coherent, and either dark or comedic (the owner, 29 November 2026: the
+  review "should also check for coherence and either dark or comedic in
+  vibe"). A scene hangs together: what happens has a cause that can be seen,
+  characters act as themselves, and it joins the scenes beside it. And each
+  beat is funny, or has something wrong at its edges; a beat that is only
+  pleasant is neither. The `script-review` agent checks both.
 - Few words. Words are allowed on a screen (the owner's choice, 26 November
   2026, in place of the rule against them), and kept to the fewest: a short
   label, a short line. No paragraphs, no heavy instructions, no descriptions
