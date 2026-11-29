@@ -807,7 +807,7 @@ async function main() {
         const started = performance.now();
         const take = () => {
           const at = document.querySelector('.h-penny').getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/).slice(1).map(Number);
-          out.push(at);
+          out.push([...at, performance.now() - started]);
           if (performance.now() - started < 6000) requestAnimationFrame(take); else done(out);
         };
         requestAnimationFrame(take);
@@ -817,15 +817,21 @@ async function main() {
       assert.ok(lastS > first * 1.3, `it came no nearer: from ${first} to ${lastS}`);
       // on the street: it stands where its size says (the horizon at 168, its eyes 15.4 of its units above the ground)
       for (const [, y, scale] of seen) assert.ok(Math.abs(y - (168 + 15.4 * scale)) < 0.1, `off the street: at ${y} for a size of ${scale}`);
-      // still between steps: runs of frames where it does not move at all, and more than one of them
-      let stills = 0;
-      let run = 0;
-      for (let i = 1; i < seen.length; i++) {
-        const same = seen[i][0] === seen[i - 1][0] && seen[i][2] === seen[i - 1][2];
-        run = same ? run + 1 : 0;
-        if (run === 3) stills += 1;
+      // still between steps: stretches where it does not move at all, and more than one of them. A stretch is told by
+      // the time it lasts (a quarter of a second, by the page's own clock), not by how many frames were drawn in it: on
+      // a machine that draws a frame every 150 ms, the 540 ms it stops to look is under four frames, and counted in
+      // frames it was missed (#153).
+      const STILL = 250;
+      const spans = []; // how long each stretch of standing still lasted
+      let since = 0;
+      for (let i = 1; i <= seen.length; i++) {
+        const same = i < seen.length && seen[i][0] === seen[i - 1][0] && seen[i][2] === seen[i - 1][2];
+        if (same) continue;
+        if (i - 1 > since) spans.push(Math.round(seen[i - 1][3] - seen[since][3]));
+        since = i;
       }
-      assert.ok(stills >= 3, `it slid: only ${stills} moments of standing still in six seconds of coming nearer`);
+      const stills = spans.filter((ms) => ms >= STILL).length;
+      assert.ok(stills >= 3, `it slid: only ${stills} moments of standing still in six seconds of coming nearer (${seen.length} frames; still for ${spans.join(', ')} ms)`);
     }),
 
     check('the introduction, the other ways up the street, with less motion asked for: each gets to the glass and through the portal', { reducedMotion: 'reduce' }, async (page) => {
