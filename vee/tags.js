@@ -3,7 +3,7 @@
 // A tag is a mark left where nobody is told to look. Whoever notices it and
 // touches it has found it: it is theirs from then on (on this device), and it
 // is kept on the home page's map. There is one so far, the night
-// (penny/sky.js): a picture of five lights that comes to life.
+// (vee/sky.js): a picture of five lights that comes to life.
 //
 // Where it hides: on a screen, somewhere in what is empty of it, and
 // somewhere else each visit. On the map behind the board of a game it is in
@@ -11,9 +11,9 @@
 // changes from game to game. It is printed as faintly as the map itself.
 // (Only where there is room for it. It is something to press, and on a phone
 // that asks for more room than it is drawn in: see FINGER, below.)
-// Nothing points at it, and Penny, who gives nothing away, does not look at
+// Nothing points at it, and Vee, who gives nothing away, does not look at
 // it. It glints, now and then, but only once nothing has been pressed for a
-// few seconds: like everything else in Penny's world, it is found by whoever
+// few seconds: like everything else in Vee's world, it is found by whoever
 // is not in a hurry.
 //
 // It is a way through, and it goes on being one after it has been found: the
@@ -23,7 +23,7 @@
 // the picture comes turning up out of that place to meet you, and is the
 // night by the time it is upright. The way back from the night tumbles the
 // other way, to wherever it was gone from (shared/nav.js gives those moves
-// their time; penny/tags.css draws them).
+// their time; vee/tags.css draws them).
 
 import { go } from '/shared/nav.js';
 import { audio, isMuted, noise, tone } from '/postmarks/sound.js';
@@ -55,7 +55,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const SMALL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.2 1.8C6.2 3.8 7.65 5.8 9.1 5.8C7.65 5.8 6.2 7.8 6.2 9.8C6.2 7.8 4.75 5.8 3.3 5.8C4.75 5.8 6.2 3.8 6.2 1.8zM11.2 5.7C11.2 8.5 13.25 11.3 15.3 11.3C13.25 11.3 11.2 14.1 11.2 16.9C11.2 14.1 9.15 11.3 7.1 11.3C9.15 11.3 11.2 8.5 11.2 5.7zM17.3 10.8C17.3 14.05 19.75 17.3 22.2 17.3C19.75 17.3 17.3 20.55 17.3 23.8C17.3 20.55 14.85 17.3 12.4 17.3C14.85 17.3 17.3 14.05 17.3 10.8z"/><circle cx="15.7" cy="6.2" r="1.1"/><circle cx="6.3" cy="15.9" r="1"/></svg>';
 // The picture as the night has it before it wakes, for the way through:
 // every light where the night will have it, the shape it will be (the same
-// path the night draws: penny/stars.js) and the colour it will be against the
+// path the night draws: vee/stars.js) and the colour it will be against the
 // night's black. When the night is there underneath, taking this away is to
 // change nothing that can be seen. `side` is how big it is going to be on the
 // screen.
@@ -63,7 +63,7 @@ function picture(side) {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 1 1');
   svg.setAttribute('aria-hidden', 'true');
-  // (the night adds a light's colour to its black, as light adds to dark: penny/sky.js)
+  // (the night adds a light's colour to its black, as light adds to dark: vee/sky.js)
   const black = [1, 3, 5].map((at) => parseInt(SKY.slice(at, at + 2), 16));
   svg.setAttribute('fill', `rgb(${WARM.map((part, i) => Math.min(255, Math.round(black[i] + part * REST))).join(' ')})`);
   for (const light of PICTURE) {
@@ -85,12 +85,12 @@ function picture(side) {
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const TUMBLE_MS = 1100; // how long the tumble takes (shared/nav.js waits a little longer than this)
 // The tumble, from where the mark is. The screen it is on falls away into
-// that place, turning (penny/tags.css does that part: it is told where the
+// that place, turning (vee/tags.css does that part: it is told where the
 // place is). And the picture comes up out of it, turning the other way, a
 // whole turn, and growing, until it is upright exactly where the night has
 // it. Then the night itself is there underneath, and this is taken away.
 // What the tumble sounds like: a long breath of air, and one soft note
-// falling away. (On the way back the note rises: penny/sky.js.)
+// falling away. (On the way back the note rises: vee/sky.js.)
 function whoosh() {
   if (!audio() || isMuted() || still()) return;
   tone({ freq: 740, to: 185, dur: 1.05, type: 'sine', gain: 0.04, attack: 0.08 });
@@ -111,13 +111,13 @@ function tumble(from) {
   const veil = document.createElement('div');
   veil.className = 'tag-rise';
   veil.setAttribute('aria-hidden', 'true');
-  // (while the picture is on its way, the night keeps its own lights dark: penny/sky.js)
+  // (while the picture is on its way, the night keeps its own lights dark: vee/sky.js)
   document.documentElement.classList.add('tumbling');
   // The square is laid out once, where the picture is going to be and as big
   // as it is going to be, and drawn once. All the way from the mark to there
   // it is only moved, turned and scaled, and made less see-through: nothing
   // is laid out or drawn again on the way, which is what a phone can do
-  // smoothly. (Its corners are a tile's the whole way: penny/tags.css.)
+  // smoothly. (Its corners are a tile's the whole way: vee/tags.css.)
   const square = document.createElement('div');
   const put = ({ x, y, side }) => Object.assign(square.style, { left: `${x}px`, top: `${y}px`, width: `${side}px`, height: `${side}px` });
   put(place);
@@ -186,13 +186,14 @@ const QUIET_MS = 5000; // how long nothing has to have been pressed before it gl
 const SETTLING_MS = 1600; // how long a screen is given to settle before anything is hidden in it
 const NOWHERE_MS = 2500; // how long a screen that had no place for it is left alone before it is looked over again
 // What counts as the empty ground of a screen, besides its own <main>: the
-// wrappers that only lay a screen out, the bare room of the film's scenes,
+// wrappers that only lay a screen out, the bare room of the film's scenes
+// (and the sky of the place where Stamp is found),
 // and the plot of map a room's building stands on (where it is the map
 // outside the door, beside the path, that is empty).
-const GROUND = '.walk-ground, .radio-ground, .office-stage, .jam, .plot';
+const GROUND = '.walk-ground, .radio-ground, .office-stage, .jam, .plot, .stamp-stage .d-sky';
 // And what is drawn on that ground but lets a finger straight through it, so
 // that looking under a point does not find it: the places already walked,
-// lying below the one Penny is at. The mark is not put on those either.
+// lying below the one Vee is at. The mark is not put on those either.
 const THROUGH = '.walk-known .cell';
 // It is small, and it is still something to press: so it is held to what
 // everything to press on a phone is held to (tests/browser/mini.e2e.cjs). It
@@ -229,7 +230,7 @@ export function hide(life, { main, map = null, board = () => null, seed = () => 
   let at = null; // where it is: a square of the map as [column, row], or a place on the page as [column, row] of a grid of its own
   let nowhere = -Infinity; // when the screen was last looked over and found to have no place for it
   const since = performance.now();
-  // What of the page is at a point of the window, the mark itself and Penny's layer aside; and whatever is inert, which
+  // What of the page is at a point of the window, the mark itself and Vee's layer aside; and whatever is inert, which
   // is not the page but a picture laid over it (a room's other world, laid over the room as a copy of it while the two
   // are crossing: room/worlds.js), with nothing there to press.
   const under = (x, y) => document.elementsFromPoint(x, y).find((element) => !mark.contains(element) && !element.closest('.pal, .pal-air, [inert]')) ?? null;
@@ -237,7 +238,7 @@ export function hide(life, { main, map = null, board = () => null, seed = () => 
 
   function place() {
     if (life.over || mark.classList.contains('gone')) return; // (touched, it is on its way through: nothing more is asked of the page)
-    // (not until the page has settled and Penny has come up to where it stands: or it would be put down and then moved)
+    // (not until the page has settled and Vee has come up to where it stands: or it would be put down and then moved)
     if (performance.now() - since < SETTLING_MS) return;
     if (!allowed() || document.querySelector('dialog[open]')) {
       mark.hidden = true;
@@ -253,7 +254,7 @@ export function hide(life, { main, map = null, board = () => null, seed = () => 
     const inset = squares ? (pitch - size) / 2 : 10; // (in the middle of its square, where there are squares)
     const spot = ([column, row]) => [x0 + column * step + inset, y0 + row * step + inset]; // where a place is, within main
     const play = board()?.getBoundingClientRect();
-    const penny = document.querySelector('.pal:not([data-height="gone"]) .pal-penny')?.getBoundingClientRect();
+    const vee = document.querySelector('.pal:not([data-height="gone"]) .pal-vee')?.getBoundingClientRect();
     const drawn = [...main.querySelectorAll(THROUGH)].map((each) => each.getBoundingClientRect());
     // everything else there is to press, as a finger has it: by its box. (Not what is inert: nothing there can be
     // pressed. A copy of the page laid over it holds a copy of the mark, exactly over the mark: counted, it would
@@ -276,7 +277,7 @@ export function hide(life, { main, map = null, board = () => null, seed = () => 
       if (pressed.some((box) => over(left, top, box, 1))) return false;
       return ground(under(left + size / 2, top + size / 2));
     };
-    // Whether a place is somewhere it could be put: in the window, clear of the play, of Penny, and of everything else.
+    // Whether a place is somewhere it could be put: in the window, clear of the play, of Vee, and of everything else.
     const free = (where) => {
       const [left, top] = [frameBox.left + spot(where)[0], frameBox.top + spot(where)[1]];
       if (left < 6 || top < Math.max(6, frameBox.top, safe.top) || left + size > window.innerWidth - 6 || top + size > Math.min(window.innerHeight - Math.max(6, safe.bottom), frameBox.bottom - 6)) return false;
@@ -284,10 +285,10 @@ export function hide(life, { main, map = null, board = () => null, seed = () => 
       if (pressed.some((box) => over(left, top, box, -APART))) return false;
       // not up against the board, where a slip of the finger would be a move
       if (play && left + size > play.left - step * 0.6 && left < play.right + step * 0.6 && top + size > play.top - step * 0.6 && top < play.bottom + step * 0.6) return false;
-      // not where Penny is standing, however far up it comes. (Should Penny
-      // walk over it later, Penny is simply in front of it: pal.js does not
+      // not where Vee is standing, however far up it comes. (Should Vee
+      // walk over it later, Vee is simply in front of it: pal.js does not
       // count it among what it must keep out of the way of.)
-      if (penny && left + size > penny.left - 12 && left < penny.right + 12 && top + size > window.innerHeight - penny.height * 1.05) return false;
+      if (vee && left + size > vee.left - 12 && left < vee.right + 12 && top + size > window.innerHeight - vee.height * 1.05) return false;
       // nor on anything drawn there that a finger goes through
       if (drawn.some((box) => box.width > 0 && left + size > box.left - 4 && left < box.right + 4 && top + size > box.top - 4 && top < box.bottom + 4)) return false;
       // and nothing of the page's on any of it, or right beside it
@@ -375,7 +376,7 @@ export function hide(life, { main, map = null, board = () => null, seed = () => 
 // hides its own, in a square of its map: postmarks/ui.js. The night has none:
 // it is where they lead. And once it has been found, the home page has it
 // where it is kept.)
-const DARK = ['office', 'slow', 'taste'];
+const DARK = ['office', 'slow', 'stamp', 'taste'];
 window.addEventListener('screen', (event) => {
   const { name, life, root } = event.detail ?? {};
   const main = root?.querySelector('main');

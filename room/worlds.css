@@ -14,10 +14,10 @@
    colours, backgrounds, shadows, filters, corners and decorations drawn outside
    the flow, and nothing else. Where a label takes another face (the typewriter),
    its line height is held, in both worlds, so that the face cannot move it.
-   tests/browser/penny.e2e.cjs measures every box in both worlds. */
+   tests/browser/vee.e2e.cjs measures every box in both worlds. */
 
 /* --- The portal: the way in, and the way back ----------------------------------------------
-   The home page's portal (.portal, penny/walk.css), the size of the buttons beside it: a ring of
+   The home page's portal (.portal, vee/walk.css), the size of the buttons beside it: a ring of
    the game's colours round a middle that shows where it leads. From outside that is the dark of
    the drama; from inside, the light of the cartoon, a long way off. It belongs to neither world:
    the copy of the page, and the film over the drama, have a hole where it is (room/worlds.js), so

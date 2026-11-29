@@ -1,6 +1,6 @@
 // The app's one page, and the moves between its screens.
 //
-// The screens: the introduction to Penny (/?hello), scene one of the film (/?office) and scene two (/?slow), home (/), opening and joining a room (/?open, /?join), the map walked with Penny (/?walk), the night sky (/?sky), Marcus Pell's reel (/reels/marcus/), a room
+// The screens: the introduction to Vee (/?hello), scene one of the film (/?office) and scene two (/?slow), home (/), opening and joining a room (/?open, /?join), the map walked with Vee (/?walk), where Stamp is found (/?stamp), the night sky (/?sky), Marcus Pell's reel (/reels/marcus/), a room
 // (/room/?id=…), a game (/postmarks/…) the music maker (/jam/) and its radio (/jam/?taste). Each is a template in the page and a module with a
 // mount(root, life) function. Going from one to another swaps what is on the
 // page without loading a new one, so the music keeps playing, and the two
@@ -14,7 +14,7 @@ import { play } from '/postmarks/sound.js';
 import { screenUp } from './profile.js';
 import { newLife } from './screen.js';
 // (what is hidden on every screen, and the way through it: it listens for each screen as it arrives)
-import '/penny/tags.js';
+import '/vee/tags.js';
 
 // (Opening and joining a room live at the home address with a word after the
 // question mark, so that they need no page of their own on the server.)
@@ -23,12 +23,13 @@ const asks = (url, word) => isHome(url.pathname) && url.searchParams.has(word);
 const SCREENS = [
   { name: 'open', depth: 1, match: (path, url) => asks(url, 'open'), load: () => import('/rooms.js'), mount: 'mountOpen' },
   { name: 'join', depth: 1, match: (path, url) => asks(url, 'join'), load: () => import('/rooms.js'), mount: 'mountJoin' },
-  { name: 'hello', depth: 1, match: (path, url) => asks(url, 'hello'), load: () => import('/penny/hello.js') },
-  { name: 'office', depth: 1, match: (path, url) => asks(url, 'office') || asks(url, 'penny'), load: () => import('/penny/office.js') },
-  { name: 'slow', depth: 1, match: (path, url) => asks(url, 'slow'), load: () => import('/penny/slow.js') },
-  { name: 'walk', depth: 1, match: (path, url) => asks(url, 'walk'), load: () => import('/penny/walk.js') },
-  { name: 'sky', depth: 1, match: (path, url) => asks(url, 'sky'), load: () => import('/penny/sky.js') },
-  { name: 'reel', depth: 1, match: (path) => path.startsWith('/reels/'), load: () => import('/penny/reel.js') }, // (each reel at an address of its own: reels/reels.js)
+  { name: 'hello', depth: 1, match: (path, url) => asks(url, 'hello'), load: () => import('/vee/hello.js') },
+  { name: 'office', depth: 1, match: (path, url) => asks(url, 'office') || asks(url, 'vee'), load: () => import('/vee/office.js') },
+  { name: 'slow', depth: 1, match: (path, url) => asks(url, 'slow'), load: () => import('/vee/slow.js') },
+  { name: 'walk', depth: 1, match: (path, url) => asks(url, 'walk'), load: () => import('/vee/walk.js') },
+  { name: 'stamp', depth: 1, match: (path, url) => asks(url, 'stamp'), load: () => import('/vee/stamp.js') },
+  { name: 'sky', depth: 1, match: (path, url) => asks(url, 'sky'), load: () => import('/vee/sky.js') },
+  { name: 'reel', depth: 1, match: (path) => path.startsWith('/reels/'), load: () => import('/vee/reel.js') }, // (each reel at an address of its own: reels/reels.js)
   { name: 'home', depth: 0, match: isHome, load: () => import('/home.js') },
   { name: 'room', depth: 1, match: (path) => path.startsWith('/room'), load: () => import('/room/room.js') },
   { name: 'game', depth: 2, match: (path) => path.startsWith('/postmarks'), load: () => import('/postmarks/ui.js') },
@@ -40,11 +41,11 @@ const keyOf = (url) => url.pathname + url.search;
 
 const MOVE_MS = 360;
 // Between the home page and the map the move is through a portal, not a slide,
-// and is given longer (penny/walk.css).
+// and is given longer (vee/walk.css).
 const PORTAL_MS = 950;
 const throughPortal = (a, b) => ['home,walk', 'hello,home'].includes([a, b].sort().join());
 // Between any screen and the night the move is a tumble, and is given longer
-// still (penny/tags.js, penny/tags.css).
+// still (vee/tags.js, vee/tags.css).
 const TUMBLE_MS = 1180;
 const tumbling = (a, b) => a === 'sky' || b === 'sky';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -87,7 +88,7 @@ async function show(url, { announce }) {
   current = { key: keyOf(url), screen, root, life };
   screenUp(screen.name); // (the browser's bars, for the ground it stands on)
   module[screen.mount ?? 'mount'](root, life);
-  // (Penny, who stands over all the screens, wants to know whose turn it is: penny/pal.js)
+  // (Vee, who stands over all the screens, wants to know whose turn it is: vee/pal.js)
   window.dispatchEvent(new CustomEvent('screen', { detail: { name: screen.name, life, root } }));
 
   if (!leaving) return;
@@ -173,6 +174,6 @@ document.addEventListener('close', (event) => {
 
 // The first screen: whichever one the address asks for. (The story is not
 // where the app opens: it is reached from the home page, by the portal, which
-// goes back to its beginning, penny/hello.js, or by play, which goes on from
+// goes back to its beginning, vee/hello.js, or by play, which goes on from
 // wherever it was left.)
 move(new URL(location.href), { announce: false });

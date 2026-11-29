@@ -75,8 +75,8 @@ const animations = () => {
 // To the browser the page's stylesheets are one sheet: a second animation of
 // a name takes the place of the first, everywhere, and nothing says so. The
 // game's letters once arrived under the name the page itself arrives by, and
-// its finale hopped under Penny's. So every screen the app opened on spun into
-// place the way a letter does, and Penny had never hopped the way it is drawn to.
+// its finale hopped under Vee's. So every screen the app opened on spun into
+// place the way a letter does, and Vee had never hopped the way it is drawn to.
 test('no two animations have the same name', () => {
   const twice = [...animations()].filter(([, files]) => files.length > 1).map(([name, files]) => `${name} (${files.join(', ')})`);
   assert.deepEqual(twice, []);

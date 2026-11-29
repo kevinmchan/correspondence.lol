@@ -1,6 +1,6 @@
 // The night's rules. No page here and no sound, only data and arithmetic, so
-// the tests can run it. The screen is penny/sky.js and what it sounds like is
-// penny/chimes.js.
+// the tests can run it. The screen is vee/sky.js and what it sounds like is
+// vee/chimes.js.
 //
 // The night is a picture come to life: five lights on black. Three are stars
 // with four points, in a line that falls from the top left, each bigger than
@@ -71,8 +71,8 @@ export function outline(steps = 40) {
 // away to. (In the picture the points never quite thin away to nothing: each
 // can be seen to its tip.) About the star's own middle, in units of the
 // picture's side, as the path data that a canvas and an SVG both take: the
-// night draws its stars with it (penny/sky.js) and so does the way through
-// to the night (penny/tags.js), which have to be the same shape to the pixel.
+// night draws its stars with it (vee/sky.js) and so does the way through
+// to the night (vee/tags.js), which have to be the same shape to the pixel.
 // `side` is how big the picture is on the screen, in pixels: a needle is
 // never thinner than can be seen there.
 export const NEEDLE = 0.0006; // how thick the very tip of a point is, as a share of the picture's side
@@ -203,7 +203,7 @@ export const often = (light, heat = 0) => (24 + 22 * nearness(light)) / (1 + 6 *
 // tall phone a little wider than the window, since the picture has room to
 // spare at its sides. It is put on whole pixels and is a whole number of them
 // across. The way through to the night lays a picture over the night's own
-// (penny/tags.js), and the two are only the same to the pixel if neither is
+// (vee/tags.js), and the two are only the same to the pixel if neither is
 // left to be nudged onto the screen's pixels in its own way: at half a pixel
 // each was nudged differently, and the stars moved over by one as the one
 // picture gave way to the other.

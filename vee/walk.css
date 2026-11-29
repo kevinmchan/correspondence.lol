@@ -1,4 +1,4 @@
-/* Walking the map with Penny: the portals, the map, and the places on it. */
+/* Walking the map with Vee: the portals, the map, and the places on it. */
 
 /* --- A portal: a ring of the game's colours turning round a dark middle ------------ */
 .portal {
@@ -61,10 +61,10 @@
 
 /* --- A place on it ------------------------------------------------------------------
    Up the screen is far and onward; down is near and known. The place sits
-   just above Penny's head, the portal opens on the square above it, and the
+   just above Vee's head, the portal opens on the square above it, and the
    places already walked lie flat below, mostly under the edge it stands at. */
 .screen-walk main.walk { position: relative; padding: 0; overflow: clip; }
-.walk .penny-back { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); z-index: 3; }
+.walk .vee-back { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); z-index: 3; }
 .walk-ground {
   --top: max(5.5rem, calc(env(safe-area-inset-top) + 5rem)); /* clear of the way back and the sound so far */
   --bottom: calc(var(--pal-w) * 0.7 + env(safe-area-inset-bottom, 0px) + 1.6rem); /* clear of its face */
@@ -90,7 +90,7 @@
 .walk[data-hour="4"] .walk-light { opacity: 1; background: linear-gradient(to bottom, rgb(88 72 152 / 0.24), rgb(240 118 88 / 0.22)); }
 .walk-ground .portal { z-index: 3; }
 
-/* A phone held sideways: no room under the map, so Penny stands at its right-hand end. */
+/* A phone held sideways: no room under the map, so Vee stands at its right-hand end. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .walk-ground { --top: 3.4rem; --bottom: 1rem; padding-left: 4rem; padding-right: calc(var(--pal-w) + 2rem); }
 }
@@ -142,7 +142,7 @@
 .walk-board .cell.ringing.sought { --ring: #f8d95a; }
 @keyframes ringing { 0% { outline-color: var(--ring); outline-offset: 0; filter: brightness(1.25); } 100% { outline-color: transparent; outline-offset: 0.42em; filter: none; } }
 
-/* What Penny hears, on the square that was touched (walk.js warm()): waiting
+/* What Vee hears, on the square that was touched (walk.js warm()): waiting
    while it listens; then its warmth, by how close the sound is; or a moment's
    greying for nothing heard. */
 .walk-board .cell.asking { z-index: 3; outline: 0.07em solid color-mix(in srgb, var(--ink) 40%, transparent); outline-offset: 1px; }
@@ -154,7 +154,7 @@
 .walk-board .cell.cold { animation: cold 900ms ease-out; }
 @keyframes cold { 0%, 55% { filter: saturate(0.35) brightness(0.9); } 100% { filter: none; } }
 
-/* What Penny knows, as against what it hears: its own seal, stamped on the
+/* What Vee knows, as against what it hears: its own seal, stamped on the
    square. Red, crisp, no glow: nothing like the warmth above. */
 .walk-board .cell.known { z-index: 3; outline: 0.075em solid var(--ink); outline-offset: 1px; }
 .walk-board .cell.known::after {
@@ -165,7 +165,7 @@
 
 /* One tap leaves a square ajar, for as long as a second tap would count. */
 .walk-board .cell.ajar { z-index: 3; filter: brightness(1.1); box-shadow: 0 0 0 0.06em var(--paper), 0 0.16em 0.3em rgb(0 0 0 / 0.28), inset 0 -0.14em 0 rgb(0 0 0 / 0.14); }
-/* The crosses Penny cannot answer for, when they have left something with nowhere to go. */
+/* The crosses Vee cannot answer for, when they have left something with nowhere to go. */
 .walk-board .cell.starve { z-index: 3; outline: 0.07em dashed var(--ink); outline-offset: 1px; animation: starve-still 600ms ease-out both; }
 /* A loud post stirring of its own accord. */
 .walk-board .cell.stir { animation: stir-still 700ms ease-out; }
@@ -200,15 +200,15 @@
 /* --- The home page: the same map, from much further up ---------------------------
    Squares half the size of the page's dots, over the whole page, strongest
    round the one place marked on it: the portal, top left. A square is about
-   the size of one of Penny's eyes. (home.js lines the squares up with the
+   the size of one of Vee's eyes. (home.js lines the squares up with the
    dots.) */
 .home-map { --pitch: 0.875rem; --map-x: 0px; --lit-x: 2.625rem; --lit-y: calc(var(--map-y, 0px) + 3.5rem); }
 .home-map.map-far { --fade: radial-gradient(circle at var(--lit-x) var(--lit-y), #000 0, rgb(0 0 0 / 0.8) 3rem, rgb(0 0 0 / 0.3) 9rem); }
 /* the portal takes up one block of sixteen squares */
 /* (on a phone with a notch it comes down clear of it) */
-/* (at the foot of the page, on the left, where Penny stands on the right: above the version) */
+/* (at the foot of the page, on the left, where Vee stands on the right: above the version) */
 .home-portal { position: absolute; z-index: 1; left: calc(0.875rem + 3px); bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem); width: calc(3.5rem - 6px); }
-/* the page ends above Penny's head, so that nothing has to be read or pressed through it */
+/* the page ends above Vee's head, so that nothing has to be read or pressed through it */
 .screen-home main { padding-bottom: calc(var(--pal-w) * 0.6 + env(safe-area-inset-bottom, 0px) + 1.2rem); }
 
 /* Going through the home page's portal is not a slide to the next screen: the
@@ -219,7 +219,7 @@
   .screen-home.leaving.forth ~ .screen-walk.entering { animation: map-arrive 700ms cubic-bezier(0.2, 0.7, 0.3, 1) 240ms both; }
   .screen-walk.leaving.back:has(~ .screen-home) { transform-origin: var(--portal-x, 2.6rem) var(--portal-y, 6rem); animation: map-fall 600ms cubic-bezier(0.5, 0, 0.7, 0.6) both; }
   .screen-walk.leaving.back ~ .screen-home.entering { transform-origin: var(--portal-x, 2.6rem) var(--portal-y, 6rem); animation: map-near 700ms cubic-bezier(0.2, 0.7, 0.3, 1) 240ms both; }
-  /* (and the same through it to the story's beginning, penny/hello.js) */
+  /* (and the same through it to the story's beginning, vee/hello.js) */
   .screen-home.leaving.forth:has(~ .screen-hello) { transform-origin: var(--portal-x, 2.6rem) var(--portal-y, 6rem); animation: map-rush 620ms cubic-bezier(0.5, 0, 0.7, 0.6) both; }
   .screen-home.leaving.forth ~ .screen-hello.entering { animation: map-arrive 700ms cubic-bezier(0.2, 0.7, 0.3, 1) 240ms both; }
   .screen-hello.leaving.back:has(~ .screen-home) { transform-origin: var(--portal-x, 2.6rem) var(--portal-y, 6rem); animation: map-fall 600ms cubic-bezier(0.5, 0, 0.7, 0.6) both; }
@@ -232,8 +232,8 @@
 
 /* --- The game itself, the same way ------------------------------------------------
    The board is a few lit districts of the map, which goes on, faint, all round
-   it; and the page ends above Penny's head. */
-/* (the board sits in the middle of the room between the top bar and Penny, where a thumb is) */
+   it; and the page ends above Vee's head. */
+/* (the board sits in the middle of the room between the top bar and Vee, where a thumb is) */
 .screen-game main { justify-content: safe center; position: relative; z-index: 0; padding-bottom: calc(var(--pal-w) * 0.5 + env(safe-area-inset-bottom, 0px) + 1rem); }
 .game-map { z-index: -1; }
 .game-map[hidden] { display: none; }

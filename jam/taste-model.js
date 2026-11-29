@@ -1,4 +1,4 @@
-// What the meter on Penny's Radio shows and its reading reports (jam/taste.js), the taste test: what is
+// What the meter on Vee's Radio shows and its reading reports (jam/taste.js), the taste test: what is
 // measured about a loop, the model of what you like, and the test of whether that model can really tell.
 //
 // THE EXPERIMENT. Two loops at a time. You pick the one you prefer; it stays,

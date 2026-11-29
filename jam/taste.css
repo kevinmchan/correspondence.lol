@@ -1,4 +1,4 @@
-/* Penny's Radio (jam/taste.js): a work in a gallery that keeps music. The radio
+/* Vee's Radio (jam/taste.js): a work in a gallery that keeps music. The radio
    is the work, standing on a pale plinth under a light, with the gallery's
    label on the plinth. It is played, without words; and it is read about, in
    the reading, the gallery's entry for it, which the tag on its side opens. */
@@ -7,11 +7,11 @@
    Never the white of a page: a room of the world, at dusk, and built of it. A
    deep wall, of the colour old galleries are painted, with the map's squares
    faint on it; a light from above that falls on the work; and a floor, which is
-   the map laid flat and going away from you. Penny stands at the bottom edge,
+   the map laid flat and going away from you. Vee stands at the bottom edge,
    in front of it all, a visitor, as you are. Everything here is low and soft:
    the squares are barely there, and nothing in the room moves but the light,
    slowly, with the story. (--floor is how far up the screen the floor comes,
-   behind Penny; --base, where the plinth stands on it.) */
+   behind Vee; --base, where the plinth stands on it.) */
 .screen-taste main.radio-world {
   --wall: #284757; --wall-dark: #132631; --floor-far: #0c161d; --floor-near: #18252f;
   --floor: calc(var(--pal-w) * 0.45 + env(safe-area-inset-bottom, 0px));
@@ -22,7 +22,7 @@
   touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
 :root[data-theme="dark"] .screen-taste main.radio-world { --wall: #1e3a49; --wall-dark: #0d1b23; --floor-far: #081016; --floor-near: #101b23; }
-.radio-world .penny-back { background: rgb(246 241 231 / 0.14); color: #f6f1e7; z-index: 3; }
+.radio-world .vee-back { background: rgb(246 241 231 / 0.14); color: #f6f1e7; z-index: 3; }
 /* the map's squares on the wall: a column of them stands behind the work, and they are faintest away from the light */
 .radio-world .map-far {
   z-index: -4; --pitch: 3.4rem; background: rgb(246 241 231 / 0.04);
@@ -33,7 +33,7 @@
    follows the story and nothing else: cold while the one who shows how is here, warming once it has gone,
    slowly (README, "How a place says it": cold in a hurry, warmer once slowed). It is the same however many
    stations have been kept and whatever the experiment makes of them: the room has no opinion on the question
-   the piece asks (README, "The question Penny's Radio asks"). */
+   the piece asks (README, "The question Vee's Radio asks"). */
 .gallery-light {
   --at: calc(50% - 0.9rem); /* over the work, which stands a little left of the middle (for the tag on its side) */
   position: absolute; inset: 0; transition: opacity 2.8s ease;
@@ -91,7 +91,7 @@
    A pale box the set stands on, as wide as the set (--work-w) and centred under
    it. Drawn as the set is drawn: a face, a top that its feet stand on, and a
    side, and it stands on the floor, a little nearer than the wall, behind
-   Penny. It takes the room under the set that a line of words used to, and no more, so
+   Vee. It takes the room under the set that a line of words used to, and no more, so
    the set is as big as it ever was. The label is on its face: the work's
    title, what it is made of, and whose it is. It says what the gallery says,
    and nothing of the tag. */
@@ -99,7 +99,7 @@
   --face: #e6e0d4; --face-low: #c2baab; --top-face: #f8f4ec; --side: #a89f8f;
   position: relative; z-index: -1; flex: none; box-sizing: border-box;
   width: var(--work-w); height: 1.9rem; margin: 0 1.8rem 0 0; /* drawn */ font-size: calc(var(--work-w) / 23);
-  display: grid; grid-template-areas: "label"; justify-content: start; align-items: start; padding-left: 1.5em; /* (to the left of its face: Penny stands under the tag, on the right) */
+  display: grid; grid-template-areas: "label"; justify-content: start; align-items: start; padding-left: 1.5em; /* (to the left of its face: Vee stands under the tag, on the right) */
 }
 :root[data-theme="dark"] .plinth { --face: #d2cbbe; --face-low: #9f978a; --top-face: #e9e3d8; --side: #8a8275; }
 /* its face (and its side, in shadow), from just under the set's feet on down: the floor in front of it, nearer, is drawn over its foot */
@@ -273,7 +273,7 @@
 .radio .static { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: repeating-linear-gradient(0deg, rgb(246 241 231 / 0.16) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(246 241 231 / 0.08) 0 2px, transparent 2px 5px); }
 
 /* The pointer of the one who shows how: three cold chevrons that streak across in a straight line; and its mark for
-   two taps, four corners that flash on and off. Hard edges and no glow, where Penny's fingertip is round and warm. */
+   two taps, four corners that flash on and off. Hard edges and no glow, where Vee's fingertip is round and warm. */
 .radio .cue { position: absolute; left: 50%; top: 50%; width: 5.2em; height: 2.2em; margin: -1.1em -2.6em; pointer-events: none; opacity: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 22' fill='none' stroke='%23dfeeff' stroke-width='3.2' stroke-linecap='square'%3E%3Cpath d='M14 3L5 11l9 8M30 3l-9 8 9 8M46 3l-9 8 9 8'/%3E%3C/svg%3E") center / contain no-repeat; }
 .radio .reticle { position: absolute; left: 50%; top: 50%; width: 3em; height: 3em; margin: -1.5em; pointer-events: none; opacity: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='%23dfeeff' stroke-width='2.6' stroke-linecap='square'%3E%3Cpath d='M2 9V2h7M21 2h7v7M28 21v7h-7M9 28H2v-7'/%3E%3C/svg%3E") center / contain no-repeat; }
 .radio .cue.on, .radio .reticle.on { opacity: 0.95; }
@@ -346,7 +346,7 @@
 .radio .lab-plate::before { content: ""; position: absolute; left: 0.12em; top: 0.1em; width: 0.26em; height: 0.26em; border-radius: 50%; background: #22303c; } /* its rivet */
 .radio .lab-plate svg { width: 1.15em; height: 1.15em; }
 .radio .lab-tag:focus-visible .lab-plate { outline: 0.2em solid #f8d95a; outline-offset: 0.1em; }
-/* seen by Penny: a warm ring spreads from it. Noted by the lab: one cold glint crosses it. */
+/* seen by Vee: a warm ring spreads from it. Noted by the lab: one cold glint crosses it. */
 .radio .lab-tag.shown .lab-plate { outline: 0.16em solid #f6a070; outline-offset: 0.14em; }
 .radio .lab-tag.glint .lab-plate { background: linear-gradient(#9ad3f7 0 0.5em, #ffffff 0.5em); }
 @media (prefers-reduced-motion: no-preference) {
@@ -421,12 +421,12 @@
 .reading .entry cite { font-style: italic; }
 .reading .entry h2:focus { outline: none; } /* (it is where the reading opens, so that it opens at the top: there is nothing to press there) */
 .reading .tombstone { margin: 0.35rem 0 0; font-family: var(--font-text); font-size: var(--text-caption); line-height: var(--leading-loose); color: var(--muted); }
-/* what Dot said, once Dot has said it: the audio guide's stop for this work */
-.reading .dot-told { margin: 0; display: grid; grid-template-columns: 2.5rem 1fr; column-gap: 0.8rem; row-gap: 0.3rem; align-items: start; }
-.reading .dot-told svg { grid-row: span 2; width: 2.5rem; height: 2.5rem; }
-.reading .dot-told blockquote { margin: 0.2rem 0 0; font-size: var(--text-lead); font-style: italic; line-height: var(--leading-tight); color: var(--ink); }
-.reading .dot-told figcaption { font-family: var(--font-text); font-size: var(--text-caption); line-height: var(--leading-snug); color: var(--muted); }
-.reading .dot-told figcaption b { display: block; font-size: var(--text-fine); font-weight: var(--weight-medium); letter-spacing: var(--track-label); text-transform: uppercase; }
+/* what Stamp said, once Stamp has said it: the audio guide's stop for this work */
+.reading .stamp-told { margin: 0; display: grid; grid-template-columns: 2.5rem 1fr; column-gap: 0.8rem; row-gap: 0.3rem; align-items: start; }
+.reading .stamp-told svg { grid-row: span 2; width: 2.5rem; height: 2.5rem; }
+.reading .stamp-told blockquote { margin: 0.2rem 0 0; font-size: var(--text-lead); font-style: italic; line-height: var(--leading-tight); color: var(--ink); }
+.reading .stamp-told figcaption { font-family: var(--font-text); font-size: var(--text-caption); line-height: var(--leading-snug); color: var(--muted); }
+.reading .stamp-told figcaption b { display: block; font-size: var(--text-fine); font-weight: var(--weight-medium); letter-spacing: var(--track-label); text-transform: uppercase; }
 /* the question the piece asks, and the sentence of why there is a gallery at all: set apart, and left open */
 .reading .asks { margin: 0.15rem 0 0.1rem; padding: 1.05rem 0 1.15rem; border-block: 1px solid var(--line); display: grid; gap: 0.7rem; }
 .reading .asks p { margin: 0; font-size: var(--text-small); line-height: var(--leading-loose); color: color-mix(in srgb, var(--ink) 80%, var(--card)); }
@@ -518,13 +518,13 @@ dialog.behind .sheet-foot .shut svg { width: 1.3rem; height: 1.3rem; }
 
 /* --- The one who shows how --------------------------------------------------------------------
    An express letter stood on end: tall, narrow, sharp-cornered, leaning the way
-   it is going, cold paper striped at the edge as the mail that left Penny
-   behind was (penny/office.css). In the gallery it is the attendant, in a
+   it is going, cold paper striped at the edge as the mail that left Vee
+   behind was (vee/office.css). In the gallery it is the attendant, in a
    peaked cap: it says how a work is to be used, and never why. It stands on
-   the floor by the plinth, at the bottom right, and not in Penny's layer. It
+   the floor by the plinth, at the bottom right, and not in Vee's layer. It
    never breathes or blinks, and everything it does is a straight line, over
    almost as it starts. */
-.dash[hidden], .dot-told[hidden] { display: none; }
+.dash[hidden], .stamp-told[hidden] { display: none; }
 .dash { position: absolute; z-index: 2; right: max(0.9rem, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pal-w) * 0.03); width: calc(var(--pal-w) * 0.34); pointer-events: none; }
 .dash svg { display: block; width: 100%; overflow: visible; }
 .dash .d-body { transform-box: fill-box; transform-origin: 50% 100%; rotate: 7deg; }
@@ -600,17 +600,17 @@ dialog.behind .sheet-foot .shut svg { width: 1.3rem; height: 1.3rem; }
 /* (no z while it strolls) */
 @keyframes cone-dozing { 0%, 31% { opacity: 1; } 33%, 47% { opacity: 0; } 50%, 77% { opacity: 1; } 79%, 93% { opacity: 0; } 96%, 100% { opacity: 1; } }
 
-/* --- What Dot says ----------------------------------------------------------------------------
-   Round and plain, as Dot is: against the attendant's sign, the difference is seen before a word is read. */
-.dot-says { position: absolute; z-index: 4; left: 0; top: 0; margin: 0; max-width: 11.5rem; box-sizing: border-box; padding: 0.55rem 0.75rem; pointer-events: none; border: 0.16rem solid #22303c; border-radius: 1.1rem; background: #f6f1e7; color: #22303c; font-family: var(--font-text); font-size: var(--text-body); line-height: var(--leading-tight); font-weight: var(--weight-bold); text-align: left; box-shadow: 0.16rem 0.2rem 0 #2aa198; }
-.dot-says:empty { display: none; }
-.dot-says::after { content: ""; position: absolute; right: -0.62rem; bottom: 0.7rem; width: 0.9rem; height: 0.9rem; background: #f6f1e7; border-right: 0.16rem solid #22303c; border-bottom: 0.16rem solid #22303c; rotate: -45deg; border-bottom-right-radius: 0.2rem; }
-.dot-says span { opacity: 0; }
-.dot-says span.said { opacity: 1; }
+/* --- What Stamp says ----------------------------------------------------------------------------
+   Round and plain, as Stamp is: against the attendant's sign, the difference is seen before a word is read. */
+.stamp-says { position: absolute; z-index: 4; left: 0; top: 0; margin: 0; max-width: 11.5rem; box-sizing: border-box; padding: 0.55rem 0.75rem; pointer-events: none; border: 0.16rem solid #22303c; border-radius: 1.1rem; background: #f6f1e7; color: #22303c; font-family: var(--font-text); font-size: var(--text-body); line-height: var(--leading-tight); font-weight: var(--weight-bold); text-align: left; box-shadow: 0.16rem 0.2rem 0 #2aa198; }
+.stamp-says:empty { display: none; }
+.stamp-says::after { content: ""; position: absolute; right: -0.62rem; bottom: 0.7rem; width: 0.9rem; height: 0.9rem; background: #f6f1e7; border-right: 0.16rem solid #22303c; border-bottom: 0.16rem solid #22303c; rotate: -45deg; border-bottom-right-radius: 0.2rem; }
+.stamp-says span { opacity: 0; }
+.stamp-says span.said { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .dot-says { animation: dot-says-in 170ms ease-out; transform-origin: 100% 80%; }
-  .dot-says span { transition: opacity 120ms ease; }
+  .stamp-says { animation: stamp-says-in 170ms ease-out; transform-origin: 100% 80%; }
+  .stamp-says span { transition: opacity 120ms ease; }
 }
-@keyframes dot-says-in { 0% { scale: 0.85; opacity: 0; } 100% { scale: 1; opacity: 1; } }
-/* Penny's fingertip of light, thrown at the tag: round and warm (the villain's pointer is neither) */
+@keyframes stamp-says-in { 0% { scale: 0.85; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+/* Vee's fingertip of light, thrown at the tag: round and warm (the villain's pointer is neither) */
 .radio-ray { position: absolute; z-index: 5; left: 0; top: 0; width: 1.6rem; height: 1.6rem; margin: -0.8rem; border-radius: 50%; box-sizing: border-box; pointer-events: none; opacity: 0; background: rgb(246 160 112 / 0.4); border: 0.12rem solid #f6a070; box-shadow: 0 0 0.7rem rgb(246 160 112 / 0.9); }

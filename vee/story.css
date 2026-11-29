@@ -1,0 +1,46 @@
+/* Vee as it is drawn in the film (vee/office.js, vee/slow.js), and the
+   way back that every one of Vee's screens has in its top corner. This was
+   the stylesheet of an earlier scene, a story of one night's rain, that the
+   film took the place of: what the film still uses of it is here, and the
+   rest (its sky, its rain, its star and its box) has gone with the scene. */
+
+.vee-back {
+  position: absolute; z-index: 2;
+  top: max(0.75rem, env(safe-area-inset-top)); left: max(0.75rem, env(safe-area-inset-left));
+  width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #22303c; background: rgba(246, 241, 231, 0.72);
+}
+.vee-back svg { width: 1.3rem; height: 1.3rem; }
+
+/* Where it stands (the script moves it), then what it is doing. */
+.vee-art .p-vee { translate: 118px 262px; transition: translate 1100ms ease-in-out; cursor: pointer; }
+.vee-art .act, .vee-art .bob { transform-box: fill-box; transform-origin: 50% 100%; }
+.vee-art .shade { fill: rgba(0, 0, 0, 0.22); }
+.vee-art .flap { fill: none; stroke: #22303c; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.vee-art .seal { fill: #c8442e; transform-box: fill-box; transform-origin: center; }
+.vee-art .warmth { fill: #f6a070; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity 2.5s ease; }
+.vee-art .cheek { fill: #f3a08f; opacity: 0.45; transition: opacity 1.2s ease; }
+.vee-art .p-vee.glad .cheek { opacity: 0.95; }
+.vee-art .eyes { fill: #22303c; transform-box: fill-box; transform-origin: center; transition: translate 500ms ease; }
+.vee-art .mouth { fill: none; stroke: #22303c; stroke-width: 1.7; stroke-linecap: round; transition: opacity 500ms ease; }
+.vee-art .mouth.low { opacity: 0; }
+.vee-art .p-vee.low .mouth { opacity: 0; }
+.vee-art .p-vee.low .mouth.low { opacity: 1; }
+.vee-art .foot { fill: #22303c; }
+
+/* Its voice shows as well as sounds: the seal brightens with every note. */
+.vee-art .seal.sound { animation: p-sound-still var(--d, 400ms) ease-out; }
+.vee-art .p-vee.warm .warmth { opacity: 0.4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vee-art .p-vee .bob { animation: breathe 3.4s ease-in-out infinite; }
+  .vee-art .p-vee .eyes { animation: blink 5.2s infinite; }
+  .vee-art .act.hop { animation: hop 620ms cubic-bezier(0.3, 0, 0.3, 1); }
+  .vee-art .act.wiggle { animation: wiggle 700ms ease-in-out; }
+  .vee-art .seal.sound { animation-name: p-sound; }
+  .vee-art .p-vee.warm .warmth { animation: p-warm 2.4s ease-in-out infinite; }
+}
+@keyframes p-sound { 0%, 100% { transform: none; filter: none; } 25% { transform: scale(1.5); filter: brightness(1.45); } }
+@keyframes p-sound-still { 0%, 100% { filter: none; } 25% { filter: brightness(1.6); } }
+@keyframes p-warm { 0%, 100% { transform: scale(0.85); opacity: 0.22; } 50% { transform: scale(1.25); opacity: 0.55; } }

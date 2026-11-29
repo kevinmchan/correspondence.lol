@@ -2,20 +2,20 @@
 //
 // The Dead Letter Office, at night: where mail goes that cannot be delivered.
 // Shelves of pigeonholes, nearly all empty; one lamp; and on the far wall the
-// map, by which mail is sorted. Penny has been here longer than anything.
+// map, by which mail is sorted. Vee has been here longer than anything.
 //
-// A letter leaves. Penny tries to, and cannot. Then a sound comes out of the
-// map, a long way off, and Penny knows it is meant for it. It answers, and
+// A letter leaves. Vee tries to, and cannot. Then a sound comes out of the
+// map, a long way off, and Vee knows it is meant for it. It answers, and
 // waits, as it always has. And then, for the first time, it turns away from
 // the map and looks at whoever is watching. One square of the map lights. That
 // square is the way on: for now, home, where the scene is found (it is out of
-// the story until it is ready: penny/penny.js); in the story, scene two.
+// the story until it is ready: vee/vee.js); in the story, scene two.
 //
 // The scene is a handful of screens, and each of them is a loop: it plays,
 // and plays again, for as long as it is left up. No two turns of a loop are
 // quite the same, and the differences are the story. Letters leave the shelves
-// one at a time until there are none. Penny's call gets smaller every time
-// nothing answers it. The sound comes again, and Penny works out that it is
+// one at a time until there are none. Vee's call gets smaller every time
+// nothing answers it. The sound comes again, and Vee works out that it is
 // meant for it. A swipe up turns to the next screen at once (the up arrow does
 // the same, and so does a wheel); nothing else does.
 //
@@ -23,22 +23,22 @@
 // thing was to be fastest; and the room is what says so. This is an office
 // that runs on hurry. The mail that leaves is express mail, striped at the
 // edge, and every letter goes quicker than the one before; the hand of the
-// clock on the wall races. Penny, plain and smudged, tries to be as quick, and
+// clock on the wall races. Vee, plain and smudged, tries to be as quick, and
 // it gets it nowhere. It is only when it has stopped that the clock slows, the
 // dust shows in the lamplight, and there is a sound to hear. `pace` is the
 // one dial for all of it: how fast the room is going.
 //
-// Going fast is not the trouble; having to is. On the last screen Penny
+// Going fast is not the trouble; having to is. On the last screen Vee
 // dashes again, to race you to the lit square, and the room stays slow.
 //
 // Nobody is told so in words. Whoever is caught waiting on the first screen
-// is shown, between turns of its loop: Penny looks out at them, then down at
+// is shown, between turns of its loop: Vee looks out at them, then down at
 // the floor, where a fingertip of light appears and slides up the room, with
-// Penny's eyes on it.
+// Vee's eyes on it.
 
 import { audio, isMuted } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
-import { ASK, HELLO, PLEASE, SAG, SIGH, THIS_WAY, TRILL, createVoice } from './penny.js';
+import { ASK, HELLO, PLEASE, SAG, SIGH, THIS_WAY, TRILL, createVoice } from './vee.js';
 import { playMail, remembered } from './mail.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -49,11 +49,11 @@ const square = (col, row) => ({ x: MAP.x + col * MAP.pitch + MAP.side / 2, y: MA
 
 export function mount(root, life) {
   document.title = 'correspondence.lol';
-  // (Not part of the story for now, so it is not where play goes on from: penny/penny.js.)
+  // (Not part of the story for now, so it is not where play goes on from: vee/vee.js.)
   const main = root.querySelector('.office');
   const stage = root.querySelector('.office-stage');
-  const penny = stage.querySelector('.p-penny');
-  const seal = penny.querySelector('.seal');
+  const vee = stage.querySelector('.p-vee');
+  const seal = vee.querySelector('.seal');
   const air = stage.querySelector('.o-air');
   const first = stage.querySelector('.o-first');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,17 +73,17 @@ export function mount(root, life) {
     },
   });
   const act = (name) => {
-    const body = penny.querySelector('.act');
+    const body = vee.querySelector('.act');
     body.classList.remove('hop', 'wiggle');
     void body.getBoundingClientRect();
     body.classList.add(name);
   };
-  const look = (dx, dy) => { penny.querySelector('.eyes').style.translate = `${dx}px ${dy}px`; };
+  const look = (dx, dy) => { vee.querySelector('.eyes').style.translate = `${dx}px ${dy}px`; };
   // `ms`: how long it takes over getting there. A dash, or its own time.
   const stand = (x, size = 1, ms = 1500) => {
-    penny.style.transitionDuration = `${still ? 0 : ms}ms, 1200ms`;
-    penny.style.translate = `${x}px ${FLOOR}px`;
-    penny.style.scale = size;
+    vee.style.transitionDuration = `${still ? 0 : ms}ms, 1200ms`;
+    vee.style.translate = `${x}px ${FLOOR}px`;
+    vee.style.scale = size;
   };
   const tile = (col, row) => stage.querySelector(`.o-map rect[data-at="${col},${row}"]`);
   const flash = (element, name) => {
@@ -107,7 +107,7 @@ export function mount(root, life) {
   }
 
   // Sound needs a first touch, and the first swipe is one: until then the
-  // scene is silent, and Penny's seal beats slowly, the one sign that there
+  // scene is silent, and Vee's seal beats slowly, the one sign that there
   // is something to hear.
   const quiet = () => main.classList.toggle('silent', !isMuted() && !audio());
   quiet();
@@ -185,11 +185,11 @@ export function mount(root, life) {
   let asked = false; // a tap on the first screen: shown how at the end of this turn of the loop
   let pull = null; // a finger that is down: where it went down
 
-  // Shown how. Penny has no hands: it looks at you, looks at the floor, and a
+  // Shown how. Vee has no hands: it looks at you, looks at the floor, and a
   // fingertip of light slides up the room from there.
   async function illustrate(s) {
     asked = false;
-    penny.classList.remove('low');
+    vee.classList.remove('low');
     look(0, 0);
     act('wiggle');
     await s.rest(900);
@@ -214,7 +214,7 @@ export function mount(root, life) {
     s.check();
     look(0, 0);
     await s.rest(1300);
-    penny.classList.add('low');
+    vee.classList.add('low');
     look(0, 1.4);
     await s.rest(500);
   }
@@ -224,12 +224,12 @@ export function mount(root, life) {
   // `s` it is given has the rests of the scene on it, and every one of them
   // stops dead if the screen has been swiped away meanwhile.
   const screens = [
-    // The shelves empty, in a hurry that grows: a letter leaves, and Penny
-    // watches it go; and another, quicker; and then there are none, and Penny
+    // The shelves empty, in a hurry that grows: a letter leaves, and Vee
+    // watches it go; and another, quicker; and then there are none, and Vee
     // looks along the shelves anyway, with the clock still racing over it.
     {
       enter() {
-        penny.classList.add('low');
+        vee.classList.add('low');
         look(0, 1.4);
         stand(46);
       },
@@ -240,19 +240,19 @@ export function mount(root, life) {
         const last = n === letters.length - 1;
         if (mail) {
           mail.letter.classList.add('lit');
-          if (last) penny.classList.remove('low'); // the last one: it gets up for it
+          if (last) vee.classList.remove('low'); // the last one: it gets up for it
           look(mail.x > 100 ? 1.6 : -1.2, -1.4);
           await s.wait(900);
           if (!still) await s.after(flight(mail, HASTE[n]));
           taken(mail);
           look(1, -1.7);
           seal.style.setProperty('--d', '900ms');
-          flash(seal, 'sound'); // Penny's seal brightens as it watches, and dims again
+          flash(seal, 'sound'); // Vee's seal brightens as it watches, and dims again
           await s.wait(last ? 1800 : 1000);
           if (last) {
             await s.after(voice.sing(HELLO, 0.45)); // after it, quietly
             await s.wait(1400);
-            penny.classList.add('low');
+            vee.classList.add('low');
           }
           look(0, 1.4);
         } else {
@@ -270,7 +270,7 @@ export function mount(root, life) {
       },
     },
 
-    // Penny tries to be as quick as they were: a dash across the floor to the
+    // Vee tries to be as quick as they were: a dash across the floor to the
     // map, and a call. Nothing lights. Again, from further back, faster, and
     // louder. Then a run with no heart in it. And then it stops; and it is only
     // then that the room does: the clock eases, and the dust shows in the light.
@@ -286,7 +286,7 @@ export function mount(root, life) {
           life.setTimeout(taken, still ? 0 : 750, mail);
         }
         pace(85);
-        penny.classList.remove('low');
+        vee.classList.remove('low');
         look(1.4, -1.4);
         stand(46, 1, 0);
         act('wiggle');
@@ -311,12 +311,12 @@ export function mount(root, life) {
           await s.after(voice.sing(HELLO, 1.1));
           act('hop');
           await s.wait(1900);
-          penny.classList.add('low');
+          vee.classList.add('low');
           look(0, 1.3);
           await s.after(voice.sing(SAG, 0.6));
           await s.wait(1600);
         } else if (n === 2) {
-          penny.classList.remove('low');
+          vee.classList.remove('low');
           stand(78, 1, 800);
           await s.wait(1800);
           stand(100, 1, 800); // a run with no heart in it
@@ -324,12 +324,12 @@ export function mount(root, life) {
           await s.wait(1500);
           await s.after(voice.sing(HELLO, 0.4)); // hardly a call at all
           await s.wait(2400);
-          penny.classList.add('low');
+          vee.classList.add('low');
           look(0, 1.3);
           await s.wait(1800);
         } else {
           // it has stopped. And the room, which never has, begins to
-          penny.classList.add('low');
+          vee.classList.add('low');
           pace(n === 3 ? 30 : n === 4 ? 12 : 5);
           await s.wait(1800 + Math.min(n, 8) * 500);
           look(n % 2 ? 1.2 : -1, -0.4); // the dust, going nowhere in particular
@@ -341,12 +341,12 @@ export function mount(root, life) {
     },
 
     // The sound: from inside the map, a long way off, and slow. It was not to
-    // be heard over the hurry. The first time Penny only starts at it. The second it answers, under its breath. After that
+    // be heard over the hurry. The first time Vee only starts at it. The second it answers, under its breath. After that
     // it has gone to stand under the place, and answers as if it were known.
     {
       enter() {
         pace(3);
-        penny.classList.add('low');
+        vee.classList.add('low');
         look(0, 1.3);
         stand(100, 1, 2000);
       },
@@ -357,7 +357,7 @@ export function mount(root, life) {
         const turnOf = run;
         const sound = playMail(life, note, () => ring(from, '#f8d95a', turnOf));
         await s.wait(n === 0 ? 700 : 150);
-        penny.classList.remove('low');
+        vee.classList.remove('low');
         main.classList.add('heard');
         look(-0.8, -1.7);
         if (n === 0) act('hop'); // it had not expected anything
@@ -379,7 +379,7 @@ export function mount(root, life) {
         if (n < 2) { // and it is quiet again
           await s.wait(1200);
           look(0, 1.3);
-          if (n === 0) penny.classList.add('low');
+          if (n === 0) vee.classList.add('low');
         }
       },
     },
@@ -390,7 +390,7 @@ export function mount(root, life) {
     {
       enter() {
         pace(1); // the hand of the clock is only a second hand now
-        penny.classList.remove('low');
+        vee.classList.remove('low');
         look(-0.8, -1.7);
       },
       async turn(n, s) {
@@ -418,7 +418,7 @@ export function mount(root, life) {
         if (n % 2 === 0) {
           // A race, then: there, and back. It is the same dash that got it
           // nowhere before, and now it is a game: the clock does not so much
-          // as look up, and Penny is laughing.
+          // as look up, and Vee is laughing.
           act('wiggle'); // ready?
           await s.wait(1300);
           stand(88, 1.1, 360);
@@ -444,7 +444,7 @@ export function mount(root, life) {
   const LEFT = Symbol('left');
   let at = 0;
   let run = 0;
-  const leave = () => go('/', { quiet: true }); // home: out of the story for now, it leads back to where it was found (penny/penny.js)
+  const leave = () => go('/', { quiet: true }); // home: out of the story for now, it leads back to where it was found (vee/vee.js)
   async function show(index) {
     run += 1;
     const mine = run;

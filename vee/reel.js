@@ -16,7 +16,7 @@
 // the phone's share sheet with the reel's address (/reels/marcus/), whose
 // preview in a message is a frame of it (reels/reels.js). Follow, beside his
 // name, puts him in the world: he wanders about behind the home page
-// (penny/wander.js) for as long as he is followed.
+// (vee/wander.js) for as long as he is followed.
 //
 // Sound. Marcus speaks as the app's people do, without words: a babble shaped
 // by the vowels of what he says (an "a" opens his mouth, an "ee" thins it, a
@@ -549,7 +549,7 @@ export function mount(root, life) {
     }
   });
 
-  // Follow: followed, he is in the world, wandering about behind the home page (penny/wander.js). Pressed again, he is not.
+  // Follow: followed, he is in the world, wandering about behind the home page (vee/wander.js). Pressed again, he is not.
   const follow = root.querySelector('#reel-follow');
   const showFollow = () => {
     const on = load(FOLLOW_KEY) === true;

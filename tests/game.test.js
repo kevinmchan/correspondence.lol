@@ -264,7 +264,7 @@ test('a phrase always becomes exactly one token per board letter', () => {
   // too many words: the shortest neighbours are joined
   assert.equal(show(tokenize('a b c d e f', 5)), 'a b c d e f|');
   assert.equal(tokenize('one two three four five six seven eight nine ten eleven', 9).length, 9);
-  for (const phrase of ['wish you were here', 'a penny for your thoughts', 'good things come to those who wait', 'hi mum']) {
+  for (const phrase of ['wish you were here', 'a vee for your thoughts', 'good things come to those who wait', 'hi mum']) {
     for (let n = 5; n <= 9; n++) {
       const tokens = tokenize(phrase, n);
       if (phrase.replace(/[^a-z]/g, '').length >= n) assert.equal(tokens.length, n, `${phrase} into ${n}`);

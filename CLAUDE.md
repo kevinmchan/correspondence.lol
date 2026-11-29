@@ -6,11 +6,11 @@ are made.
 
 ## The story
 
-- What the story means (what the app is, what it is about, who Penny is, how
+- What the story means (what the app is, what it is about, who Vee is, how
   a place says it, the shape of the adventure) is in the owner's living doc,
   "correspondence.lol — the story":
   https://claude.ai/artifact/Ducds4iaTSYyUefz14Amvu (the owner's choice, 26
-  November 2026). Read it with the Docs tools before writing anything Penny is
+  November 2026). Read it with the Docs tools before writing anything Vee is
   in; it changes without pull requests, so read it fresh, not from memory.
 - A change to the story's meaning is written in the doc, with the owner's
   words and the date, never in the README. How the story is built stays in the
@@ -116,7 +116,7 @@ are made.
 - `npm run e2e` runs 8 checks at a time (`AT_ONCE`). A check sends its taps as
   separate messages, and with thirty windows open they arrived late; where the
   timing of a hand matters, ask the page what it was given (`twice`,
-  `doubleTap` and the rush of scene two in `tests/browser/penny.e2e.cjs`).
+  `doubleTap` and the rush of scene two in `tests/browser/vee.e2e.cjs`).
 - Before a pull request, run the checks for what was changed (`ONLY=<regex>`),
   not the whole control: GitHub runs all of it once, side by side, in about
   the time of its longest suite.

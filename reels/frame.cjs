@@ -14,8 +14,8 @@ const H = 630;
 // Marcus Pell's reel: Marcus in his room, his brows up, saying the line the frame is named for.
 async function marcus(page) {
   await page.evaluate(async ({ W, H }) => {
-    const { body } = await import('/penny/marcus.js');
-    const { ROOM } = await import('/penny/reel.js');
+    const { body } = await import('/vee/marcus.js');
+    const { ROOM } = await import('/vee/reel.js');
     document.head.innerHTML = '<meta charset="utf-8">';
     document.body.innerHTML = `
       <div class="frame">

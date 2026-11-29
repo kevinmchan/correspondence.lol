@@ -3,7 +3,7 @@
 // and can roam about in the background"; and then, "add the ladder to the Room
 // rather than the Home Screen").
 //
-// Followed from his reel (penny/reel.js, FOLLOW_KEY in penny/marcus.js), he is
+// Followed from his reel (vee/reel.js, FOLLOW_KEY in vee/marcus.js), he is
 // in your rooms: small, on the floor of the house, behind everything in it
 // (the table, the tiles, the rug), the way somebody is in the background of a
 // room. A house is mostly furniture, so where he stops only his face has to
@@ -27,7 +27,7 @@
 
 import { body } from './marcus.js';
 
-const VIEW = { x: 30, y: 236, w: 236, h: 548 }; // his body, in the reel's own picture (penny/marcus.js)
+const VIEW = { x: 30, y: 236, w: 236, h: 548 }; // his body, in the reel's own picture (vee/marcus.js)
 const SPEED = 24; // px a second: a stroll
 const EDGE = 18; // px he keeps inside the edge of where he is (clear of the house's walls)
 const FACE = 0.42; // how much of him, from the top, has to be clear where he stops: the rest may be behind something

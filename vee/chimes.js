@@ -1,4 +1,4 @@
-// What the night sounds like (penny/sky.js is the screen, penny/stars.js its
+// What the night sounds like (vee/sky.js is the screen, vee/stars.js its
 // rules). Made out of nothing but sine waves and air, as everything in the
 // app is: there are no audio files.
 //

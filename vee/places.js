@@ -1,4 +1,4 @@
-// The places Penny takes you through, and what it can tell about them.
+// The places Vee takes you through, and what it can tell about them.
 // No page here, only data and arithmetic, so the tests can run it. What is in
 // each post is at the end of the file.
 //
@@ -22,7 +22,7 @@
 // The last place is made to be gentle: one cross in the right corner leaves a
 // colour with a single square.
 //
-// Penny does not know where the posts are: it is looking too. Nothing here
+// Vee does not know where the posts are: it is looking too. Nothing here
 // that works out its feelings is given the posts. It has two things to go
 // on, and that is all.
 //
@@ -54,7 +54,7 @@ import { A4, A5, C5, C6, D4, D5, E4, E5, G4, G5 } from './notes.js';
 // say, in milliseconds. twice: how soon the second tap of a double tap has to
 // come. crosses: a quick tap crosses a square out (holding, or sliding, is
 // listening). marks: the last place, where nothing can be heard, so a slide
-// crosses too, and Penny can take its one extra step of thought.
+// crosses too, and Vee can take its one extra step of thought.
 export const PLACES = [
   { rows: ['A'], tiles: { A: 1 }, posts: [0], rules: [], loud: [0], reach: 0, listen: 250, twice: 500 },
   { rows: ['AABB', 'AABB', 'CCBB', 'CCDB'], tiles: { A: 0, B: 4, C: 2, D: 1 }, posts: [1, 7, 8, 14], rules: ['colour', 'line', 'touch'], shows: 'colour', loud: [1, 7, 8], reach: 2, listen: 300, twice: 450, crosses: true },
@@ -171,7 +171,7 @@ export function hear({ n, loud, reach }, found, cell) {
 }
 
 // === What is in the posts =========================================================
-// (How each of these sounds is in penny/mail.js; this is only which post holds what.)
+// (How each of these sounds is in vee/mail.js; this is only which post holds what.)
 
 // --- The sound it is after -----------------------------------------------------
 // As much of it as the opening of the story gives away: [pitch, seconds, pitch
@@ -180,8 +180,10 @@ export const SOUND = [[A4, 0.62], [E4, 0.26], [G4, 0.3], [D4, 0.9, E4]];
 
 // Which piece each place gives up, as [first note, one past the last], and how
 // far off it sounds there (1 is a long way; 0 would be in the room). The last
-// place gives up no piece: what is in its last post is Dot.
-const PIECES = [null, { notes: [0, 1], far: 0.85 }, { notes: [0, 2], far: 0.65 }, { notes: [0, 3], far: 0.45 }, 'dot'];
+// place gives up no piece. (Its last post once had Stamp in it; Stamp is found
+// after the walk now, in an adventure of its own: vee/stamp.js. The owner, 28
+// November 2026: "implied is remove Dot from the tutorial".)
+const PIECES = [null, { notes: [0, 1], far: 0.85 }, { notes: [0, 2], far: 0.65 }, { notes: [0, 3], far: 0.45 }, null];
 // Its answer to a piece is the same notes hummed back, an octave up.
 export const echoOf = (notes) => notes.map(([pitch, dur, to]) => [pitch * 2, dur * 0.7, to ? to * 2 : undefined]);
 
@@ -204,12 +206,9 @@ const OTHERS = [
 // What is in the post opened `order`-th (0 for the first) in place `place`.
 // In every place after the first, the last post to be opened is the one with
 // a piece of the sound in it: whichever square that turns out to be.
-// (`dotFound`: Dot has been found already, on an earlier walk. Then that post
-// is somebody's ordinary mail: Dot is only there to be found once.)
-export function mailIn(place, order, posts, dotFound = false) {
+export function mailIn(place, order, posts) {
   const piece = PIECES[place];
-  if (piece === 'dot' && order === posts - 1 && !dotFound) return { dot: true, notes: [] };
-  if (piece && piece !== 'dot' && order === posts - 1) {
+  if (piece && order === posts - 1) {
     const notes = SOUND.slice(...piece.notes);
     return { friend: true, notes, far: piece.far, upTo: piece.notes[1], echo: echoOf(notes) };
   }

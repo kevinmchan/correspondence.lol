@@ -1,6 +1,6 @@
 // Scene two: what slow hands make (/?slow). No words.
 //
-// Scene one (penny/office.js) is about stopping. This is about why it is
+// Scene one (vee/office.js) is about stopping. This is about why it is
 // worth it: because of what can be made. The room is the same room, slowed,
 // and now it is yours to draw in. The dust in the lamplight gathers where a
 // finger goes, and what it makes depends on one thing only: how fast.
@@ -13,17 +13,17 @@
 // Everything is drawn twice, once each side of the middle of the screen, as
 // ink goes through a letter that is folded while it is wet.
 //
-// The clock on the wall goes at the speed of your hand. Penny watches the
+// The clock on the wall goes at the speed of your hand. Vee watches the
 // finger: it winces at a rush, and warms to anything slow, humming a note for
 // it now and then. Nothing is counted and nothing is asked for. Once a little
-// has been made, a portal opens, which leads on to the map (penny/walk.js);
+// has been made, a portal opens, which leads on to the map (vee/walk.js);
 // it does not hurry anybody through it.
 //
 // Whoever is caught waiting is shown, as in scene one: a fingertip of light
 // crosses the room, slowly, and what it leaves behind is what there is to make.
 
 import { go } from '/shared/nav.js';
-import { A4, A5, C5, D5, E5, G4, G5, createVoice, reach } from './penny.js';
+import { A4, A5, C5, D5, E5, G4, G5, createVoice, reach } from './vee.js';
 
 const COLOURS = ['#f08a76', '#f8d95a', '#7cc46a', '#2aa198', '#9ad3f7', '#736dd0', '#f3b3e6'];
 const NOTES = [A5, G5, E5, D5, C5, A4, G4]; // high up the screen, high in pitch
@@ -32,20 +32,20 @@ const ENOUGH = 700; // how much has to have been made, slowly, before the way on
 
 export function mount(root, life) {
   document.title = 'correspondence.lol';
-  reach('slow'); // (where play goes on from: penny/penny.js)
+  reach('slow'); // (where play goes on from: vee/vee.js)
   const main = root.querySelector('.slow');
   const stage = root.querySelector('.office-stage');
   const portal = root.querySelector('#slow-portal');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rest = (ms) => new Promise((done) => life.setTimeout(done, ms));
 
-  // Penny, as it is drawn in scene one
-  const penny = document.getElementById('screen-office').content.querySelector('.p-penny').cloneNode(true);
-  stage.querySelector('.o-floor').after(penny);
-  const seal = penny.querySelector('.seal');
-  const look = (dx, dy) => { penny.querySelector('.eyes').style.translate = `${dx}px ${dy}px`; };
+  // Vee, as it is drawn in scene one
+  const vee = document.getElementById('screen-office').content.querySelector('.p-vee').cloneNode(true);
+  stage.querySelector('.o-floor').after(vee);
+  const seal = vee.querySelector('.seal');
+  const look = (dx, dy) => { vee.querySelector('.eyes').style.translate = `${dx}px ${dy}px`; };
   const act = (name) => {
-    const body = penny.querySelector('.act');
+    const body = vee.querySelector('.act');
     body.classList.remove('hop', 'wiggle');
     void body.getBoundingClientRect();
     body.classList.add(name);
@@ -181,7 +181,7 @@ export function mount(root, life) {
   // Every frame: what passes fades, the shoots grow, a held finger's flower
   // opens, and the room keeps up with the hand.
   let idle = 0; // frames since anything was put on the sheet that passes
-  let rush = 0; // how long it has been going fast: Penny minds
+  let rush = 0; // how long it has been going fast: Vee minds
   function frame() {
     if (life.over) return;
     const fade = sheets.pass;
@@ -253,12 +253,12 @@ export function mount(root, life) {
     main.dataset.pace = speed > FAST * 0.8 ? 'fast' : speed > 0.25 ? 'slowing' : 'slow';
     rush = speed > FAST * 0.8 ? rush + 1 : 0;
     if (pen.on && !pen.ghost) {
-      penny.classList.toggle('low', rush > 8);
-      penny.classList.toggle('glad', speed < 0.25);
-      penny.classList.toggle('warm', speed < 0.25 && made > 200);
+      vee.classList.toggle('low', rush > 8);
+      vee.classList.toggle('glad', speed < 0.25);
+      vee.classList.toggle('warm', speed < 0.25 && made > 200);
     }
     if (pen.on) {
-      const box = penny.getBoundingClientRect();
+      const box = vee.getBoundingClientRect();
       const dx = pen.x - (box.left + box.width / 2 - main.getBoundingClientRect().left);
       const dy = pen.y - (box.top - main.getBoundingClientRect().top);
       const far = Math.hypot(dx, dy) || 1;
@@ -316,7 +316,7 @@ export function mount(root, life) {
 
   portal.addEventListener('click', () => go('/?walk', { quiet: true }));
 
-  // Shown how, if caught waiting: Penny looks out at you, and a fingertip of
+  // Shown how, if caught waiting: Vee looks out at you, and a fingertip of
   // light crosses the room slowly, leaving what a slow hand leaves. It fades:
   // it was only to show. Until the first touch, and not after.
   const tip = root.querySelector('.slow-tip');

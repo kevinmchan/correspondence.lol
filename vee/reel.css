@@ -1,4 +1,4 @@
-/* A reel (penny/reel.js): Marcus Pell's video, the whole phone, as a feed shows
+/* A reel (vee/reel.js): Marcus Pell's video, the whole phone, as a feed shows
    one. The picture is his room, cut to fill whatever phone it is on; the
    feed's own marks lie over it in white, as they do over anyone's video. It is
    the same in the light and in the dark: it is a picture of his room. */
@@ -16,8 +16,8 @@ html:has(.screen-reel), html:has(.screen-reel) body { overscroll-behavior: none;
   content: ''; position: absolute; inset: 45% 0 0; pointer-events: none;
   background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.5));
 }
-.reel .penny-back { z-index: 3; background: rgb(20 28 36 / 0.32); color: #fff; }
-.reel .penny-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.reel .vee-back { z-index: 3; background: rgb(20 28 36 / 0.32); color: #fff; }
+.reel .vee-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* The feed's marks: what people thought of it, down the right. */
 .reel-rail {
@@ -101,7 +101,7 @@ html:has(.screen-reel), html:has(.screen-reel) body { overscroll-behavior: none;
   width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; flex: none;
   background: #d8c3ad; color: #2a3540; border: 2px solid #fff; font-size: var(--text-fine); font-weight: var(--weight-bold); text-shadow: none;
 }
-/* Follow: a small chip in a button big enough for a finger. Followed, it is filled in, and he is in the world (penny/wander.js). */
+/* Follow: a small chip in a button big enough for a finger. Followed, it is filled in, and he is in the world (vee/wander.js). */
 .reel-follow {
   min-width: 2.75rem; min-height: 2.75rem; margin: -0.6rem 0; padding: 0 0.1rem; display: grid; place-items: center;
   border: 0; background: none; color: inherit; font: inherit; text-shadow: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;

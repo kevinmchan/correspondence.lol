@@ -199,7 +199,7 @@ const SOUNDS = {
   tap() {
     bell(0, NOTE.E5, 0.07, 0.11);
   },
-  // Dot, tapped. (Penny has a voice of its own: see penny/penny.js.)
+  // Stamp, tapped. (Vee has a voice of its own: see vee/vee.js.)
   squeak() {
     bell(0, NOTE.A5, 0.11, 0.12);
     bell(0.07, NOTE.E6, 0.1, 0.2);
@@ -379,7 +379,7 @@ function startMusic() {
 // touch the way the board does. (The board, the code buttons and the switches
 // have sounds of their own.)
 document.addEventListener('click', (event) => {
-  const target = event.target.closest?.('button, .pal-dot'); // links have the screen-change sound
+  const target = event.target.closest?.('button, .pal-stamp'); // links have the screen-change sound
   if (!target || target.closest('#board, .walk-board, .walk-trail, .tools, .setting, .jam') || target.classList.contains('code') || target.disabled) return;
-  play(target.closest('.pal-dot') ? 'squeak' : 'tap');
+  play(target.closest('.pal-stamp') ? 'squeak' : 'tap');
 }, { capture: true });

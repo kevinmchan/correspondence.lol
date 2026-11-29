@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   CORE, ECHO, EMBER, GHOSTS, GLINT, HALO, LIGHT, MOST, NEEDLE, NIGHT, PHRASE, PICTURE, POINTED, REST, ROWS, SKY, STEP, TALL, TURN, WARM,
   afloat, drift, flicker, frame, nameOf, nearness, often, outline, reading, rowOf, shimmer, soundOf, starPath, sway,
-} from '../penny/stars.js';
+} from '../vee/stars.js';
 
 // The night is a picture come to life. These check that the picture is the
 // one it was drawn from, that it is read as the README says it is, and that
@@ -215,7 +215,7 @@ test('the night is on no menu: it is found', () => {
   assert.ok(page.includes('<template id="screen-sky">'), 'it is a screen of the app');
   assert.equal((page.match(/href="\/\?sky"/g) ?? []).length, 0, 'and nothing on the page leads to it');
   const scene = page.slice(page.indexOf('<template id="screen-sky">'), page.indexOf('</template>', page.indexOf('<template id="screen-sky">')));
-  assert.ok(!/penny-art|p-penny/.test(scene), 'Penny is not drawn in it');
-  const screen = readFileSync(new URL('../penny/sky.js', import.meta.url), 'utf8');
-  assert.ok(!/from '\.\/pal\.js'|from '\/penny\/pal\.js'/.test(screen), 'and Penny is not asked to stand under it');
+  assert.ok(!/vee-art|p-vee/.test(scene), 'Vee is not drawn in it');
+  const screen = readFileSync(new URL('../vee/sky.js', import.meta.url), 'utf8');
+  assert.ok(!/from '\.\/pal\.js'|from '\/vee\/pal\.js'/.test(screen), 'and Vee is not asked to stand under it');
 });

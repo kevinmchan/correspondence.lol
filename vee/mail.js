@@ -4,7 +4,7 @@
 // out, once. Most are other people's mail: small bright things, a few notes
 // each, every one in a voice of its own.
 //
-// One sound is the one Penny is looking for. It is nobody's that we know: a
+// One sound is the one Vee is looking for. It is nobody's that we know: a
 // breath blown across something hollow, low, with an echo behind it, as if it
 // had come a long way. It arrives in pieces, never the whole, each piece a
 // little nearer than the last. Who or what makes it is not known, here or
@@ -12,11 +12,7 @@
 // it is only a sound. Whose it is belongs to the halfway mark of the
 // adventure, which is not written.
 //
-// And one post has no sound at all: the last post of the fifth place, a
-// quarter of the way through. That one has Dot in it (penny/walk.js). Once:
-// walked again after Dot has been found, it is somebody's ordinary mail.
-//
-// What Penny has heard of the sound so far is kept on the device, so the
+// What Vee has heard of the sound so far is kept on the device, so the
 // search picks up where it was left.
 
 import { audio, isMuted, noise, tone } from '/postmarks/sound.js';
@@ -25,7 +21,7 @@ import { E5, G5 } from './notes.js';
 import { SOUND, echoOf } from './places.js';
 
 // --- What it has heard of it so far --------------------------------------------------
-const HEARD_KEY = 'penny:sound:v1'; // how many notes of it, from the first
+const HEARD_KEY = 'vee:sound:v1'; // how many notes of it, from the first
 export const notesHeard = () => Math.max(0, Math.min(SOUND.length, Number.isInteger(load(HEARD_KEY)) ? load(HEARD_KEY) : 0));
 export function heard(mail) {
   if (mail.friend && mail.upTo > notesHeard()) save(HEARD_KEY, mail.upTo);

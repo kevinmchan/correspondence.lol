@@ -1,4 +1,4 @@
-/* The night (penny/sky.js): a picture of five lights on black, come to life.
+/* The night (vee/sky.js): a picture of five lights on black, come to life.
    All of it is one canvas, and its black is the picture's own. */
 .screen-sky main.sky {
   position: relative; padding: 0; overflow: clip;
@@ -12,7 +12,7 @@ html:has(.screen-sky), html:has(.screen-sky) body { overscroll-behavior: none; }
 .screen.opening main.sky > * { animation: none; }
 /* The way back: dim, and gone when the picture has been left alone a moment.
    A touch, a move of the mouse or the keyboard brings it back. */
-.sky .penny-back { background: rgb(222 222 222 / 0.08); color: #dedede; opacity: 0.4; z-index: 3; transition: opacity 600ms ease; }
-.sky .penny-back:hover, .sky .penny-back:focus-visible { opacity: 0.9; }
-.sky .penny-back:focus-visible { outline-color: #dedede; }
-.sky.idle .penny-back:not(:hover):not(:focus-visible) { opacity: 0; }
+.sky .vee-back { background: rgb(222 222 222 / 0.08); color: #dedede; opacity: 0.4; z-index: 3; transition: opacity 600ms ease; }
+.sky .vee-back:hover, .sky .vee-back:focus-visible { opacity: 0.9; }
+.sky .vee-back:focus-visible { outline-color: #dedede; }
+.sky.idle .vee-back:not(:hover):not(:focus-visible) { opacity: 0; }

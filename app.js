@@ -108,7 +108,7 @@ const snooze = (days) => {
   }
 };
 
-// --- What Penny needs of all this (home.js) -----------------------------------
+// --- What Vee needs of all this (home.js) -----------------------------------
 // It wants the app installed and cannot say so, so it has to know where
 // things stand and be told when they change.
 //   installState()   'installed' | 'ready' (the browser will do it in one tap)

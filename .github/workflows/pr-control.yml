@@ -42,7 +42,7 @@ jobs:
       - run: node tests/pr-control.cjs --suite unit --base "origin/${{ github.base_ref || 'main' }}"
 
   e2e:
-    name: Penny in a browser (${{ matrix.shard }} of 2)
+    name: Vee in a browser (${{ matrix.shard }} of 2)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:

@@ -1,10 +1,10 @@
-// Penny, in a real browser. `npm run e2e`.
+// Vee, in a real browser. `npm run e2e`.
 //
-// The rules of the places are checked in tests/penny.test.js, which needs only
-// Node. This checks the part that only exists in a browser: that Penny is
+// The rules of the places are checked in tests/vee.test.js, which needs only
+// Node. This checks the part that only exists in a browser: that Vee is
 // where it should be and nowhere else, that the whole first quarter can be
-// walked from the home page to Dot, by touch and by keyboard and with reduced
-// motion, and that nothing throws on the way. It needs Playwright with
+// walked from the home page, by touch and by keyboard and with reduced motion,
+// that Stamp can be found after it, and that nothing throws on the way. It needs Playwright with
 // Chromium; where that is not installed it says so and passes (unless
 // REQUIRE_BROWSER is set, as it is where pull requests are checked).
 //
@@ -157,7 +157,7 @@ async function main() {
         await sleep(1000); // at least: the slow taps are forgotten before the next two
       }
     };
-    // A double tap, and then wait until Penny has finished with what it found.
+    // A double tap, and then wait until Vee has finished with what it found.
     const open = async (cell) => {
       await twice(cell);
       await sleep(300);
@@ -174,7 +174,7 @@ async function main() {
     };
     const stored = (key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
     // What does not last long enough to be asked after, written down in the page as it happens, from now on: each
-    // mood Penny takes ('mood glad'), and on the map a square left ajar and shut again ('ajar', 'shut').
+    // mood Vee takes ('mood glad'), and on the map a square left ajar and shut again ('ajar', 'shut').
     const watch = () => page.evaluate(() => {
       window.__seen = [];
       window.__seeing?.disconnect();
@@ -214,7 +214,7 @@ async function main() {
     return { pal, feeling, board, centre, tap, twice, open, idle, until, says, portalOpen, through, stored, watch, seen, words, reading };
   };
 
-  // The question Penny's Radio asks, and what its reading is held to (README, "The question Penny's Radio asks"): it is
+  // The question Vee's Radio asks, and what its reading is held to (README, "The question Vee's Radio asks"): it is
   // met before the numbers and how it works; nothing right after it reads as a reply to it (a yes, a no, a "not yet", a
   // "significant"); and nothing after it answers it.
   const QUESTION = 'Is a radio that learns one person’s taste a defence of that taste, or one more step in the averaging?';
@@ -245,7 +245,7 @@ async function main() {
     return { underWay: packed(twelve), significant: packed(found) };
   })();
 
-  // Penny's Radio's meter. A radio played by a simulated taster (phone.cjs), two picks short of the end of its
+  // Vee's Radio's meter. A radio played by a simulated taster (phone.cjs), two picks short of the end of its
   // warm-up; one somewhere under way; and one a pick short of ×20, by hand, in picks made by the rule before
   // there were eight phantoms (the first pick called nothing, the next eleven each won the bet at 0.3 of the stake,
   // ×1.3^11 is ×17.9, and the pair now up is on record at 0.9 for the front with the real challenger and 0.5 with
@@ -332,7 +332,7 @@ async function main() {
       await page.waitForSelector('.home-map');
     }),
 
-    check('scene one: every screen loops, no two turns alike; a swipe up goes on; Penny shows how to whoever waits on the first', {}, async (page) => {
+    check('scene one: every screen loops, no two turns alike; a swipe up goes on; Vee shows how to whoever waits on the first', {}, async (page) => {
       // The scene keeps its own time, and on a busy machine this check does not keep up with it. A swipe made from
       // here is a press, six moves and a lift, each of them a message to the browser: the two below that are not
       // swipes up have taken 10 seconds between them, where a turn of the first loop in which nothing is shown is
@@ -380,12 +380,12 @@ async function main() {
       await swipe(600, 300);
       await turned(1, 0, 2000);
       assert.equal(await page.locator('.o-touch').count(), 0, 'still being shown how after doing it');
-      assert.equal(await page.locator('.office').getAttribute('data-pace'), 'fast', 'the room is in a hurry while Penny is');
+      assert.equal(await page.locator('.office').getAttribute('data-pace'), 'fast', 'the room is in a hurry while Vee is');
       await turned(1, 4);
       await sleep(300);
-      assert.equal(await left(), 0, 'mail still on the shelves when Penny is the last one left');
+      assert.equal(await left(), 0, 'mail still on the shelves when Vee is the last one left');
       assert.equal(await page.locator('.o-touch').count(), 0, 'shown how on a screen that is not the first');
-      assert.equal(await page.locator('.p-penny.low').count(), 1, 'it has stopped trying to be quick');
+      assert.equal(await page.locator('.p-vee.low').count(), 1, 'it has stopped trying to be quick');
       assert.equal(await page.locator('.office').getAttribute('data-pace'), 'slowing', 'and only then does the room slow');
 
       await page.keyboard.press('ArrowUp');
@@ -412,7 +412,7 @@ async function main() {
       });
       await page.waitForSelector('.slow-tip.on', { timeout: 9000 }); // caught waiting: shown
       await sleep(4500);
-      assert.equal(await kept(), 0, 'what Penny showed was left on the page');
+      assert.equal(await kept(), 0, 'what Vee showed was left on the page');
       // A rush across the room: there and back in a fiftieth of a second. The room tells fast from slow by the times
       // on what the hand sends it, which a screen stamps as the finger moves, however late the page gets them. Sent
       // one by one from here they are stamped as they arrive, and on a busy machine that is late: the press and the
@@ -467,36 +467,36 @@ async function main() {
       await page.waitForURL(/\?walk/, { timeout: 5000 });
     }),
 
-    check('home, first visit: Penny alone, not a word, and the way through the portal', {}, async (page, { pal, words }) => {
+    check('home, first visit: Vee alone, not a word, and the way through the portal', {}, async (page, { pal, words }) => {
       await page.goto(`${origin}/?home`);
       await sleep(2700);
       let it = await pal();
-      assert.ok(['peek', 'low'].includes(it.height), `at rest Penny waits low, not ${it.height}`);
-      assert.equal(it.alone, true, 'Dot has not been found yet');
-      // (the portal is at the foot of the page, on the left: Penny comes over from 0.7 to stand beside it, clear of it)
+      assert.ok(['peek', 'low'].includes(it.height), `at rest Vee waits low, not ${it.height}`);
+      assert.equal(it.alone, true, 'Stamp has not been found yet');
+      // (the portal is at the foot of the page, on the left: Vee comes over from 0.7 to stand beside it, clear of it)
       await page.waitForFunction(() => Number(document.querySelector('.pal').style.getPropertyValue('--x')) < 0.5, null, { timeout: 15000 });
       it = await pal();
-      assert.ok(['up', 'peek'].includes(it.height), 'Penny has come up to show the portal');
+      assert.ok(['up', 'peek'].includes(it.height), 'Vee has come up to show the portal');
       await sleep(900); // (the walk over)
-      const clear = await page.evaluate(() => document.querySelector('.pal-penny').getBoundingClientRect().left - document.querySelector('#portal').getBoundingClientRect().right);
-      assert.ok(clear >= 0, `Penny stands over the portal it is showing, by ${-clear}px`);
-      assert.deepEqual((await words('.pal')).filter((text) => text !== '♥'), [], 'nothing written in Penny\'s layer');
+      const clear = await page.evaluate(() => document.querySelector('.pal-vee').getBoundingClientRect().left - document.querySelector('#portal').getBoundingClientRect().right);
+      assert.ok(clear >= 0, `Vee stands over the portal it is showing, by ${-clear}px`);
+      assert.deepEqual((await words('.pal')).filter((text) => text !== '♥'), [], 'nothing written in Vee\'s layer');
       // through it: the story, from the beginning
       await page.locator('#portal').click({ force: true });
       await page.waitForURL(/\?hello/);
-      await page.waitForSelector('#hello-penny:not([hidden])');
+      await page.waitForSelector('#hello-vee:not([hidden])');
       await sleep(1200);
-      assert.equal((await pal()).height, 'gone', 'Penny is in the scene, not standing at the edge');
-      // (the portal was pressed while Penny was still walking over to it: that walk must not carry on here)
-      assert.equal(await page.evaluate(() => document.querySelector('.pal-penny').classList.contains('walking')), false, 'not still walking');
+      assert.equal((await pal()).height, 'gone', 'Vee is in the scene, not standing at the edge');
+      // (the portal was pressed while Vee was still walking over to it: that walk must not carry on here)
+      assert.equal(await page.evaluate(() => document.querySelector('.pal-vee').classList.contains('walking')), false, 'not still walking');
       assert.deepEqual(await words('main.hello'), [], 'no words in the introduction');
-      await page.locator('.penny-back').click();
+      await page.locator('.vee-back').click();
       await page.waitForURL((url) => url.search === '');
       await sleep(900);
-      assert.notEqual((await pal()).height, 'gone', 'and Penny is at home again');
+      assert.notEqual((await pal()).height, 'gone', 'and Vee is at home again');
     }),
 
-    check('play: the story comes first for everybody, from its beginning the first time and then from wherever it was left, until the first places have been walked, whatever has been played already; then a board, and the portal always goes back to the beginning', { storage: { ...ACCOUNT, 'postmarks:howto-solo:v1': true, 'correspondence:energy:v1': { earned: 5, spent: 0, boards: [] } } }, async (page) => {
+    check('play: the story comes first for everybody, from its beginning the first time and then from wherever it was left, until the first places have been walked and Stamp found, whatever has been played already; then a board, and the portal always goes back to the beginning', { storage: { ...ACCOUNT, 'postmarks:howto-solo:v1': true, 'correspondence:energy:v1': { earned: 5, spent: 0, boards: [] } } }, async (page) => {
       const store = (values) => page.evaluate((all) => { for (const [key, value] of Object.entries(all)) localStorage.setItem(key, JSON.stringify(value)); }, values);
       const home = async () => {
         await page.goto(`${origin}/`);
@@ -508,7 +508,7 @@ async function main() {
       assert.equal(await playGoes(), '/?hello');
       await page.locator('#play').click();
       await page.waitForURL(/\?hello/);
-      await page.waitForSelector('#hello-penny:not([hidden])');
+      await page.waitForSelector('#hello-vee:not([hidden])');
       // still the beginning, if that is as far as it got
       await home();
       assert.equal(await playGoes(), '/?hello');
@@ -539,14 +539,23 @@ async function main() {
       await home();
       assert.equal(await playGoes(), '/?walk', 'seeing an earlier scene again does not lose the place');
       // left part of the way along the walk: the walk again, at the place that had been reached
-      await store({ 'penny:place:v1': 2 });
+      await store({ 'vee:place:v1': 2 });
       await home();
       assert.equal(await playGoes(), '/?walk', 'not walked yet: play is still the walk');
       await page.locator('#play').click();
       await page.waitForURL(/\?walk/);
       await page.waitForFunction(() => document.querySelectorAll('#walk-board .cell').length > 1);
-      // walked: a board
-      await store({ 'penny:walked:v1': true });
+      // walked: on to where Stamp is found, and left there: still there
+      await store({ 'vee:walked:v1': true });
+      await home();
+      assert.equal(await playGoes(), '/?stamp', 'walked: on to where Stamp is found');
+      await page.locator('#play').click();
+      await page.waitForURL(/\?stamp/);
+      await page.waitForSelector('.stamp-stage');
+      await home();
+      assert.equal(await playGoes(), '/?stamp');
+      // Stamp found: a board
+      await store({ 'vee:stamp:v1': true });
       await home();
       await page.locator('#play').click();
       await page.waitForURL(/\/postmarks\/$/);
@@ -557,13 +566,13 @@ async function main() {
       await page.waitForFunction(() => !document.querySelector('#splash')); // (what the app opens under has cleared)
       await page.locator('#portal').click({ force: true });
       await page.waitForURL(/\?hello/);
-      await page.waitForSelector('#hello-penny:not([hidden])');
+      await page.waitForSelector('#hello-vee:not([hidden])');
     }),
     check('the first quarter, start to finish, by touch', {}, async (page, h) => {
       await page.goto(`${origin}/?walk`);
       await sleep(1600);
-      // place 1: one tap leaves the square ajar and Penny listens, and hears the post; two taps open it
-      // (The square is ajar for 500 ms; and the second time, with Penny holding its breath, for 650. On a busy machine
+      // place 1: one tap leaves the square ajar and Vee listens, and hears the post; two taps open it
+      // (The square is ajar for 500 ms; and the second time, with Vee holding its breath, for 650. On a busy machine
       // a tap made from here has come back, and the question after it been put, later than that: asked 684 ms after
       // the tap landed, the square had been shut for 180. So the page writes down what a tap brings, and that is
       // read: nothing here is asked after by the clock.)
@@ -587,7 +596,7 @@ async function main() {
       assert.equal(await page.locator('#walk-trail').isHidden(), true, 'nothing of the sound heard yet');
       await h.through();
 
-      // place 2. One square is the only one of its colour, so it must hold a post: Penny's seal lands on it before anything is touched
+      // place 2. One square is the only one of its colour, so it must hold a post: Vee's seal lands on it before anything is touched
       const known = () => page.evaluate(() => [...document.querySelectorAll('#walk-board .cell.known')].map((cell) => Number(cell.dataset.cell)));
       await page.waitForFunction(() => document.querySelector('#walk-board .cell.known'), null, { timeout: 6000 });
       assert.deepEqual(await known(), [14], 'the seal is on the only square of its colour, and nowhere else');
@@ -616,15 +625,15 @@ async function main() {
       await h.open(1);
       // all the rules of the game are in play: the post has crossed out its colour, its row and column, and what touches it
       assert.equal(await h.board(), 'xLxxxxx..x...x..');
-      // and what that leaves with nowhere else to be, Penny knows without listening: its seal lands there, untouched
+      // and what that leaves with nowhere else to be, Vee knows without listening: its seal lands there, untouched
       await page.waitForFunction(() => document.querySelector('#walk-board .cell.known'), null, { timeout: 6000 });
       await page.waitForFunction(() => document.querySelectorAll('#walk-board .cell.known').length === 2, null, { timeout: 6000 });
       assert.deepEqual(await known(), [7, 14], 'and on the one square left in that row');
       await h.tap(0);
-      await h.says('shakes its head');
+      await h.says('shakes her head');
       for (const cell of [7, 8, 14]) await h.open(cell);
       assert.equal(await h.board(), 'xLxxxxxLLxxxxxLx');
-      assert.equal(await h.stored('penny:sound:v1'), 1, 'the first piece of the sound');
+      assert.equal(await h.stored('vee:sound:v1'), 1, 'the first piece of the sound');
       await h.through();
 
       // place 3: it begins with the one square that is alone in its colour; as posts are opened the seal lands on what the rules leave
@@ -635,14 +644,14 @@ async function main() {
       assert.deepEqual(await known(), [11, 13]);
       for (const cell of [11, 13]) await h.open(cell);
       assert.equal(await h.board(), 'xxLxLxxxxxxLxLxx');
-      assert.equal(await h.stored('penny:sound:v1'), 2);
+      assert.equal(await h.stored('vee:sound:v1'), 2);
       await h.through();
       for (const cell of [1, 7, 8, 14]) await h.open(cell);
       assert.equal(await h.board(), 'xLxxxxxLLxxxxxLx');
-      assert.equal(await h.stored('penny:sound:v1'), 3);
+      assert.equal(await h.stored('vee:sound:v1'), 3);
       await h.through();
 
-      // place 5: nothing to hear. One cross Penny can see the reason for leaves a colour with one square; it finds that, and is frightened by a cross on it
+      // place 5: nothing to hear. One cross Vee can see the reason for leaves a colour with one square; it finds that, and is frightened by a cross on it
       await h.tap(3);
       await h.says('agrees');
       assert.equal(await h.board(), '...x............');
@@ -651,40 +660,39 @@ async function main() {
       await h.says('alarmed');
       await h.tap(2);
       await h.says('relieved');
-      assert.equal((await h.pal()).alone, true, 'still no Dot');
       for (const cell of [4, 13, 11]) await h.open(cell);
       await h.open(2);
       assert.equal(await h.board(), 'xxLxLxxxxxxLxLxx');
-      assert.equal((await h.pal()).alone, false, 'Dot is beside Penny');
-      assert.equal(await h.stored('penny:dot:v1'), true);
-      assert.equal(await h.stored('penny:sound:v1'), 3, 'the last place gives up no piece');
+      assert.equal((await h.pal()).alone, true, 'Stamp is not on the walk: Stamp is found after it');
+      assert.equal(await h.stored('vee:stamp:v1'), null);
+      assert.ok(!(await h.feeling()).includes('stamp'));
+      assert.equal(await h.stored('vee:sound:v1'), 3, 'the last place gives up no piece');
       assert.ok(await h.portalOpen());
       await sleep(800);
+      // and its portal leads on to where Stamp is found
       await page.locator('#walk-portal').click({ force: true });
-      await page.waitForURL(/\/postmarks\//);
-      await sleep(900);
-      assert.equal(await h.stored('penny:walked:v1'), true);
-      assert.notEqual((await h.pal()).height, 'gone', 'Penny comes through into the game');
-      assert.equal((await h.pal()).alone, false, 'and Dot with it');
+      await page.waitForURL(/\?stamp/);
+      await page.waitForSelector('.stamp-stage');
+      assert.equal(await h.stored('vee:walked:v1'), true);
     }),
 
-    check('the introduction: Penny hides behind the mailbox and looks out; comes up the street, shy of a touch; fills the glass, wider than the screen, its eyes on a finger; a portal opens behind it, it jumps back and then in; and the portal, which could not be pressed before, leads on; not a word', {}, async (page, h) => {
+    check('the introduction: Vee hides behind the mailbox and looks out; comes up the street, shy of a touch; fills the glass, wider than the screen, its eyes on a finger; a portal opens behind it, it jumps back and then in; and the portal, which could not be pressed before, leads on; not a word', {}, async (page, h) => {
       const it = () => page.evaluate(() => {
-        const penny = document.querySelector('.h-penny');
-        const at = penny.querySelector('.paper').getBoundingClientRect();
-        return { behind: Boolean(penny.closest('.h-behind')), wide: at.width / innerWidth, left: at.left, right: at.right, mood: penny.dataset.mood, lookX: Number(penny.style.getPropertyValue('--look-x')), gone: penny.classList.contains('gone') };
+        const vee = document.querySelector('.h-vee');
+        const at = vee.querySelector('.paper').getBoundingClientRect();
+        return { behind: Boolean(vee.closest('.h-behind')), wide: at.width / innerWidth, left: at.left, right: at.right, mood: vee.dataset.mood, lookX: Number(vee.style.getPropertyValue('--look-x')), gone: vee.classList.contains('gone') };
       });
       const said = (text, timeout = 30000) => page.waitForFunction((want) => document.querySelector('#hello-said')?.textContent.includes(want), text, { timeout });
       await page.goto(`${origin}/?hello`);
       // first, alone and large in the middle of the screen, until it is touched
-      await page.waitForSelector('#hello-penny:not([hidden])');
+      await page.waitForSelector('#hello-vee:not([hidden])');
       await sleep(600);
       assert.deepEqual(await h.words('main.hello'), [], 'no words');
       let now = await it();
       assert.ok(!now.behind && now.wide > 0.5 && now.wide < 0.75, `at first it is large: ${now.wide.toFixed(2)} of the screen wide`);
       assert.ok(Math.abs((now.left + now.right) / 2 - PHONE.width / 2) < 4, 'and in the middle');
       // touched: knocked back down the street, and it hides
-      await page.locator('#hello-penny').click();
+      await page.locator('#hello-vee').click();
       await said('hides behind a mailbox');
       now = await it();
       assert.ok(now.behind && now.wide < 0.2, 'small, behind the mailbox');
@@ -693,11 +701,11 @@ async function main() {
       await said('looks out');
       const box = await page.locator('.h-box .body').boundingBox();
       now = await it();
-      assert.ok(now.left < box.x - 2, 'something of Penny shows beside the mailbox');
+      assert.ok(now.left < box.x - 2, 'something of Vee shows beside the mailbox');
       assert.ok(now.right > box.x, 'and the rest is behind it');
       // out, and up the street; touched on the way, it starts and goes back, and comes on again
       await said('comes out');
-      // touched before the glimpse came: it comes now, once, as Penny sets off, and Penny walks on through it
+      // touched before the glimpse came: it comes now, once, as Vee sets off, and Vee walks on through it
       await page.waitForSelector('.hello.glimpse', { timeout: 4000 });
       assert.ok(await page.locator('.hello-static .band').count() > 0, 'blocks of the screen go wrong');
       await page.waitForSelector('.hello:not(.glimpse) #hello-broke:empty', { timeout: 2000 }); // (both pushes over)
@@ -709,30 +717,30 @@ async function main() {
       assert.ok((await it()).wide <= before + 0.01, 'a touch did not send it back');
       // at the glass: wider than the screen, and its eyes go to a finger
       await said('bigger than the screen');
-      await page.waitForSelector('.h-penny.pressed');
+      await page.waitForSelector('.h-vee.pressed');
       await sleep(400);
       now = await it();
-      assert.ok(now.wide > 1.2, `at the glass Penny is ${now.wide.toFixed(2)} of the screen wide`);
+      assert.ok(now.wide > 1.2, `at the glass Vee is ${now.wide.toFixed(2)} of the screen wide`);
       assert.ok(now.left < 0 && now.right > PHONE.width, 'it runs off both sides of the screen');
       // (once it has looked you over and tapped: from then its eyes are yours, and it stays while there is a finger to follow)
-      await page.waitForSelector('.hello[data-watching] .h-penny[data-mood="glad"]', { timeout: 20000 });
+      await page.waitForSelector('.hello[data-watching] .h-vee[data-mood="glad"]', { timeout: 20000 });
       assert.equal(await page.locator('.hello.glimpse').count(), 0, 'nothing breaks through at the glass');
-      const looks = (side) => page.waitForFunction((want) => Math.sign(Number(document.querySelector('.h-penny').style.getPropertyValue('--look-x'))) === want && Math.abs(Number(document.querySelector('.h-penny').style.getPropertyValue('--look-x'))) > 0.5, side, { timeout: 4000 });
+      const looks = (side) => page.waitForFunction((want) => Math.sign(Number(document.querySelector('.h-vee').style.getPropertyValue('--look-x'))) === want && Math.abs(Number(document.querySelector('.h-vee').style.getPropertyValue('--look-x'))) > 0.5, side, { timeout: 4000 });
       await page.mouse.move(20, 300);
       await page.mouse.move(30, 300);
       await looks(-1); // its eyes follow to the left
       await page.mouse.move(370, 300);
       await looks(1); // and to the right
-      // the portal: there, but behind Penny and not to be pressed, until Penny has gone through
+      // the portal: there, but behind Vee and not to be pressed, until Vee has gone through
       await said('A portal opens');
       assert.equal(await page.locator('#hello-portal').isDisabled(), true);
-      const covered = await page.evaluate(() => { const p = document.querySelector('#hello-portal').getBoundingClientRect(); const body = document.querySelector('.h-penny .paper').getBoundingClientRect(); return p.left > body.left && p.right < body.right && p.top > body.top && p.bottom < body.bottom; });
-      assert.ok(covered, 'the portal opens behind Penny: Penny hides it');
+      const covered = await page.evaluate(() => { const p = document.querySelector('#hello-portal').getBoundingClientRect(); const body = document.querySelector('.h-vee .paper').getBoundingClientRect(); return p.left > body.left && p.right < body.right && p.top > body.top && p.bottom < body.bottom; });
+      assert.ok(covered, 'the portal opens behind Vee: Vee hides it');
       await said('there it is');
       await sleep(700);
       now = await it();
       assert.ok(now.left >= 0 && now.wide < 0.6, 'jumped back: small again, and wholly on the screen');
-      const clear = await page.evaluate(() => { const p = document.querySelector('#hello-portal').getBoundingClientRect(); const body = document.querySelector('.h-penny .paper').getBoundingClientRect(); return body.right < p.left + 4 || body.top > p.bottom; });
+      const clear = await page.evaluate(() => { const p = document.querySelector('#hello-portal').getBoundingClientRect(); const body = document.querySelector('.h-vee .paper').getBoundingClientRect(); return body.right < p.left + 4 || body.top > p.bottom; });
       assert.ok(clear, 'and the portal is revealed');
       await said('jumps in');
       assert.equal((await it()).gone, true);
@@ -742,17 +750,17 @@ async function main() {
       await page.waitForURL(/\?slow/); // (scene two: scene one is out of the story for now)
     }),
 
-    check('the introduction, at first: Penny alone, going through one feeling after another, its face, its eyes and its paper with each, until it is touched; one feeling can be held; and by keyboard, Penny can be pressed', {}, async (page) => {
-      const face = () => page.evaluate(() => { const it = document.querySelector('.h-penny'); return `${it.dataset.mood} ${it.dataset.eyes} ${it.dataset.mouth}`; });
+    check('the introduction, at first: Vee alone, going through one feeling after another, its face, its eyes and its paper with each, until it is touched; one feeling can be held; and by keyboard, Vee can be pressed', {}, async (page) => {
+      const face = () => page.evaluate(() => { const it = document.querySelector('.h-vee'); return `${it.dataset.mood} ${it.dataset.eyes} ${it.dataset.mouth}`; });
       await page.goto(`${origin}/?hello`);
-      await page.waitForSelector('#hello-penny:not([hidden])');
-      // early on, just after it is glad: for a blink, something breaks through the screen; Penny itself is not changed by it
-      const looks = () => page.evaluate(() => { const it = document.querySelector('.h-penny'); return [it.dataset.mood, it.dataset.eyes, it.dataset.mouth, getComputedStyle(it.querySelector('.seal')).fill, getComputedStyle(it.querySelector('.paper')).fill].join(' '); });
+      await page.waitForSelector('#hello-vee:not([hidden])');
+      // early on, just after it is glad: for a blink, something breaks through the screen; Vee itself is not changed by it
+      const looks = () => page.evaluate(() => { const it = document.querySelector('.h-vee'); return [it.dataset.mood, it.dataset.eyes, it.dataset.mouth, getComputedStyle(it.querySelector('.seal')).fill, getComputedStyle(it.querySelector('.paper')).fill].join(' '); });
       // (the page is asked what it showed as the glimpse began: it is a fifth of a second, and a look from here can come too late for it)
       const { was, tear, bands } = await page.evaluate(() => new Promise((done) => {
         const main = document.querySelector('main.hello');
         const seen = () => {
-          const it = document.querySelector('.h-penny');
+          const it = document.querySelector('.h-vee');
           done({
             was: [it.dataset.mood, it.dataset.eyes, it.dataset.mouth, getComputedStyle(it.querySelector('.seal')).fill, getComputedStyle(it.querySelector('.paper')).fill].join(' '),
             tear: getComputedStyle(document.querySelector('.hello-near')).filter,
@@ -766,15 +774,15 @@ async function main() {
       }));
       assert.equal(tear, 'url("#hello-tear")', 'the picture tears');
       assert.ok(bands > 0, 'blocks of the screen go wrong');
-      assert.ok(was.startsWith('glad'), `it comes just after Penny is glad, not ${was}`);
+      assert.ok(was.startsWith('glad'), `it comes just after Vee is glad, not ${was}`);
       await page.waitForSelector('.hello:not(.glimpse) #hello-broke:empty', { timeout: 2000 }); // (both pushes over)
-      assert.equal(await looks(), was, 'Penny is just as it was');
+      assert.equal(await looks(), was, 'Vee is just as it was');
       assert.equal(await page.locator('.hello-static .band').count(), 0, 'and it is gone');
       const faces = new Set();
       const paper = new Set();
       for (let i = 0; i < 40; i++) {
         faces.add(await face());
-        paper.add(await page.evaluate(() => document.querySelector('.h-penny .paper').getAttribute('d')));
+        paper.add(await page.evaluate(() => document.querySelector('.h-vee .paper').getAttribute('d')));
         await sleep(500);
       }
       assert.ok(faces.size >= 6, `only ${faces.size} feelings: ${[...faces].join(', ')}`);
@@ -783,7 +791,7 @@ async function main() {
       assert.ok(/\?hello/.test(page.url()) && await page.locator('.hello.in-street').count() === 0, 'nothing happens until it is touched');
       // one feeling, held
       await page.goto(`${origin}/?hello&emote=sad`);
-      await page.waitForSelector('#hello-penny:not([hidden])');
+      await page.waitForSelector('#hello-vee:not([hidden])');
       for (let i = 0; i < 6; i++) {
         await sleep(800);
         assert.equal(await face(), 'sad half frown');
@@ -791,22 +799,22 @@ async function main() {
       // and by keyboard
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'hello-penny');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'hello-vee');
       await page.keyboard.press('Enter');
       await page.waitForSelector('.hello.in-street');
       await page.waitForFunction(() => document.querySelector('#hello-said')?.textContent.includes('hides behind a mailbox'), null, { timeout: 10000 });
     }),
 
-    check('the introduction: Penny walks, it does not slide or swell: it comes nearer a step at a time, still between steps, and nearer is always bigger and lower together, on the street', {}, async (page) => {
+    check('the introduction: Vee walks, it does not slide or swell: it comes nearer a step at a time, still between steps, and nearer is always bigger and lower together, on the street', {}, async (page) => {
       await page.goto(`${origin}/?hello`);
-      await page.locator('#hello-penny').click();
+      await page.locator('#hello-vee').click();
       await page.waitForFunction(() => document.querySelector('#hello-said')?.textContent.includes('comes out'), null, { timeout: 30000 });
       // where it stands, as the page draws it, sampled through the first stretches up the street (asked of the page: not timed from here)
       const seen = await page.evaluate(() => new Promise((done) => {
         const out = [];
         const started = performance.now();
         const take = () => {
-          const at = document.querySelector('.h-penny').getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/).slice(1).map(Number);
+          const at = document.querySelector('.h-vee').getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/).slice(1).map(Number);
           out.push(at);
           if (performance.now() - started < 6000) requestAnimationFrame(take); else done(out);
         };
@@ -831,12 +839,12 @@ async function main() {
     check('the introduction, the other ways up the street, with less motion asked for: each gets to the glass and through the portal', { reducedMotion: 'reduce' }, async (page) => {
       for (const [gait, walk] of [['zigzag', ''], ['edges', '&walk=rock'], ['tiptoe', '&walk=hop']]) {
         await page.goto(`${origin}/?hello&gait=${gait}${walk}`);
-        await page.locator('#hello-penny').click();
+        await page.locator('#hello-vee').click();
         await page.waitForFunction(() => document.querySelector('#hello-said')?.textContent.includes('jumps in'), null, { timeout: 20000 });
         assert.equal(await page.locator('.hello').getAttribute('data-gait'), gait);
         assert.equal(await page.locator('#hello-portal').isDisabled(), false);
       }
-      // (round from wherever the keys last were: Penny, pressed and gone)
+      // (round from wherever the keys last were: Vee, pressed and gone)
       for (let n = 0; n < 4 && await page.evaluate(() => document.activeElement.id) !== 'hello-portal'; n++) await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'hello-portal', 'the portal can be reached by keyboard');
       await page.keyboard.press('Enter');
@@ -847,13 +855,22 @@ async function main() {
       await page.goto(`${origin}/?walk`);
       await page.waitForSelector('#walk-board .cell');
       // the way home is pressed, and back at once, before the home page has been fetched
-      await page.evaluate(() => { document.querySelector('.penny-back').click(); history.back(); });
+      await page.evaluate(() => { document.querySelector('.vee-back').click(); history.back(); });
       await sleep(3000); // (the home page arrives, and the walk comes back over it)
       assert.ok(/\?walk/.test(page.url()));
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#screens .screen')].map((screen) => screen.className.match(/screen-\w+/)[0])), ['screen-walk']);
     }),
 
-    check('walked again afterwards: Dot is there from the start and is not found twice', { storage: { 'penny:walked:v1': true, 'penny:dot:v1': true, 'penny:sound:v1': 3, 'penny:place:v1': 4 } }, async (page, h) => {
+    check('Penny became Vee and Dot became Stamp: what a device kept under the old names is moved to the new ones, once, and nothing is lost', { storage: { ...ACCOUNT, 'penny:walked:v1': true, 'penny:dot:v1': true, 'penny:place:v1': 4, 'penny:sound:v1': 3, 'penny:story:v1': 'walk' } }, async (page) => {
+      await page.goto(`${origin}/`);
+      await page.waitForSelector('#play:not([hidden])');
+      assert.equal(await page.locator('#play').getAttribute('href'), '/postmarks/', 'walked, and Stamp found: a board');
+      const kept = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((key) => /^(penny|vee):/.test(key)).map((key) => [key, JSON.parse(localStorage.getItem(key))])));
+      assert.deepEqual(kept, { 'vee:walked:v1': true, 'vee:stamp:v1': true, 'vee:place:v1': 4, 'vee:sound:v1': 3, 'vee:story:v1': 'walk' });
+      await page.waitForFunction(() => document.querySelector('.pal') && !document.querySelector('.pal').classList.contains('alone'), null, { timeout: 8000 });
+    }),
+
+    check('walked again afterwards: Stamp is there from the start and is not found twice', { storage: { 'vee:walked:v1': true, 'vee:stamp:v1': true, 'vee:sound:v1': 3, 'vee:place:v1': 4 } }, async (page, h) => {
       await page.goto(`${origin}/?walk`);
       await sleep(1600);
       assert.equal((await h.pal()).alone, false);
@@ -872,7 +889,7 @@ async function main() {
       assert.equal(await page.evaluate(() => document.querySelector('.walk').dataset.hour), '4');
       for (const cell of [4, 13, 11, 2]) await h.open(cell);
       assert.ok(await h.portalOpen());
-      assert.ok(!(await h.feeling()).includes('stamp'), 'no second finding of Dot');
+      assert.ok(!(await h.feeling()).includes('stamp'), 'no second finding of Stamp');
       // while the sound so far is being played back, the portal waits
       await sleep(800);
       await page.locator('#walk-trail').click();
@@ -884,9 +901,9 @@ async function main() {
       await page.waitForURL(/\/postmarks\//);
     }),
 
-    check('the story started over, from the profile: asked first; everything the story and its walkthroughs kept is forgotten, and energy with it, and what was made stays; and play begins at the beginning again', { storage: { ...ACCOUNT, 'penny:walked:v1': true, 'penny:place:v1': 4, 'penny:dot:v1': true, 'penny:sound:v1': 3, 'penny:story:v1': 'walk', 'tags:found:v1': ['night'], 'radio:taught:v1': true, 'radio:story:v1': 'told', 'postmarks:howto-solo:v1': true, 'correspondence:energy:v1': { earned: 300, spent: 0, boards: [] }, 'correspondence:meadow:v1': 'off', 'correspondence:thanks:v1': true, 'jam:saved:v1': [{ name: 'Morning', code: 'x', at: 1 }], 'correspondence:theme:v1': 'dark' } }, async (page) => {
+    check('the story started over, from the profile: asked first; everything the story and its walkthroughs kept is forgotten, and energy with it, and what was made stays; and play begins at the beginning again', { storage: { ...ACCOUNT, 'vee:walked:v1': true, 'vee:place:v1': 4, 'vee:stamp:v1': true, 'vee:sound:v1': 3, 'vee:story:v1': 'walk', 'tags:found:v1': ['night'], 'radio:taught:v1': true, 'radio:story:v1': 'told', 'postmarks:howto-solo:v1': true, 'correspondence:energy:v1': { earned: 300, spent: 0, boards: [] }, 'correspondence:meadow:v1': 'off', 'correspondence:thanks:v1': true, 'jam:saved:v1': [{ name: 'Morning', code: 'x', at: 1 }], 'correspondence:theme:v1': 'dark' } }, async (page) => {
       const stored = (key) => page.evaluate((k) => localStorage.getItem(k), key);
-      const STORY = ['penny:walked:v1', 'penny:place:v1', 'penny:dot:v1', 'penny:sound:v1', 'penny:story:v1', 'tags:found:v1', 'radio:taught:v1', 'radio:story:v1', 'postmarks:howto-solo:v1', 'correspondence:energy:v1', 'correspondence:meadow:v1', 'correspondence:thanks:v1'];
+      const STORY = ['vee:walked:v1', 'vee:place:v1', 'vee:stamp:v1', 'vee:sound:v1', 'vee:story:v1', 'tags:found:v1', 'radio:taught:v1', 'radio:story:v1', 'postmarks:howto-solo:v1', 'correspondence:energy:v1', 'correspondence:meadow:v1', 'correspondence:thanks:v1'];
       const KEPT = ['jam:saved:v1', 'correspondence:theme:v1', 'correspondence:token:v1'];
       await page.goto(`${origin}/?home`);
       await page.waitForSelector('#play:not([hidden])');
@@ -916,15 +933,15 @@ async function main() {
       assert.equal(await page.locator('#story-again').isVisible(), false);
     }),
 
-    check('after the walk: a tap on Penny at rest plays the story from its beginning, and the asking is counted for the whole visit', { storage: { 'penny:walked:v1': true, 'penny:dot:v1': true, 'penny:sound:v1': 3 } }, async (page, h) => {
+    check('after the walk: a tap on Vee at rest plays the story from its beginning, and the asking is counted for the whole visit', { storage: { 'vee:walked:v1': true, 'vee:stamp:v1': true, 'vee:sound:v1': 3 } }, async (page, h) => {
       await page.goto(origin);
       await h.until('pleading', 12000); // once, soon after arriving
       await h.until('calm', 15000);
       await sleep(600);
-      await page.locator('.pal-penny .paper').click({ force: true });
+      await page.locator('.pal-vee .paper').click({ force: true });
       await page.waitForURL(/\?hello/, { timeout: 5000 });
       await sleep(800);
-      await page.locator('.penny-back').click();
+      await page.locator('.vee-back').click();
       await page.waitForURL((url) => url.search === '');
       // home again inside the same visit: it has asked once already, and leaves it a while
       for (let i = 0; i < 16; i++) {
@@ -933,15 +950,120 @@ async function main() {
       }
     }),
 
-    check('reduced motion: the last place can be played, and Dot is found', { reducedMotion: 'reduce', storage: { 'penny:place:v1': 4 } }, async (page, h) => {
+    check('reduced motion: the last place can be played, and its portal leads to where Stamp is found, which can be played to its end', { reducedMotion: 'reduce', storage: { 'vee:place:v1': 4 } }, async (page, h) => {
       await page.goto(`${origin}/?walk`);
       await sleep(1200);
       for (const cell of [4, 13, 11, 2]) await h.open(cell);
-      assert.equal((await h.pal()).alone, false);
+      assert.equal((await h.pal()).alone, true);
       assert.ok(await h.portalOpen());
+      await page.locator('#walk-portal').click({ force: true });
+      await page.waitForURL(/\?stamp/);
+      await page.waitForSelector('#stamp-lamp:not([hidden])', { timeout: 30000 });
+      await page.locator('#stamp-lamp').click();
+      await page.waitForSelector('#stamp-board .cell', { state: 'visible', timeout: 10000 });
+      for (const cell of [21, 12, 3, 5, 19]) {
+        await page.locator('#stamp-board .cell').nth(cell).focus();
+        await page.keyboard.press('Enter');
+        if (cell === 12) await page.waitForSelector('.stamp-caught.out', { timeout: 8000 }); // (the reveal, and then the map again)
+      }
+      await page.waitForSelector('#stamp-fend:not([hidden])', { timeout: 60000 });
+      for (let i = 0; i < 3; i++) {
+        await page.locator('#stamp-fend').click();
+        await sleep(400);
+      }
+      await page.waitForSelector('#stamp-portal:not([hidden])', { timeout: 30000 });
+      assert.equal(await h.stored('vee:stamp:v1'), true);
     }),
 
-    check('keyboard only: a place can be finished and left', { storage: { 'penny:place:v1': 1 } }, async (page, h) => {
+    check('where Stamp is found: signs Vee cannot read; a sound from the portal, which pulls at everything; a jar of wind, opened, blows her in; Stamp heard, muffled, in the green of a small map of the game, freed when the green post is found, and the way out open only when the whole map is solved; spat back out, Stamp answers Vee in subtitles and reads the sign, and the words come clear; Vee comes at the glass and is pushed off; she asks Stamp to read the address on her back, and Stamp glimpses behind her; and the portal on leads to a game, with Stamp', { storage: { 'vee:walked:v1': true, 'vee:place:v1': 4, 'vee:sound:v1': 3 } }, async (page, h) => {
+      const said = (text, timeout = 30000) => page.waitForFunction((want) => document.querySelector('#stamp-said')?.textContent.includes(want), text, { timeout });
+      const sub = (text, timeout = 30000) => page.waitForFunction((want) => document.querySelector('#stamp-sub')?.textContent.includes(want), text, { timeout });
+      const shown = (selector) => page.evaluate((s) => [...document.querySelectorAll(s)].map((el) => Number(getComputedStyle(el).opacity)), selector);
+      await page.goto(`${origin}/?stamp`);
+      await said('letters she cannot read');
+      assert.ok((await shown('.d-sign .letter')).every((o) => o === 0), 'no word of the signs can be read');
+      assert.ok((await shown('.d-sign .scrawl')).every((o) => o > 0.5), 'only their scrawl');
+      await said('A sound comes out of the portal');
+      // what is pressed, and why: the jar rattles with the wind in it, and everything here drifts into the portal
+      await said('a jar on a post rattles', 20000);
+      assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('.d-pull path')).animationName !== 'none'), 'the pull of the portal is seen');
+      // the lamp: and nothing hurries anyone to it
+      await page.waitForSelector('#stamp-lamp:not([hidden])', { timeout: 20000 });
+      await sleep(1500);
+      assert.equal(await page.evaluate(() => document.querySelector('.stamp').dataset.beat), 'lamp', 'it waits for the lamp');
+      await page.locator('#stamp-lamp').click();
+      await said('takes Vee with it');
+      // inside: a small map of the game, and a muffled voice from its green
+      await page.waitForSelector('#stamp-board .cell', { state: 'visible', timeout: 10000 });
+      assert.equal(await page.locator('#stamp-board .cell').count(), 25);
+      await sub('help', 15000);
+      assert.equal(await page.evaluate(() => document.querySelector('#stamp-sub').classList.contains('muffled')), true);
+      assert.equal(await h.stored('vee:stamp:v1'), null);
+      assert.equal(await page.evaluate(() => Number(getComputedStyle(document.querySelector('.stamp-caught')).opacity)), 0, 'Stamp is not seen until uncovered');
+      const square = (cell) => page.locator('#stamp-board .cell').nth(cell);
+      const state = (cell) => square(cell).getAttribute('data-state');
+      const open = async (cell) => { await square(cell).focus(); await page.keyboard.press('Enter'); };
+      // a tap crosses a square out, and the next takes the cross off
+      await square(6).click();
+      assert.equal(await state(6), 'cross');
+      await sleep(600);
+      await square(6).click();
+      assert.equal(await state(6), 'empty');
+      // a guess that finds nothing leaves a cross, and costs nothing
+      await open(0);
+      assert.equal(await state(0), 'miss');
+      // a double tap opens a square (its two taps given straight to the page: the timing of a hand is not what is tested)
+      await page.evaluate(() => {
+        const cell = document.querySelectorAll('#stamp-board .cell')[21];
+        for (const detail of [1, 2]) cell.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+      });
+      assert.equal(await state(21), 'letter');
+      assert.equal(await state(16), 'cross', 'a post takes out what touches it');
+      // the green post: Stamp's entrance, as an anime gives one; then Stamp is free, and the way out is still shut
+      await open(12);
+      await page.waitForSelector('.stamp-reveal.cut', { timeout: 4000 });
+      await page.waitForSelector('.stamp-reveal.pose', { timeout: 4000 });
+      assert.equal((await page.locator('.stamp-reveal .name').textContent()).trim(), 'Stamp');
+      await said('Stamp is free');
+      assert.equal(await page.locator('.stamp-reveal').isHidden(), true);
+      assert.equal(await h.stored('vee:stamp:v1'), true, 'Stamp found');
+      await sleep(1500);
+      assert.equal(await page.locator('.stamp-exit.open').count(), 0, 'the way out stays shut until the whole map is solved');
+      assert.equal(await page.evaluate(() => document.querySelector('.stamp').dataset.beat), 'inside');
+      for (const cell of [3, 5, 19]) await open(cell);
+      await said('The whole map is solved');
+      // out: Vee hums; Stamp answers in words
+      await said('spits them both out', 20000);
+      await said('in hums');
+      await sub('Slow down.');
+      await sub('Blown in?');
+      // Stamp reads, and the words come clear for Vee
+      await said('Stamp reads the sign');
+      await page.waitForFunction(() => [...document.querySelectorAll('.d-sign .letter')].every((el) => Number(getComputedStyle(el).opacity) === 1), null, { timeout: 8000 });
+      await sub('It says: The Crossing.');
+      // the fight
+      await page.waitForSelector('#stamp-fend:not([hidden])', { timeout: 30000 });
+      await said('Push her back');
+      for (let i = 0; i < 3; i++) {
+        await sleep(700);
+        await page.locator('#stamp-fend').click();
+      }
+      await page.waitForSelector('#stamp-fend', { state: 'hidden', timeout: 10000 });
+      await sub('Not cool…');
+      await sub('…but thank you.');
+      // the address
+      await said('on her back, where she cannot see it');
+      await sub('Your address?');
+      await said('Stamp glimpses behind Vee');
+      await page.waitForSelector('#stamp-portal:not([hidden])', { timeout: 15000 });
+      await page.locator('#stamp-portal').click({ force: true }); // (it breathes, so it is never still)
+      await page.waitForURL(/\/postmarks\//);
+      await sleep(900);
+      assert.notEqual((await h.pal()).height, 'gone', 'Vee comes through into the game');
+      assert.equal((await h.pal()).alone, false, 'and Stamp with her');
+    }),
+
+    check('keyboard only: a place can be finished and left', { storage: { 'vee:place:v1': 1 } }, async (page, h) => {
       await page.goto(`${origin}/?walk`);
       await sleep(1600);
       await page.locator('#walk-board .cell').nth(0).focus();
@@ -957,22 +1079,22 @@ async function main() {
       await page.locator('#walk-portal').focus();
       await page.keyboard.press('Enter');
       await sleep(1900);
-      assert.equal(await h.stored('penny:place:v1'), 2);
+      assert.equal(await h.stored('vee:place:v1'), 2);
     }),
 
-    check('installing: Penny pleads, takes a no, and is glad of a yes', { storage: { 'penny:walked:v1': true } }, async (page, h) => {
+    check('installing: Vee pleads, takes a no, and is glad of a yes', { storage: { 'vee:walked:v1': true } }, async (page, h) => {
       await page.goto(origin);
       await h.until('pleading', 12000);
       await sleep(1500);
-      // while it is asking, a tap on Penny is a yes; here the browser's own prompt is then turned down
+      // while it is asking, a tap on Vee is a yes; here the browser's own prompt is then turned down
       await page.evaluate(() => {
         const offer = new Event('beforeinstallprompt');
         offer.prompt = () => {};
         offer.userChoice = new Promise((done) => setTimeout(() => done({ outcome: 'dismissed' }), 500));
         window.dispatchEvent(offer);
       });
-      // (Penny is thrilled only for as long as that prompt is up, which is half a second: on a busy machine a look can
-      // come after it. So what Penny goes through is written down in the page as it happens, and read from there.)
+      // (Vee is thrilled only for as long as that prompt is up, which is half a second: on a busy machine a look can
+      // come after it. So what Vee goes through is written down in the page as it happens, and read from there.)
       await page.evaluate(() => {
         const pal = document.querySelector('.pal');
         window.moods = [pal.dataset.mood];
@@ -980,19 +1102,19 @@ async function main() {
           if (window.moods.at(-1) !== pal.dataset.mood) window.moods.push(pal.dataset.mood);
         }).observe(pal, { attributes: true, attributeFilter: ['data-mood'] });
       });
-      await page.locator('.pal-penny .paper').click({ force: true });
+      await page.locator('.pal-vee .paper').click({ force: true });
       const went = (...through) => page.waitForFunction((moods) => {
         let from = 0;
         return moods.every((mood) => (from = window.moods.indexOf(mood, from) + 1) > 0);
       }, through, { timeout: 12000 });
       await went('thrilled', 'sad', 'calm');
-      assert.equal(await page.evaluate(() => sessionStorage.getItem('penny:install-no')), '1', 'a no is kept for the visit');
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('vee:install-no')), '1', 'a no is kept for the visit');
       await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
       await h.until('thrilled', 3000);
       await sleep(900);
-      // no heart anywhere but over Penny (Dot, not yet found, has none to give)
+      // no heart anywhere but over Vee (Stamp, not yet found, has none to give)
       const strays = await page.evaluate(() => [...document.querySelectorAll('.pal-heart')].filter((heart) => heart.getBoundingClientRect().top < window.innerHeight / 2).length);
-      assert.equal(strays, 0, 'a heart far from Penny');
+      assert.equal(strays, 0, 'a heart far from Vee');
       assert.equal(await page.locator('.install-banner').count(), 0, 'the banner goes once installed');
     }),
 
@@ -1049,11 +1171,11 @@ async function main() {
       assert.deepEqual(await page.locator('.jam-saved input').evaluateAll((all) => all.map((one) => one.value)), ['Unsaved beat']);
     }),
 
-    check('the music maker: Penny never hides a button of a saved beat, wherever the page is scrolled to, and a tap on Penny over something to press goes to it', {}, async (page) => {
+    check('the music maker: Vee never hides a button of a saved beat, wherever the page is scrolled to, and a tap on Vee over something to press goes to it', {}, async (page) => {
       await page.goto(`${origin}/jam/`);
       await page.waitForSelector('.jam-board .pad');
       // three beats, saved: the list is under the board, and the last of them at the very foot of the page
-      // (the first note sets the loop going, and Penny dancing, which is when it comes furthest up: there is room for it here)
+      // (the first note sets the loop going, and Vee dancing, which is when it comes furthest up: there is room for it here)
       await page.locator('.jam-board .pad').nth(0).click();
       await page.waitForSelector('#jam-play.playing');
       await page.waitForFunction(() => document.querySelector('.pal').dataset.height !== 'gone');
@@ -1063,7 +1185,7 @@ async function main() {
         await page.locator('#jam-save').click();
       }
       await page.waitForFunction(() => document.querySelectorAll('.jam-saved li').length === 3);
-      // What of the list's buttons is in the window and is not what a finger there would find; and how Penny stands.
+      // What of the list's buttons is in the window and is not what a finger there would find; and how Vee stands.
       const hidden = () => page.evaluate(() => [...document.querySelectorAll('.jam-saved button')].filter((button) => {
         const box = button.getBoundingClientRect();
         const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
@@ -1073,25 +1195,25 @@ async function main() {
       }).map((button) => button.getAttribute('aria-label')));
       const height = () => page.evaluate(() => document.querySelector('.pal').dataset.height);
       const foot = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-      assert.ok(foot > 0, 'the page is no longer than the window: there is nothing to scroll under Penny');
+      assert.ok(foot > 0, 'the page is no longer than the window: there is nothing to scroll under Vee');
       // all the way down, and then back up a little at a time: every button there is to see is there to press
       for (const to of [foot, foot - 30, foot - 60, foot - 90, foot - 120, foot / 2]) {
         await page.evaluate((y) => window.scrollTo(0, y), to);
-        await sleep(700); // (Penny looks again, and moves)
-        assert.deepEqual(await hidden(), [], `scrolled to ${Math.round(to)} of ${foot}, with Penny at "${await height()}"`);
+        await sleep(700); // (Vee looks again, and moves)
+        assert.deepEqual(await hidden(), [], `scrolled to ${Math.round(to)} of ${foot}, with Vee at "${await height()}"`);
       }
-      // at the very foot the last beat lies along the edge Penny stands on: it has gone under
+      // at the very foot the last beat lies along the edge Vee stands on: it has gone under
       await page.evaluate((y) => window.scrollTo(0, y), foot);
       await sleep(700);
-      assert.equal(await height(), 'gone', 'Penny is standing on the last beat');
-      // A tap that lands on Penny where something of the page's can be pressed goes to that: here, the tempo.
+      assert.equal(await height(), 'gone', 'Vee is standing on the last beat');
+      // A tap that lands on Vee where something of the page's can be pressed goes to that: here, the tempo.
       const tempo = page.locator('#jam-tempo');
       const was = await tempo.innerText();
       await tempo.evaluate((button) => {
         const box = button.getBoundingClientRect();
-        document.querySelector('.pal-penny .paper').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
+        document.querySelector('.pal-vee .paper').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
       });
-      assert.notEqual(await tempo.innerText(), was, 'a tap on Penny over the tempo did not reach it');
+      assert.notEqual(await tempo.innerText(), was, 'a tap on Vee over the tempo did not reach it');
     }),
 
     check('the music maker: sounds recorded from the microphone go in a drawer, each a new one with a name, and one pressed there is what the instrument plays, in tune', {}, async (page) => {
@@ -1508,7 +1630,7 @@ async function main() {
       assert.deepEqual(server, [], 'a beat deleted here is deleted from the account');
     }),
 
-    check('the radio: a work in a gallery; somebody shows how and never why; then Penny notices the tag on its side, cannot say what it is, and the tag opens the reading', {}, async (page, h) => {
+    check('the radio: a work in a gallery; somebody shows how and never why; then Vee notices the tag on its side, cannot say what it is, and the tag opens the reading', {}, async (page, h) => {
       await page.goto(`${origin}/jam/`);
       await page.waitForSelector('#jam-lab');
       await page.locator('#jam-lab').click();
@@ -1560,10 +1682,10 @@ async function main() {
       const says = (order) => page.waitForFunction((want) => document.querySelector('#dash-sign [data-order]')?.dataset.order === want, order, { timeout: 8000 });
       const story = () => page.evaluate(() => JSON.parse(localStorage.getItem('radio:story:v1')));
       const stage = (name, timeout = 15000) => page.waitForFunction((want) => document.querySelector('.radio-world').dataset.story === want, name, { timeout });
-      // somebody else shows how: it stands by the set and hangs an order over the label, and Penny only watches
+      // somebody else shows how: it stands by the set and hangs an order over the label, and Vee only watches
       await page.waitForSelector('#radio-dash:not([hidden])', { timeout: 6000 });
       await says('swipe');
-      assert.equal((await h.pal()).mood, 'unsure', 'Penny is watching the one who shows how');
+      assert.equal((await h.pal()).mood, 'unsure', 'Vee is watching the one who shows how');
       assert.match(await page.locator('#dash-says').textContent(), /press Tune/, 'the order is given in a way a screen reader can follow');
       assert.equal(await page.locator('#dash-sign').evaluate((sign) => sign.textContent.trim()), '', 'its orders are signs, not words');
       assert.equal(await page.locator('#dash-sign svg').count(), 1);
@@ -1674,24 +1796,24 @@ async function main() {
       assert.notEqual(data.current[first === 'front' ? 'back' : 'front'], data.trials[0][first === 'front' ? 'back' : 'front'], 'and a new one comes in beside it');
       assert.equal(data.current.reigning, first);
       assert.match(data.current.phantom, /^[A-Za-z0-9_-]{39}$/, 'a phantom was made beside the challenger');
-      // the one who showed how is gone, without a word of why, and its sign with it: the label is read again; and Penny has noticed the tag
+      // the one who showed how is gone, without a word of why, and its sign with it: the label is read again; and Vee has noticed the tag
       await page.waitForSelector('#radio-dash', { state: 'hidden', timeout: 5000 });
       assert.equal(await tape(), '');
       assert.equal(await page.locator('#dash-sign').isVisible(), false, 'the sign is taken off the label');
       assert.equal(await page.locator('#dash-says').textContent(), '');
       await page.waitForFunction(() => localStorage.getItem('radio:story:v1') === '"seen"', null, { timeout: 5000 });
-      // it goes and stands under it, tries to say what it is, and cannot: there is no Dot to say it
+      // it goes and stands under it, tries to say what it is, and cannot: there is no Stamp to say it
       await page.waitForFunction(() => Number(document.querySelector('.pal').style.getPropertyValue('--x')) > 0.6, null, { timeout: 10000 });
       await stage('stuck', 20000);
       await stage('waiting', 8000);
-      assert.equal(await page.locator('#dot-says').textContent(), '', 'nothing is said');
+      assert.equal(await page.locator('#stamp-says').textContent(), '', 'nothing is said');
       assert.equal(await page.locator('#taste-behind').evaluate((sheet) => sheet.open), false, 'and nothing opens by itself');
       // the tag is pressed: that is what it wanted
       await page.locator('#taste-behind-open').click();
       await page.waitForSelector('#taste-behind[open]');
       assert.equal((await h.pal()).mood, 'thrilled');
       assert.equal(await story(), 'found');
-      assert.equal(await page.locator('#dot-told').isVisible(), false, 'Dot’s line with no Dot to say it');
+      assert.equal(await page.locator('#stamp-told').isVisible(), false, 'Stamp’s line with no Stamp to say it');
       assert.equal(await page.locator('#lab-picks').textContent(), '1');
       assert.equal(await page.locator('#lab-verdict').textContent(), 'From the tenth choice on, the model calls each one before it is made.', 'it counts down');
       // the reading: the gallery's entry, opened at its top with its title focused
@@ -1747,27 +1869,27 @@ async function main() {
       assert.equal(await page.locator('#radio-dash').isVisible(), false);
     }),
 
-    check('the radio, with Dot: Penny tells Dot, Dot says what Penny means as the audio guide would, and the reading opens by itself, once', { storage: { 'penny:dot:v1': true, 'penny:walked:v1': true, 'radio:taught:v1': true, 'radio:story:v1': 'seen' } }, async (page, h) => {
+    check('the radio, with Stamp: Vee tells Stamp, Stamp says what Vee means as the audio guide would, and the reading opens by itself, once', { storage: { 'vee:stamp:v1': true, 'vee:walked:v1': true, 'radio:taught:v1': true, 'radio:story:v1': 'seen' } }, async (page, h) => {
       await page.goto(`${origin}/jam/?taste`);
       await page.waitForSelector('.taste-card');
-      assert.equal((await h.pal()).alone, false, 'Dot is with Penny');
-      // Penny goes under the tag, tries, cannot say it, and turns to Dot
+      assert.equal((await h.pal()).alone, false, 'Stamp is with Vee');
+      // Vee goes under the tag, tries, cannot say it, and turns to Stamp
       await page.waitForFunction(() => document.querySelector('.radio-world').dataset.story === 'telling', null, { timeout: 20000 });
-      assert.equal(await page.locator('#dot-says').textContent(), '', 'Dot has not spoken yet');
-      // Dot says it, in words
-      await page.waitForFunction(() => /You[’']re part of an experiment\./.test(document.querySelector('#dot-says').textContent), null, { timeout: 10000 });
-      assert.match(await page.locator('#dot-says').textContent(), /^Dot says: /, 'a screen reader is told who is speaking');
+      assert.equal(await page.locator('#stamp-says').textContent(), '', 'Stamp has not spoken yet');
+      // Stamp says it, in words
+      await page.waitForFunction(() => /You[’']re part of an experiment\./.test(document.querySelector('#stamp-says').textContent), null, { timeout: 10000 });
+      assert.match(await page.locator('#stamp-says').textContent(), /^Stamp says: /, 'a screen reader is told who is speaking');
       const clear = await page.evaluate(() => {
         const box = (element) => element.getBoundingClientRect();
-        const [said, dot] = [box(document.querySelector('#dot-says')), box(document.querySelector('.pal-dot'))];
-        return { right: said.right, dot: dot.left, left: said.left, wide: innerWidth };
+        const [said, stamp] = [box(document.querySelector('#stamp-says')), box(document.querySelector('.pal-stamp'))];
+        return { right: said.right, stamp: stamp.left, left: said.left, wide: innerWidth };
       });
-      assert.ok(clear.right <= clear.dot && clear.left >= 0, `the words are under Dot, or off the screen: ${JSON.stringify(clear)}`);
-      // and the sheet opens by itself, with Dot's line at the head of it
+      assert.ok(clear.right <= clear.stamp && clear.left >= 0, `the words are under Stamp, or off the screen: ${JSON.stringify(clear)}`);
+      // and the sheet opens by itself, with Stamp's line at the head of it
       await page.waitForSelector('#taste-behind[open]', { timeout: 8000 });
-      assert.equal(await page.locator('#dot-told').isVisible(), true);
-      assert.match(await page.locator('#dot-told').textContent(), /You’re part of an experiment\./);
-      assert.match(await page.locator('#dot-told figcaption').textContent(), /^Audio guide ?Dot, for Penny/, 'Dot’s line is in the reading as the audio guide’s stop');
+      assert.equal(await page.locator('#stamp-told').isVisible(), true);
+      assert.match(await page.locator('#stamp-told').textContent(), /You’re part of an experiment\./);
+      assert.match(await page.locator('#stamp-told figcaption').textContent(), /^Audio guide ?Stamp, for Vee/, 'Stamp’s line is in the reading as the audio guide’s stop');
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'reading-title', 'the reading opens at its title, opened by itself too');
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('radio:story:v1'))), 'told');
       await page.locator('#taste-behind-close').click();
@@ -1777,7 +1899,7 @@ async function main() {
       await page.reload();
       await page.waitForSelector('.taste-card');
       await sleep(5000);
-      assert.equal(await page.locator('#dot-says').textContent(), '');
+      assert.equal(await page.locator('#stamp-says').textContent(), '');
       assert.equal(await page.locator('#taste-behind').evaluate((sheet) => sheet.open), false);
       assert.equal(await page.locator('#radio-dash').isVisible(), false);
     }),
@@ -2015,7 +2137,7 @@ async function main() {
       assert.equal(JSON.stringify(copied).includes(JSON.stringify(kept.current.pPhantoms)), false, 'what the model says of the pair that is up was copied out');
     }),
 
-    check('the radio’s meter: the station kept that takes it to ×20 lights the lamp, and it stays lit; announced once; Penny takes no notice; with reduced motion nothing swings', { storage: { ...TOLD, 'jam:taste:v1': brink }, reducedMotion: 'reduce' }, async (page, h) => {
+    check('the radio’s meter: the station kept that takes it to ×20 lights the lamp, and it stays lit; announced once; Vee takes no notice; with reduced motion nothing swings', { storage: { ...TOLD, 'jam:taste:v1': brink }, reducedMotion: 'reduce' }, async (page, h) => {
       await page.goto(`${origin}/jam/?taste`);
       await page.waitForSelector('.radio .dot');
       let m = await meterOf(page);
@@ -2026,7 +2148,7 @@ async function main() {
       // both heard, and the front kept: the real challenger's call for it beat the phantom's (and that pair, called
       // with one phantom, is bet on by that rule)
       await listenToBoth(page);
-      await h.watch(); // (Penny's moods, from here on)
+      await h.watch(); // (Vee's moods, from here on)
       // ...and the lamp's: lit, and marked as lighting for the 3.4 s its glow takes. That mark was asked after too,
       // four questions on from the pick: 0.07 to 2.5 s after it on a busy machine, and once, by then, it had gone.
       await page.evaluate(() => {
@@ -2037,11 +2159,11 @@ async function main() {
       await keepOne(page, 'front');
       const crossed = (await keptOn(page)).trials.at(-1);
       assert.equal(crossed.pick, 'front');
-      // Penny is as it is for any station kept (glad; thrilled for a preset), and gives the lamp no notice. It is
+      // Vee is as it is for any station kept (glad; thrilled for a preset), and gives the lamp no notice. It is
       // glad for a second and a half and then calm again, and on a busy machine it has been 1.5 s from the pick to
-      // word of it here, and Penny found calm: so its moods are written down in the page, and those are read.
+      // word of it here, and Vee found calm: so its moods are written down in the page, and those are read.
       const moods = await h.seen();
-      assert.deepEqual(moods, [`mood ${crossed.retired ? 'thrilled' : 'glad'}`, 'mood calm'].slice(0, moods.length || 1), 'Penny made something of ×20');
+      assert.deepEqual(moods, [`mood ${crossed.retired ? 'thrilled' : 'glad'}`, 'mood calm'].slice(0, moods.length || 1), 'Vee made something of ×20');
       const now = await standingOn(page);
       assert.ok(now.stake >= model.NEEDED && now.reachedAt === 13, JSON.stringify(now));
       assert.ok(Math.abs(now.stake - 1.3 ** 11 * 1.4) < 1e-9);
@@ -2706,11 +2828,11 @@ async function main() {
       assert.equal(await page.locator('#join-error').textContent(), '', 'once what was typed changes, it is not still said');
     }),
 
-    check('with an account: Penny keeps out of the way of the page', { viewport: { width: 390, height: 664 }, storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' } }, async (page, h) => {
-      // How Penny has stood since it arrived, written down in the page: its height and its mood, each time either
+    check('with an account: Vee keeps out of the way of the page', { viewport: { width: 390, height: 664 }, storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' } }, async (page, h) => {
+      // How Vee has stood since it arrived, written down in the page: its height and its mood, each time either
       // changes. (It arrives with its eyes over the edge and ducks half a second later, when the page has settled.
       // That used to be asked after 2.7 s from the page having loaded; but the home page is put up some time after
-      // that, 2.4 s after on a busy machine, and Penny was then asked how it stood 0.4 s after arriving, before it
+      // that, 2.4 s after on a busy machine, and Vee was then asked how it stood 0.4 s after arriving, before it
       // had looked: still up.)
       await page.addInitScript(() => {
         window.__stood = [];
@@ -2721,12 +2843,12 @@ async function main() {
         }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-height', 'data-mood'] });
       });
       await page.goto(`${origin}/?home`);
-      const stood = await (await page.waitForFunction(() => window.__stood.some((one) => one.mood === 'hopeful') && window.__stood, null, { timeout: 12000 })).jsonValue(); // Penny comes up to ask
-      // a tile is under Penny: it ducks, the first thing it does, and stays down until it comes up to ask
-      assert.deepEqual(stood.slice(0, stood.findIndex((one) => one.mood === 'hopeful')), [{ height: 'peek', mood: 'calm' }, { height: 'low', mood: 'calm' }], 'a tile is under Penny: it ducks');
+      const stood = await (await page.waitForFunction(() => window.__stood.some((one) => one.mood === 'hopeful') && window.__stood, null, { timeout: 12000 })).jsonValue(); // Vee comes up to ask
+      // a tile is under Vee: it ducks, the first thing it does, and stays down until it comes up to ask
+      assert.deepEqual(stood.slice(0, stood.findIndex((one) => one.mood === 'hopeful')), [{ height: 'peek', mood: 'calm' }, { height: 'low', mood: 'calm' }], 'a tile is under Vee: it ducks');
       await sleep(400);
       const spot = await page.evaluate(() => {
-        const paper = document.querySelector('.pal-penny .paper').getBoundingClientRect();
+        const paper = document.querySelector('.pal-vee .paper').getBoundingClientRect();
         const x = paper.left + paper.width / 2;
         const y = paper.top + 8;
         const under = document.elementsFromPoint(x, y).find((element) => !element.closest('.pal'))?.closest('a[href]');
@@ -2738,7 +2860,7 @@ async function main() {
       }
     }),
 
-    check('Penny is only where a screen has asked for it', { storage: ACCOUNT }, async (page, h) => {
+    check('Vee is only where a screen has asked for it', { storage: ACCOUNT }, async (page, h) => {
       for (const address of ['/?open', '/?join', '/?office', '/?slow']) {
         await page.goto(origin + address);
         await sleep(1200);
@@ -2748,7 +2870,7 @@ async function main() {
       // the music maker asks for it: there it dances while the loop plays, and stops when the loop does
       await page.goto(`${origin}/jam/`);
       await sleep(1200);
-      assert.equal((await h.pal()).mood, 'calm', 'Penny is at the music maker, and still');
+      assert.equal((await h.pal()).mood, 'calm', 'Vee is at the music maker, and still');
       await page.locator('#jam-dice').click({ force: true });
       await h.until('dancing', 3000);
       assert.notEqual((await h.pal()).height, 'gone');
@@ -2757,16 +2879,16 @@ async function main() {
       // the game is one of the screens that asks for it
       await page.goto(`${origin}/postmarks/`);
       await sleep(1500);
-      assert.notEqual((await h.pal()).height, 'gone', 'Penny is in the game');
+      assert.notEqual((await h.pal()).height, 'gone', 'Vee is in the game');
       assert.equal(await page.locator('.game-map').isVisible(), true, 'and the map is behind the board');
       // and leaving the map in the middle of something leaves nothing behind
       await page.goto(`${origin}/?walk`);
       await sleep(1500);
       await h.twice(0);
       await sleep(500);
-      await page.locator('.penny-back').click();
+      await page.locator('.vee-back').click();
       await sleep(6000);
-      assert.equal((await h.pal()).mood === 'listening', false, 'Penny is not still listening to a post on a screen that has gone');
+      assert.equal((await h.pal()).mood === 'listening', false, 'Vee is not still listening to a post on a screen that has gone');
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('pal-tinted')), false, 'the home page is not left coloured');
     }),
     // A room's two worlds (room/worlds.js). A portal in the room's top bar is the way into its serious world, the same
@@ -2778,7 +2900,7 @@ async function main() {
   // The night, the tags, and the checks that came with them. These are run once
   // the ones above are done, not beside them. All of those run at once, in a
   // window each, and several of them have to see something that does not last
-  // (a mood Penny is in for a second or two): every check put beside them
+  // (a mood Vee is in for a second or two): every check put beside them
   // makes the machine busier and such a thing easier to miss. On the machine
   // that checks pull requests, five more beside them was enough for one to be
   // missed. So what is added after them waits for them.
@@ -2792,10 +2914,10 @@ async function main() {
         };
         const mark = document.querySelector('.tag-hidden');
         const grid = document.querySelector('#board');
-        const penny = document.querySelector('.pal:not([data-height="gone"]) .pal-penny');
+        const vee = document.querySelector('.pal:not([data-height="gone"]) .pal-vee');
         const [x, y] = [(mark.getBoundingClientRect().left + mark.getBoundingClientRect().right) / 2, (mark.getBoundingClientRect().top + mark.getBoundingClientRect().bottom) / 2];
         return {
-          mark: box(mark), board: grid ? box(grid) : null, penny: penny ? box(penny) : null,
+          mark: box(mark), board: grid ? box(grid) : null, vee: vee ? box(vee) : null,
           shown: Number(getComputedStyle(mark.querySelector('svg')).opacity), words: mark.textContent.trim(), label: mark.getAttribute('aria-label'),
           pressed: mark.contains(document.elementFromPoint(x, y)),
           // what of the page is under it: nothing but the page's own ground
@@ -2821,7 +2943,7 @@ async function main() {
         assert.ok(there.pressed && there.under, `${address}: the mark is under something, or over something`);
         assert.ok(there.mark.left >= 0 && there.mark.top >= 0 && there.mark.right <= PHONE.width && there.mark.bottom <= PHONE.height, `${address}: off the screen`);
         assert.ok(there.shown < 0.2 && there.words === '', `${address}: it is faint, and says nothing`);
-        assert.ok(!there.penny || apart(there.mark, { ...there.penny, top: PHONE.height - (there.penny.bottom - there.penny.top) }), `${address}: it was put where Penny stands`);
+        assert.ok(!there.vee || apart(there.mark, { ...there.vee, top: PHONE.height - (there.vee.bottom - there.vee.top) }), `${address}: it was put where Vee stands`);
       }
       // in a game it is in one of the squares of the map behind the board, and stays in it
       await page.goto(`${origin}/postmarks/`);
@@ -2845,8 +2967,8 @@ async function main() {
       await page.waitForFunction(() => !document.querySelector('.tag-rise') && !document.documentElement.classList.contains('tumbling'), null, { timeout: 6000 });
       assert.equal(await page.locator('#screens .screen').count(), 1, 'the screen that fell away has gone');
       // the way back leads to the game; and the mark is still there, known now: a way through from wherever it has room
-      assert.equal(await page.locator('.sky .penny-back').getAttribute('href'), '/postmarks/');
-      await page.locator('.sky .penny-back').click({ force: true });
+      assert.equal(await page.locator('.sky .vee-back').getAttribute('href'), '/postmarks/');
+      await page.locator('.sky .vee-back').click({ force: true });
       await page.waitForSelector('#board .cell');
       await page.waitForSelector('.tag-hidden.known:not([hidden])', { timeout: 9000 });
       assert.equal((await where()).label, 'The night');
@@ -2859,7 +2981,7 @@ async function main() {
       await page.locator('.tag-kept').click({ force: true });
       await page.waitForURL((url) => url.pathname + url.search === '/?sky', { timeout: 6000 });
       await page.waitForSelector('.sky-view');
-      assert.equal(await page.locator('.sky .penny-back').getAttribute('href'), '/', 'and from there the way back leads home');
+      assert.equal(await page.locator('.sky .vee-back').getAttribute('href'), '/', 'and from there the way back leads home');
     }),
 
     check('Marcus Pell\'s reel: in the feed once half a bar of energy is earned, waiting like anything else; a line at a time, swiped up; the partnership said only once the sponsor is named; then the comment, then from the top; watched, it leaves the feed, and Reels on the menu still has it', { storage: { ...ACCOUNT, 'home:tab:v1': 'feed', 'correspondence:energy:v1': { earned: 34, spent: 0, boards: [] } } }, async (page) => {
@@ -2902,7 +3024,7 @@ async function main() {
       assert.equal(paidAt[0], 9, 'the partnership is said only once the sponsor is named');
       assert.equal(said[17], '', 'after the last line, the comment');
       assert.equal(said[18], 'I opened up Wealthmart', 'and then from the top');
-      await page.locator('.reel .penny-back').click();
+      await page.locator('.reel .vee-back').click();
       await page.waitForSelector('.screen-home #feed-empty:not([hidden])');
       assert.equal(await page.locator('.feed-reel').count(), 0, 'watched to its end, it has left the feed');
       assert.equal(await page.locator('#feed-count').isHidden(), true, 'and nothing is waiting');
@@ -2956,7 +3078,7 @@ async function main() {
       assert.equal(await page.locator('#reel-follow').getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('#reel-follow').textContent(), 'Following');
       assert.equal(await page.locator('#reel-said').textContent(), '', 'and the reel is not moved on by it');
-      await page.locator('.reel .penny-back').click();
+      await page.locator('.reel .vee-back').click();
       await page.waitForSelector('.screen-home #play:not([hidden])');
       await sleep(600);
       assert.equal(await page.locator('.wander-marcus').count(), 0, 'not on the home page');
@@ -3013,13 +3135,13 @@ async function main() {
       await page.waitForSelector('#play:not([hidden])');
       assert.equal(await page.locator('#play').getAttribute('href'), '/?hello', 'seeing it does not move the story on');
       // somebody left in the office when it was in the story goes on from the scene after it
-      await page.evaluate(() => localStorage.setItem('penny:story:v1', JSON.stringify('office')));
+      await page.evaluate(() => localStorage.setItem('vee:story:v1', JSON.stringify('office')));
       await page.goto(`${origin}/`);
       await page.waitForSelector('#play:not([hidden])');
       assert.equal(await page.locator('#play').getAttribute('href'), '/?slow');
     }),
 
-    check('the night: the picture, far dimmer, comes to life a light at a time; nothing is added to it, and Penny is not in it', {}, async (page, h) => {
+    check('the night: the picture, far dimmer, comes to life a light at a time; nothing is added to it, and Vee is not in it', {}, async (page, h) => {
       await page.goto(`${origin}/?sky`);
       await page.waitForSelector('.sky-view');
       const said = () => page.locator('#sky-said').textContent();
@@ -3035,7 +3157,7 @@ async function main() {
             if (window.skyWoke.at(-1) !== sky.dataset.alive) window.skyWoke.push(sky.dataset.alive);
           }).observe(sky, { attributes: true, attributeFilter: ['data-alive'] });
         }
-        const { PICTURE, frame } = await import('/penny/stars.js');
+        const { PICTURE, frame } = await import('/vee/stars.js');
         const view = document.querySelector('.sky-view');
         const pen = view.getContext('2d');
         const dense = view.width / view.clientWidth;
@@ -3086,7 +3208,7 @@ async function main() {
       // light that is warmed strays further, as it is meant to, and further than the room it is given here. And the
       // far ones, which wander most, are given the most.)
       const loose = () => page.evaluate(async () => {
-        const { PICTURE, frame, nearness, starPath } = await import('/penny/stars.js');
+        const { PICTURE, frame, nearness, starPath } = await import('/vee/stars.js');
         const view = document.querySelector('.sky-view');
         const dense = view.width / view.clientWidth;
         const place = frame(view.clientWidth, view.clientHeight);
@@ -3135,7 +3257,7 @@ async function main() {
         }
       }
       // nobody stands under it, and there is not a word
-      assert.equal((await h.pal()).height, 'gone', 'Penny is in the night');
+      assert.equal((await h.pal()).height, 'gone', 'Vee is in the night');
       assert.deepEqual(await h.words('.screen-sky'), []);
       assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content), '#09090d', 'the strip at the top of a phone is the night');
       // a light that is touched twinkles: for a moment it is brighter. (Touched while it is at rest, to be sure of that.)
@@ -3162,11 +3284,11 @@ async function main() {
       // the way back keeps out of the picture when it is left alone, and comes back for a touch
       await page.waitForSelector('.sky.idle', { timeout: 6000 });
       await sleep(900); // (it fades)
-      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sky .penny-back')).opacity), '0');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sky .vee-back')).opacity), '0');
       await page.mouse.click(30, 800);
       await page.waitForSelector('.sky:not(.idle)');
       // the way back is a tumble too: the page comes turning up out of the dark, and then the night has gone
-      await page.locator('.sky .penny-back').click({ force: true });
+      await page.locator('.sky .vee-back').click({ force: true });
       await page.waitForSelector('.home-map');
       await page.waitForFunction(() => document.querySelectorAll('#screens .screen').length === 1, null, { timeout: 5000 });
       assert.notEqual(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content), '#09090d', 'the strip at the top is the page\'s again');
@@ -3179,7 +3301,7 @@ async function main() {
     // place; on its way there it is only moved, turned and scaled, which is what a phone can do smoothly.
     check('through the mark from a long page: the night is the size of the window, and the picture that tumbles in lands where the night has it', { storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' } }, async (page) => {
       const night = () => page.evaluate(async () => {
-        const { frame } = await import('/penny/stars.js');
+        const { frame } = await import('/vee/stars.js');
         const view = document.querySelector('.sky-view');
         const room = view.getBoundingClientRect();
         const place = frame(view.clientWidth, view.clientHeight);
@@ -3238,7 +3360,7 @@ async function main() {
       await page.waitForSelector('.sky[data-alive="5"]', { timeout: 2000 });
       // every light is where the picture has it, and stays there: just outside each, the sky stays black
       const outside = () => page.evaluate(async () => {
-        const { PICTURE, frame } = await import('/penny/stars.js');
+        const { PICTURE, frame } = await import('/vee/stars.js');
         const view = document.querySelector('.sky-view');
         const pen = view.getContext('2d');
         const dense = view.width / view.clientWidth;
@@ -3270,7 +3392,7 @@ async function main() {
       await page.keyboard.press('ArrowLeft');
       await page.waitForFunction(() => document.querySelector('#sky-said').textContent === 'The big star.');
       // the way back answers to the keyboard as a link does
-      await page.locator('.sky .penny-back').focus();
+      await page.locator('.sky .vee-back').focus();
       await page.keyboard.press('Enter');
       await page.waitForSelector('.home-map');
     }),
@@ -3310,7 +3432,7 @@ async function main() {
       assert.deepEqual([settled.shown, settled.tip], [false, '0'], 'and the fingertip is not to be seen: nobody has been caught waiting yet');
     }),
 
-    // A hop is Penny's own: down a little first, then up and stretched, then
+    // A hop is Vee's own: down a little first, then up and stretched, then
     // down again on landing. (For as long as the end of a game had a hop of
     // the same name, that plainer one was the only hop there was, anywhere.)
     // And at the end of a game won, what was kept hops, one after another: the
@@ -3592,7 +3714,7 @@ async function main() {
       assert.equal(asked.filter((name) => name === 'postmarks_start').length, 1, 'a new game, started once');
       assert.equal(await page.locator('dialog[open]').count(), 0, 'and no sheet over its board');
     }),
-    check('a hop is Penny\'s own; and at the end of a game won, what was kept hops, one after another', {}, async (page) => {
+    check('a hop is Vee\'s own; and at the end of a game won, what was kept hops, one after another', {}, async (page) => {
       await page.goto(`${origin}/jam/`);
       await page.waitForSelector('#jam-play');
       await sleep(1500);
@@ -3615,10 +3737,10 @@ async function main() {
           });
         });
       });
-      await page.locator('#jam-play').click(); // (with nothing on the board, Penny hops on the beat itself)
+      await page.locator('#jam-play').click(); // (with nothing on the board, Vee hops on the beat itself)
       const [crouch, leap, landing] = await page.evaluate(() => Promise.race([window.hopSeen, new Promise((done) => setTimeout(() => done([null, null, null]), 8000))]));
       await page.locator('#jam-play').click();
-      assert.ok(crouch, 'Penny hops to the beat');
+      assert.ok(crouch, 'Vee hops to the beat');
       assert.ok(crouch.wide > 1.03 && crouch.tall < 0.95 && crouch.up === 0, `first it gathers itself (${JSON.stringify(crouch)})`);
       assert.ok(leap.up > 2 && leap.tall > 1.02 && leap.wide < 1, `then it is up, and stretched (${JSON.stringify(leap)})`);
       assert.ok(landing.wide > 1.01 && landing.tall < 0.97 && landing.up === 0, `and it lands (${JSON.stringify(landing)})`);
@@ -4391,7 +4513,7 @@ async function main() {
         window.worldsFillsWatch = [each, come];
       }),
       filled: () => page.evaluate(() => window.worldsFills),
-      // the night's hidden mark (penny/tags.js) on the page, where it lies and whether it is shown; and its twin in the copy
+      // the night's hidden mark (vee/tags.js) on the page, where it lies and whether it is shown; and its twin in the copy
       mark: () => page.evaluate(() => {
         const at = (one) => one && { style: one.getAttribute('style'), hidden: one.hidden, glint: one.classList.contains('glint') };
         return { page: at(document.querySelector('.screen-room > main .tag-hidden')), copy: at(document.querySelector('.screen-room > .worlds-copy .tag-hidden')) };
@@ -4491,7 +4613,7 @@ async function main() {
       }),
       // what a screen reader is told of the room (but for whether the portal is pressed, which pressing it changes, and
       // what is typed in the message field, which the checks type)
-      // (nor the night's hidden mark, put down on its own clock: penny/tags.js)
+      // (nor the night's hidden mark, put down on its own clock: vee/tags.js)
       hear: async () => {
         const marks = await page.evaluate(() => [...document.querySelectorAll('.screen-room .tag-hidden')].map((mark) => `- button "${mark.getAttribute('aria-label')}"`));
         return (await page.locator('.screen-room').ariaSnapshot()).split('\n').filter((line) => !marks.some((mark) => line.trimStart().startsWith(mark))).join('\n')
@@ -4524,7 +4646,7 @@ async function main() {
       // where everything that can be pressed, typed in or scrolled is on the page (not in the copy of it)
       boxes: () => page.evaluate(() => [...document.querySelectorAll('.screen-room > :is(header, main)')]
         .flatMap((part) => [...part.querySelectorAll('a[href], button, input, textarea, select, [tabindex], .chat-log')])
-        // (not the night's hidden mark: penny/tags.js puts it down on its own clock, once a screen has settled and
+        // (not the night's hidden mark: vee/tags.js puts it down on its own clock, once a screen has settled and
         // again after a scroll, wherever there is room, and holds it to the phone's rules in its own checks)
         .filter((el) => !el.closest('.tag-hidden'))
         .filter((el) => el.getClientRects().length)

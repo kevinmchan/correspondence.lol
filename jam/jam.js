@@ -24,12 +24,12 @@
 // whole beat written into it (jam/beat.js): whoever opens it finds it on their
 // own board, ready to play and to change, and nothing of theirs is lost by it.
 //
-// Penny dances to it. It stands at the bottom edge of the window, as it does
-// everywhere (penny/pal.js), and while the loop plays every move it makes is on
+// Vee dances to it. It stands at the bottom edge of the window, as it does
+// everywhere (vee/pal.js), and while the loop plays every move it makes is on
 // the beat and comes from what is being played: a hop on a kick, a wiggle on a
 // snare or a clap, a nod for a note on the beat, a jump when the chords come
-// round to the start, and a step to one side and back with each bar. Dot, if
-// Dot has been found, hops to the bells. It does not hum: the music is yours.
+// round to the start, and a step to one side and back with each bar. Stamp, if
+// Stamp has been found, hops to the bells. It does not hum: the music is yours.
 // And it never hides anything there is to press: as the page is scrolled
 // under it, and as the list of beats grows, it comes only as far up as leaves
 // every button to be seen, and where that is nowhere it goes under the edge
@@ -60,8 +60,8 @@ import { rpc } from '/shared/api.js';
 import { ask } from '/shared/ask.js';
 import { go } from '/shared/nav.js';
 import { decode, encode, isEmpty } from './beat.js';
-import { claim as callPal } from '/penny/pal.js';
-import { hasDot } from '/penny/penny.js';
+import { claim as callPal } from '/vee/pal.js';
+import { hasStamp } from '/vee/vee.js';
 import { oops } from '/shared/place.js';
 import { MOST_NAME, SILENT, addSound, dropSound, listen, renameSound, sounds, syncSounds } from './mic.js';
 
@@ -114,9 +114,9 @@ export function mount(root, life) {
   const free = () => DECK.findIndex((kind, index) => kind.extra && !onDeck(index));
   let hearing = null; // while the microphone is listening: { stop }
 
-  // --- Penny, who dances -----------------------------------------------------------------
+  // --- Vee, who dances -----------------------------------------------------------------
   const [HOME, SIDE] = [0.74, 0.07]; // where it stands along the edge, and how far it steps to either side
-  const pal = callPal(life, { x: HOME, height: 'gone', mood: 'calm', dot: hasDot() }); // (it comes up once the page is laid out, where there is room)
+  const pal = callPal(life, { x: HOME, height: 'gone', mood: 'calm', stamp: hasStamp() }); // (it comes up once the page is laid out, where there is room)
   // It comes right up to dance, and otherwise waits with its eyes over the edge; lower where either would hide
   // something there is to press, and under the edge where there is no room for it at all. (It steps a little to
   // either side with each bar: nothing is hidden anywhere along that.)
@@ -133,7 +133,7 @@ export function mount(root, life) {
   const BELLS = LAYERS.findIndex((kind) => kind.name === 'Bells');
   const has = (index, step, row) => sets[index].has(keyOf(step, row));
   const anyAt = (index, step) => Array.from({ length: ROWS }, (_, row) => row).some((row) => has(index, step, row));
-  // One step of the loop being heard: what Penny does about it.
+  // One step of the loop being heard: what Vee does about it.
   function dance(step, chord) {
     if (step < 0) return;
     const kick = has(DRUMS, step, 6) || has(DRUMS, step, 5);
@@ -147,7 +147,7 @@ export function mount(root, life) {
     else if (snare) pal.gesture('wiggle');
     else if (step % 4 === 0) pal.gesture('hop'); // the beat itself, when no drum marks it
     else if (step % 2 === 0 && DECK.some((kind, index) => index !== DRUMS && anyAt(index, step))) pal.gesture('nod');
-    if (anyAt(BELLS, step)) pal.gesture('hop', 'dot');
+    if (anyAt(BELLS, step)) pal.gesture('hop', 'stamp');
   }
 
   // --- The chords: four small lights over the board, one lit at a time ------------------
@@ -245,7 +245,7 @@ export function mount(root, life) {
     el.play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     el.play.classList.toggle('playing', playing);
     el.play.classList.toggle('lit', lit && !playing);
-    standAgain(); // (what is under Penny may have moved)
+    standAgain(); // (what is under Vee may have moved)
   }
 
   // --- Sound: the board, played round and round (jam/engine.js) -----------------------
@@ -756,7 +756,7 @@ export function mount(root, life) {
       li.append(open, name, send, bin);
       return li;
     }));
-    standAgain(); // (the list may have grown under Penny)
+    standAgain(); // (the list may have grown under Vee)
   }
   $('jam-lab').addEventListener('click', () => go('/jam/?taste')); // the radio (jam/taste.js)
   el.save.addEventListener('click', () => {
