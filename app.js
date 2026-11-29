@@ -130,6 +130,10 @@ window.installState = () => {
   return GUIDES[installPlatform()] ? 'guide' : 'none';
 };
 
+// The steps of installing from this browser, in words alone, for whoever wants
+// to say them in a voice of their own (vee/launch.js: Stamp does).
+window.installSteps = () => (GUIDES[installPlatform()]?.steps ?? []).map(([, words]) => `${words.replace(/<[^>]+>/g, '')}.`);
+
 async function promptInstall() {
   const prompt = deferredPrompt;
   deferredPrompt = null;

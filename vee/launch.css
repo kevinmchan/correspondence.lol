@@ -1,87 +1,136 @@
-/* Before chapter one, where the app is not installed (/?launch, vee/launch.js):
-   the chapter's name behind everything, the play button, Vee, large, in the way
-   of it, and Stamp, small, in the corner. Soft and warm, as the introduction's
-   street is. */
+/* Before chapter one, where the app is not installed (/?launch, vee/launch.js).
+   Staged as a small scene of a game, not a page: a ground to stand on, the
+   chapter's card hung behind everything, a play button that is an object with
+   weight, Vee, large, in front of it, and Stamp, small, in the corner, with a
+   dialogue box of its own. Soft and warm, as the introduction's street is. */
 .screen-launch main.launch {
-  --ground-top: #fdf4e6; --ground-low: #f6e6cf; --name: #22303c; --quiet: #6b7680; --play-face: #22303c; --play-mark: #f6f1e7;
+  --sky-top: #fdf4e6; --sky-low: #f8e9d3; --floor: #ecdcc0; --floor-edge: #e0cdae; --ink-line: #22303c;
+  --card: #fbf6ea; --quiet: #6b7680; --play-face: #d9553d; --play-lip: #9a3222; --play-mark: #fbf6ea;
   --vee-w: min(78vw, 46vh, 22rem); /* a large Vee: most of the way across a phone, and never more than half its height */
   --vee-h: calc(var(--vee-w) * 0.8125); /* (its drawing is 64 by 52) */
-  --play: 5.5rem;
-  --at: 60%; /* how far down the screen the play button is, and Vee in front of it */
+  --play: 5.25rem;
+  --at: 58%; /* how far down the screen the middle of Vee is */
+  --rest: calc(var(--vee-h) * 0.36 - var(--play) / 2 - 0.55rem); /* the button rests on the ground, behind Vee: this far below Vee's middle */
+  --head: calc(var(--vee-h) * 0.36 + var(--play) / 2 - 0.4rem); /* and carried, it sits on the top of Vee's paper: this far above */
   position: relative; padding: 0; overflow: clip;
-  background: radial-gradient(120% 80% at 50% 30%, var(--ground-top), var(--ground-low));
+  background: linear-gradient(var(--sky-top), var(--sky-low));
   touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
 @supports (height: 1svh) { .screen-launch main.launch { --vee-w: min(78vw, 46svh, 22rem); } }
-:root[data-theme="dark"] .screen-launch main.launch { --ground-top: #3a332f; --ground-low: #2b2a33; --name: #f1ebdf; --quiet: #96a0a9; --play-face: #f1ebdf; --play-mark: #22303c; }
+:root[data-theme="dark"] .screen-launch main.launch { --sky-top: #3a332f; --sky-low: #2f2c30; --floor: #25232a; --floor-edge: #1d1c22; --quiet: #6b7680; }
 html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: none; }
 
-/* The chapter and its name, behind everything. */
-.launch-title { position: absolute; z-index: 1; left: 0; right: 0; top: max(13%, calc(env(safe-area-inset-top) + 3.5rem)); text-align: center; pointer-events: none; }
-.launch-chapter { margin: 0; font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-medium); line-height: var(--leading-tight); letter-spacing: var(--track-widest); text-transform: uppercase; color: var(--quiet); }
-.launch .launch-name { margin: 0.15rem 0 0; font-family: var(--font-letter); font-size: var(--text-display); font-weight: var(--weight-regular); line-height: var(--leading-tight); letter-spacing: var(--track-tight); color: var(--name); }
+/* The ground: a low rise that Vee, the button and Stamp all stand on. */
+.launch-ground {
+  position: absolute; z-index: 0; left: -12%; right: -12%; top: calc(var(--at) + var(--vee-h) * 0.3); bottom: 0;
+  background: var(--floor); border-top: 0.16rem solid var(--floor-edge); border-radius: 50% 50% 0 0 / 2.4rem 2.4rem 0 0;
+}
 
-/* The play button. Vee lifts it over its head and puts it back (.held): it goes
-   up and comes down behind Vee, who is in front of it either way. */
+/* The chapter's card: a tied label, hung from the top of the screen, behind everything. */
+.launch-title {
+  position: absolute; z-index: 1; left: 50%; top: max(7.5%, calc(env(safe-area-inset-top) + 3.2rem)); width: max-content; max-width: 80%;
+  translate: -50% 0; rotate: -3deg; transform-origin: 50% -3rem;
+  padding: 1.05rem 1.7rem 0.6rem; text-align: center; pointer-events: none;
+  background: var(--card); border: 0.16rem solid var(--ink-line); border-radius: 0.55rem; box-shadow: 0 0.3rem 0 rgb(34 48 60 / 0.14);
+}
+/* (its eyelet, and the string it hangs by) */
+.launch-title::before { content: ""; position: absolute; left: 50%; top: 0.3rem; width: 0.5rem; height: 0.5rem; translate: -50% 0; border-radius: 50%; background: var(--sky-top); border: 0.13rem solid var(--ink-line); }
+.launch-title::after { content: ""; position: absolute; left: 50%; bottom: calc(100% - 0.45rem); width: 0.13rem; height: 40vh; translate: -50% 0; background: var(--ink-line); opacity: 0.55; }
+.launch-chapter { margin: 0; font-family: var(--font-typewriter); font-size: var(--text-small); font-weight: var(--weight-regular); line-height: var(--leading-tight); letter-spacing: var(--track-open); color: var(--quiet); }
+.launch .launch-name { margin: 0; font-family: var(--font-letter); font-size: var(--text-display); font-weight: var(--weight-regular); line-height: var(--leading-tight); letter-spacing: var(--track-tight); color: #22303c; }
+
+/* The play button: a thick thing with a lip under it, that goes down under a
+   finger. It rests on the ground behind Vee; carried, it sits on Vee's head
+   (.held), and it lands with a little squash (.landed). */
 .launch-play {
   position: absolute; z-index: 2; left: 50%; top: var(--at); width: var(--play); height: var(--play); padding: 0; border-radius: 50%;
-  translate: -50% -50%; rotate: 0deg;
+  translate: -50% calc(-50% + var(--rest)); transform-origin: 50% 100%;
   display: grid; place-items: center; background: var(--play-face); color: var(--play-mark);
-  box-shadow: 0 0.35rem 0.9rem rgb(60 45 30 / 0.22);
-  transition: translate 650ms cubic-bezier(0.3, 0, 0.3, 1), rotate 500ms ease-in-out;
+  border: 0.16rem solid var(--ink-line);
+  box-shadow: 0 0.42rem 0 var(--play-lip), 0 0.42rem 0 0.16rem var(--ink-line), 0 0.95rem 0.5rem rgb(60 45 30 / 0.2);
+  transition: translate 600ms cubic-bezier(0.34, 1.3, 0.5, 1), box-shadow 80ms ease-out;
 }
 .launch-play:disabled { opacity: 1; cursor: default; }
 .launch-play svg { width: 46%; height: 46%; fill: currentColor; translate: 4% 0; }
-.launch-play.held { translate: -50% calc(-50% - var(--vee-h) * 0.5 - var(--play) * 0.62); }
-.launch-play.turned { rotate: 24deg; }
+.launch-play.held { translate: -50% calc(-50% - var(--head)); }
+.launch-play:not(:disabled):not(.held):active { translate: -50% calc(-50% + var(--rest) + 0.3rem); transition-duration: 60ms; box-shadow: 0 0.12rem 0 var(--play-lip), 0 0.12rem 0 0.16rem var(--ink-line), 0 0.4rem 0.3rem rgb(60 45 30 / 0.2); }
 .launch-play:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
-/* Vee. Where it has been dragged to is --dx and --dy (the script's); only its
-   paper takes a finger, so what shows round it can be pressed. */
+/* Vee. Where it has been taken to is --dx and --dy (the script's); only its
+   paper takes a finger. Picked up, it comes a little off the ground. */
 .launch-vee {
   --dx: 0px; --dy: 0px; --tilt: 0deg;
   position: absolute; z-index: 3; left: 50%; top: var(--at); width: var(--vee-w); height: auto; overflow: visible;
-  translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); rotate: var(--tilt);
-  pointer-events: none;
+  translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); rotate: var(--tilt); scale: 1;
+  pointer-events: none; transition: scale 160ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 .launch .launch-vee .p-vee { translate: none; transition: none; pointer-events: auto; cursor: grab; touch-action: none; }
+.launch .launch-vee.held { scale: 1.05; }
 .launch .launch-vee.held .p-vee { cursor: grabbing; }
+.launch .launch-vee .shade { transition: opacity 160ms ease, scale 160ms ease; transform-box: fill-box; transform-origin: center; }
+.launch .launch-vee.held .shade { opacity: 0.5; scale: 0.82; }
 .launch-vee .o-smudge { pointer-events: none; }
-/* let go of with a flick, it carries on a little; and it comes back a step at a time, by its own effort */
-.launch-vee.thrown { transition: translate 320ms cubic-bezier(0.1, 0.7, 0.3, 1), rotate 260ms ease-out; }
-.launch-vee.stepping { transition: translate 230ms cubic-bezier(0.3, 0, 0.3, 1), rotate 200ms ease-out; }
+/* let go of with a flick, it carries on; and it comes back a step at a time, by its own effort */
+.launch-vee.thrown { transition: translate 340ms cubic-bezier(0.1, 0.7, 0.3, 1), rotate 260ms ease-out, scale 160ms ease; }
+.launch-vee.stepping { transition: translate 230ms cubic-bezier(0.3, 0, 0.3, 1), rotate 200ms ease-out, scale 160ms ease; }
+.launch-vee.strain .act { animation: launch-strain 520ms ease-in-out infinite; }
 
-/* Stamp, small, in the bottom right corner; pressing Stamp is the yes. */
+/* Stamp, small, in the bottom right corner. */
 .launch-stamp {
   position: absolute; z-index: 4; right: max(0.9rem, env(safe-area-inset-right)); bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem));
   width: 3.5rem; height: 3.5rem; padding: 0; border-radius: 0.5rem; background: none;
   transform-origin: 50% 100%;
 }
-.launch-stamp[hidden] { display: none; }
-.launch-stamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.launch-stamp svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0.2rem 0 rgb(34 48 60 / 0.16)); }
 .launch-stamp:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* What Stamp says, beside it, a word at a time (as in Stamp's chapter). */
-.launch-sub {
-  position: absolute; z-index: 5; right: calc(max(0.9rem, env(safe-area-inset-right)) + 4rem); bottom: max(1.45rem, calc(env(safe-area-inset-bottom) + 0.95rem));
-  margin: 0; max-width: min(15rem, calc(100% - 6.5rem)); padding: 0.45rem 0.85rem; border-radius: 0.8rem 0.8rem 0.2rem 0.8rem; pointer-events: none;
-  background: rgb(12 12 20 / 0.62); color: #f3ead6;
-  font-family: var(--font-text); font-size: var(--text-small); font-weight: var(--weight-medium); line-height: var(--leading-snug);
+
+/* Stamp's dialogue box: paper with a stamp's perforated edge, Stamp's name on a
+   tab, a tail towards Stamp, the words typed out a letter at a time, and a
+   small mark that bobs while it waits to be pressed. */
+.launch-box {
+  position: absolute; z-index: 5; left: max(0.9rem, env(safe-area-inset-left)); right: calc(max(0.9rem, env(safe-area-inset-right)) + 4.5rem);
+  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem)); min-height: 4.6rem; padding: 1.05rem 1.5rem 0.8rem 1rem;
+  text-align: left; color: #22303c; background: #fbf6ea; border: 0.16rem solid #22303c; border-radius: 0.75rem;
+  box-shadow: 0 0.32rem 0 rgb(34 48 60 / 0.2); transform-origin: 100% 100%;
+  font-family: var(--font-letter); font-size: var(--text-body); font-weight: var(--weight-regular); line-height: var(--leading-snug);
 }
-.launch-sub:empty { display: none; }
-.launch-sub span { opacity: 0; transition: opacity 160ms ease; }
-.launch-sub span.said { opacity: 1; }
+.launch-box[hidden] { display: none; }
+.launch-box::before { content: ""; position: absolute; inset: 0.22rem; border: 0.11rem dotted #2aa198; border-radius: 0.5rem; pointer-events: none; }
+.launch-box::after { content: ""; position: absolute; right: -0.52rem; bottom: 1.15rem; width: 0.8rem; height: 0.8rem; rotate: 45deg; background: #fbf6ea; border: 0.16rem solid #22303c; border-left: 0; border-bottom: 0; }
+.launch-box:active { translate: 0 0.15rem; box-shadow: 0 0.17rem 0 rgb(34 48 60 / 0.2); }
+.launch-box:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.launch-who {
+  position: absolute; z-index: 1; left: 0.8rem; top: -0.95rem; padding: 0.08rem 0.65rem; rotate: -2deg;
+  background: #2aa198; color: #fbf6ea; border: 0.16rem solid #22303c; border-radius: 0.45rem;
+  font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-bold); line-height: var(--leading-snug); letter-spacing: var(--track-open);
+}
+.launch-sub { position: relative; z-index: 1; display: block; }
+.launch-sub .ch { visibility: hidden; }
+.launch-sub .ch.on { visibility: visible; }
+.launch-more { position: absolute; z-index: 1; right: 0.7rem; bottom: 0.5rem; width: 0; height: 0; border: 0.38rem solid transparent; border-top: 0.5rem solid #c8442e; border-bottom: 0; opacity: 0; }
+.launch-box.waiting .launch-more { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .launch-title { animation: launch-hang 1100ms cubic-bezier(0.3, 0, 0.3, 1) backwards; }
+  .launch-play.landed { animation: launch-land 420ms ease-out; }
   .launch-vee .act.dash { animation: launch-dash 230ms cubic-bezier(0.3, 0, 0.3, 1); }
-  .launch-stamp:not([hidden]) { animation: launch-up 420ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+  .launch-stamp { animation: launch-up 420ms cubic-bezier(0.3, 1.3, 0.5, 1) 300ms backwards; }
   .launch-stamp.nod { animation: launch-nod 380ms ease-in-out; }
-  .launch-stamp.glad { animation: launch-nod 380ms ease-in-out 3; }
+  .launch-stamp.shake { animation: launch-shake 420ms ease-in-out; }
   .launch-stamp .eyes { transform-box: fill-box; transform-origin: center; animation: blink 6.1s infinite; }
-  .launch-sub:not(:empty) { animation: stamp-sub-in 220ms ease-out; }
+  .launch-box:not([hidden]) { animation: launch-pop 300ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .launch-box.waiting .launch-more { animation: launch-bob 900ms ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .launch-play, .launch-vee.thrown, .launch-vee.stepping { transition: none; }
+  .launch-play, .launch-vee, .launch-vee.thrown, .launch-vee.stepping { transition: none; }
+  .launch-vee.strain .act { animation: none; }
 }
+@keyframes launch-hang { 0% { translate: -50% -140%; rotate: 6deg; } 55% { translate: -50% 0; rotate: -7deg; } 78% { rotate: 0deg; } 100% { translate: -50% 0; rotate: -3deg; } }
+@keyframes launch-land { 0% { scale: 1; } 30% { scale: 1.14 0.8; } 65% { scale: 0.95 1.07; } 100% { scale: 1; } }
 @keyframes launch-dash { 0%, 100% { transform: none; } 20% { transform: scale(1.05, 0.92); } 55% { transform: translateY(-12%) scale(0.97, 1.04); } 85% { transform: scale(1.03, 0.95); } }
-@keyframes launch-up { from { translate: 0 110%; } to { translate: 0 0; } }
+@keyframes launch-strain { 0%, 100% { transform: none; } 30% { transform: translateX(var(--pull-x, 0)) translateY(var(--pull-y, 0)) scale(1.03, 0.97); } 60% { transform: none; } }
+@keyframes launch-up { from { translate: 0 120%; } to { translate: 0 0; } }
 @keyframes launch-nod { 0%, 100% { rotate: 0deg; } 40% { rotate: -7deg; } 70% { rotate: 4deg; } }
+@keyframes launch-shake { 0%, 100% { translate: 0 0; } 20% { translate: -0.25rem 0; } 45% { translate: 0.22rem 0; } 70% { translate: -0.14rem 0; } }
+@keyframes launch-pop { from { scale: 0.7; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes launch-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 0.22rem; } }

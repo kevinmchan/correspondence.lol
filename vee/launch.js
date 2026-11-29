@@ -9,15 +9,17 @@
 //   then stands in front of it, so that you cannot get at it. From when it is
 //   put down, it can be pressed.
 //
-//   Stamp, small, is in the bottom right corner, and asks for the app to be
-//   installed: to please Vee, and for the whole of the screen. Stamp speaks
-//   English, so this is said in words, a few at a time, as in Stamp's chapter;
-//   pressing Stamp is the yes (app.js, requestInstall). Where the app cannot
-//   be installed from this browser, Stamp is not there.
+//   Stamp, small, is in the bottom right corner, from the start, and asks for
+//   the app to be installed: to please Vee, and for the whole of the screen.
+//   Stamp speaks English, so this is said in words, in a dialogue box of
+//   Stamp's own: its name on a tab, the words typed out, and a mark when it
+//   waits for a press. Pressing the box, or Stamp, is the yes: the browser's
+//   own prompt where it has one, and otherwise Stamp says the steps, one to a
+//   press (the app's own words for them: app.js, installSteps).
 //
-//   Vee can be dragged, or flicked, out of the way. It minds: it is upset
-//   while it is being moved, and keeps its eyes on the button; and when it is
-//   let go it waits a moment and hurries back, a step at a time (it never
+//   Vee can be dragged, or swiped, out of the way. It minds: it is upset
+//   while it is being moved, keeps its eyes on the button and strains towards
+//   it; and when it is let go it waits a moment and hurries back, a step at a time (it never
 //   slides: vee/hello.js, HOW VEE MOVES), to stand in front of the button
 //   again. While it is out of the way the button is there to be pressed, and
 //   leads to the introduction (/?hello).
@@ -32,7 +34,7 @@
 
 import { audio, isMuted, tone } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
-import { ASK, BEGINNING, NO_NO, OOPS, TRILL, WONDER, createVoice } from './vee.js';
+import { ASK, BEGINNING, NO_NO, OOPS, createVoice } from './vee.js';
 
 export const LINES = ['Install the app?', 'Vee would love that.', 'And you get the whole screen.'];
 const WAITS = 1200; // how long Vee stays where it was put before it sets off back
@@ -47,6 +49,7 @@ export function mount(root, life) {
   const art = $('launch-vee');
   const stamp = $('launch-stamp');
   const sub = $('launch-sub');
+  const box = $('launch-box');
   const said = $('launch-said');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const at = new URLSearchParams(location.search).get('at');
@@ -127,24 +130,20 @@ export function mount(root, life) {
   }
   async function pickUp() {
     tell('Vee is standing in front of the play button.');
-    await rest(1000);
+    await rest(1300);
     look(0, 1.6);
     voice.sing(ASK);
     await rest(800);
-    act('hop');
     main.dataset.beat = 'held';
-    play.classList.add('held');
-    tell('Vee picks the play button up, and looks it over.');
-    await rest(500);
+    play.classList.add('held'); // up from behind Vee, onto its head
     look(0, -2.4);
-    await rest(900);
-    play.classList.add('turned');
-    voice.sing(WONDER);
-    await rest(1100);
-    play.classList.remove('turned');
-    await rest(550);
-    play.classList.remove('held'); // back down, behind Vee
-    await rest(700);
+    tell('Vee picks the play button up.');
+    await rest(2100);
+    play.classList.remove('held'); // and back down, behind Vee
+    look(0, 1.6);
+    await rest(520);
+    play.classList.add('landed');
+    await rest(380);
     guard();
     act('wiggle');
     voice.sing(NO_NO);
@@ -152,52 +151,70 @@ export function mount(root, life) {
     await rest(900);
   }
 
-  // --- Stamp ---------------------------------------------------------------------------
+  // --- Stamp, and its dialogue box ---------------------------------------------------------
   const sounding = () => Boolean(audio()) && !isMuted();
-  let speaking = 0;
-  async function says(line, { quiet = false } = {}) {
-    const mine = ++speaking;
-    const words = line.split(' ');
-    sub.innerHTML = `<span class="sr-only">Stamp: </span>${words.map((word) => `<span>${word}</span>`).join(' ')}`;
-    const spans = [...sub.querySelectorAll('span:not(.sr-only)')];
-    if (quiet) { spans.forEach((span) => span.classList.add('said')); return; }
-    stamp.classList.remove('nod');
+  let talk = 0; // (a new line ends the one being typed)
+  let typing = null; // the line being typed out, if one is
+  let steps = null; // the steps of installing, while Stamp is saying them
+  let step = 0;
+  const once = (name) => {
+    stamp.classList.remove('nod', 'shake');
     void stamp.getBoundingClientRect();
-    stamp.classList.add('nod');
-    for (const [i, span] of spans.entries()) {
-      if (mine !== speaking) return;
-      span.classList.add('said');
-      if (sounding()) tone({ freq: BELLS[i % BELLS.length], dur: 0.2, type: 'sine', gain: 0.08 });
-      await rest(200 + words[i].length * 30);
+    stamp.classList.add(name);
+  };
+  // Stamp says a line: typed out a letter at a time, a bell to a word; then the box waits.
+  async function says(line) {
+    const mine = ++talk;
+    const me = { skip: false };
+    typing = me;
+    box.hidden = false;
+    box.classList.remove('waiting');
+    sub.innerHTML = `<span class="sr-only">Stamp: </span>${[...line].map((letter) => `<span class="ch">${letter === ' ' ? ' ' : letter.replace(/[&<>]/g, '')}</span>`).join('')}`;
+    const letters = [...sub.querySelectorAll('.ch')];
+    once('nod');
+    let word = 0;
+    for (const [i, letter] of letters.entries()) {
+      if (mine !== talk) return false;
+      if (me.skip) break;
+      letter.classList.add('on');
+      if ((i === 0 || line[i - 1] === ' ') && sounding()) tone({ freq: BELLS[word++ % BELLS.length], dur: 0.2, type: 'sine', gain: 0.08 });
+      if (letter.textContent !== ' ') await rest(38);
     }
-    await rest(1300);
+    if (mine !== talk) return false;
+    letters.forEach((letter) => letter.classList.add('on'));
+    typing = null;
+    box.classList.add('waiting');
+    return true;
   }
-  const canInstall = () => ['ready', 'guide'].includes(window.installState?.());
-  let asked = false;
+  // The asking: the question, the two reasons, and the question again, which stays.
   async function stampAsks() {
-    if (asked || !canInstall()) return;
-    asked = true;
-    stamp.hidden = false;
-    await rest(600);
-    for (const line of LINES) await says(line);
-    if (asked) await says(LINES[0], { quiet: true }); // and the question stays, beside Stamp
-  }
-  stamp.addEventListener('click', () => window.requestInstall?.());
-  life.on(window, 'install', (event) => {
-    const what = event.detail?.what;
-    if (what === 'ready' && main.dataset.beat === 'guard') stampAsks().catch(gone);
-    if (what === 'installed') {
-      asked = false;
-      speaking += 1;
-      sub.innerHTML = '';
-      stamp.classList.remove('nod');
-      stamp.classList.add('glad');
-      feel('glad');
-      act('hop');
-      voice.sing(TRILL);
-      tell('The app is installed. Vee is delighted.');
+    const lines = [...LINES, LINES[0]];
+    for (const [i, line] of lines.entries()) {
+      if (steps) return;
+      if (!await says(line)) return;
+      if (i < lines.length - 1) await rest(1700);
+      if (steps || typing) return; // (pressed meanwhile: Stamp is saying something else)
     }
-  });
+  }
+  // A press on the box, or on Stamp.
+  function press() {
+    if (typing) { typing.skip = true; return; } // (the rest of the line at once)
+    if (steps) {
+      step += 1;
+      if (step < steps.length) says(steps[step]).catch(gone);
+      else { steps = null; says(LINES[0]).catch(gone); }
+      return;
+    }
+    const state = window.installState?.();
+    if (state === 'ready') { window.requestInstall?.(); return; }
+    const list = state === 'guide' ? window.installSteps?.() ?? [] : [];
+    if (!list.length) { once('shake'); return; } // (nothing to install it with, from this browser)
+    steps = list;
+    step = 0;
+    says(steps[0]).catch(gone);
+  }
+  stamp.addEventListener('click', press);
+  box.addEventListener('click', press);
 
   // --- Vee, dragged out of the way, and hurrying back ---------------------------------------
   let grab = null;
@@ -250,18 +267,29 @@ export function mount(root, life) {
     place(grab.px + event.clientX - grab.x, grab.py + event.clientY - grab.y);
     tilt(Math.max(-14, Math.min(14, grab.vx * 16)));
     eyeTheButton();
+    // held away from the button, it strains back towards it
+    const far = Math.hypot(pos.x, pos.y) || 1;
+    art.style.setProperty('--pull-x', `${((-pos.x / far) * 5).toFixed(1)}%`);
+    art.style.setProperty('--pull-y', `${((-pos.y / far) * 4).toFixed(1)}%`);
+    art.classList.toggle('strain', far > 40);
     if (clear()) tell('Vee is out of the way of the play button, and does not like it.');
   });
   const letGo = (event) => {
     if (!grab || event.pointerId !== grab.id) return;
     const held = grab;
     grab = null;
-    art.classList.remove('held');
+    art.classList.remove('held', 'strain');
     tilt(0);
-    if (held.moved && !still && event.timeStamp - held.at < 80) {
-      // a flick: it carries on the way it was going
-      art.classList.add('thrown');
-      place(pos.x + held.vx * 170, pos.y + held.vy * 170);
+    const speed = Math.hypot(held.vx, held.vy);
+    if (held.moved && speed > 0.25 && event.timeStamp - held.at < 90) {
+      // a swipe: it carries on the way it was sent, and far enough to be out of the way
+      const size = art.getBoundingClientRect().width;
+      const sent = { x: pos.x + held.vx * 220, y: pos.y + held.vy * 220 };
+      const reach = Math.hypot(sent.x, sent.y) || 1;
+      const least = size * 0.74;
+      const more = reach < least ? least / reach : 1;
+      if (!still) art.classList.add('thrown');
+      place(sent.x * more, sent.y * more);
     }
     eyeTheButton();
     clear();
@@ -271,15 +299,20 @@ export function mount(root, life) {
   vee.addEventListener('pointercancel', letGo);
   life.on(window, 'resize', () => { place(pos.x, pos.y); clear(); });
 
-  play.addEventListener('click', () => {
+  // A finger presses the button only where it is clear of Vee, wherever Vee is on its way to (a key is not a finger).
+  play.addEventListener('click', (event) => {
     if (play.disabled) return;
+    if (event.detail !== 0 && !clear()) {
+      act('wiggle');
+      voice.sing(NO_NO);
+      return;
+    }
     go(BEGINNING);
   });
 
   clear();
   (async () => {
-    if (at === 'guard') guard();
-    else await pickUp();
+    if (at === 'guard') { play.classList.add('landed'); guard(); } else await pickUp();
     await stampAsks();
   })().catch(gone);
 }
