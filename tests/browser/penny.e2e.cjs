@@ -3629,16 +3629,21 @@ async function main() {
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('postmarks:howto:v1'))), id, 'the game is kept as shown');
     }),
     // The room's ladder (supabase/migrations/20261129000000_room_ladder.sql): a room is on a level, as somebody playing
-    // alone is, and everybody in it is on it together. The server keeps it and moves it; the page draws the board at the
-    // level it is given, says so when the game is started, and says when a hint is asked for.
-    check('the room\'s ladder: a board at the desk is drawn at the room\'s level, and the game carries it; a pass phrase carries none; a hint in the game is told to the server, once', { storage: ACCOUNT }, async (page) => {
-      const { rate } = await import('../../postmarks/difficulty.js');
+    // alone is, and everybody in it is on it together. The server keeps it and moves it, and keeps a stock of boards
+    // drawn and rated ahead; the page loads boards of the room's level in a batch while the desk's cards are read, puts
+    // one of them on the desk, says the level when the game is started, and says when a hint is asked for.
+    check('the room\'s ladder: boards of the room\'s level are loaded from the server in a batch, for a pass phrase a couple of every size; the board on the desk is one of them, and the game carries the level; a hint in the game is told to the server, once', { storage: ACCOUNT }, async (page) => {
+      const { rate, puzzleOfLevel } = await import('../../postmarks/difficulty.js');
+      const { generatePuzzle, rng } = await import('../../postmarks/game.js');
       const id = '77777777-7777-4777-8777-777777777777';
       const room = '11111111-1111-4111-8111-111111111111';
       const people = [{ name: 'Sam', avatar: '🦊', color: 1, left: false }, { name: 'Ada', avatar: '🐼', color: 2, left: false }];
       let started = null;
       const starts = [];
       const asked = [];
+      const batches = [];
+      const dealt = [];
+      const random = rng(4);
       const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
       await page.route(/supabase\.co\/rest\/v1\/rpc\/(\w+)/, (route) => {
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -3647,6 +3652,13 @@ async function main() {
         asked.push(name);
         if (name === 'room_get') return route.fulfill({ json: { id: room, name: 'Book club', code: 'K7M2QP', you: 0, level: 2, people, messages: [], games: [] }, headers: cors });
         if (name === 'postmarks_helped') return route.fulfill({ json: null, headers: cors });
+        if (name === 'postmarks_boards') { // the stock, as the server deals it: so many of a level, of any size or of each size asked for
+          const batch = (args.p_sizes ?? new Array(args.p_count).fill(null)).flatMap((size) => new Array(size ? args.p_count : 1).fill(size))
+            .map((size) => puzzleOfLevel(args.p_level, random, 2000, undefined, size));
+          batches.push(args);
+          dealt.push(...batch);
+          return route.fulfill({ json: batch, headers: cors });
+        }
         if (name === 'postmarks_start') {
           starts.push(args);
           if (args.p_mode === 'phrase') return route.fulfill({ status: 400, json: { message: 'Not this time.' }, headers: cors });
@@ -3655,32 +3667,68 @@ async function main() {
         }
         return started ? route.fulfill({ json: started, headers: cors }) : route.abort();
       });
-      const desk = async (mode) => {
+      const desk = async (mode, loaded) => {
         await page.goto(`${origin}/room/?id=${room}`);
         await page.locator(`#modes [data-mode="${mode}"]`).click();
+        await page.waitForSelector('#desk-how:not([hidden]) .mode-cards li');
+        for (let i = 0; i < 100 && !loaded(); i++) await sleep(50); // (the cards are being read)
+        await sleep(200);
         await page.locator('#desk-next').click();
         await page.waitForSelector('#desk-board:not([hidden]) #preview-board svg');
       };
-      // a pass phrase: its board is the size its words need, drawn as it always was, and it is not on the ladder
-      await desk('phrase');
+      const fromTheServer = (start) => dealt.some((board) => board.size === start.p_size && JSON.stringify(generatePuzzle(board.size, board.seed).regions) === JSON.stringify(start.p_regions));
+      // a pass phrase: a couple of every size its words might need, of the room's level, in one batch
+      await desk('phrase', () => batches.length === 1);
+      assert.deepEqual(batches[0].p_sizes, [5, 6, 7, 8, 9]);
+      assert.deepEqual([batches[0].p_level, batches[0].p_count], [2, 2]);
       await page.locator('#phrase-form .start-phrase').click();
       await page.waitForSelector('#phrase-error:not(:empty)');
       assert.equal(starts.length, 1);
-      assert.equal('p_level' in starts[0], false, 'a pass phrase carries no level');
-      // a game together: drawn at the room's level, drawn again at it, and started with it
-      await desk('coop');
+      assert.equal(starts[0].p_level, 2, 'a pass phrase carries the room\'s level');
+      assert.equal(rate({ size: starts[0].p_size, regions: starts[0].p_regions }).level, 2, 'and its board is of that level');
+      assert.ok(fromTheServer(starts[0]), 'one of the boards the server dealt');
+      // a game together: the levels either side are loaded too; drawn at the room's level, drawn again at it, and started with it
+      await desk('coop', () => batches.filter((batch) => !batch.p_sizes).length === 2);
+      assert.deepEqual(batches.filter((batch) => !batch.p_sizes).map((batch) => batch.p_level).sort(), [1, 3], 'a batch of the level above and of the one below (its own is there already)');
       await page.locator('#redraw').click();
       await page.locator('#phrase-form .start-phrase').click();
       await page.waitForSelector('#board > *');
       assert.equal(starts.length, 2);
       assert.equal(starts[1].p_level, 2, 'the game carries the room\'s level');
       assert.equal(rate({ size: starts[1].p_size, regions: starts[1].p_regions }).level, 2, 'and its board is of that level');
+      assert.ok(fromTheServer(starts[1]), 'one of the boards the server dealt');
       // a hint is help: the server is told, the once
       await page.locator('#hint').click();
       await page.waitForSelector('#hint-note:not(:empty)');
       await page.locator('#hint').click();
       await sleep(600);
       assert.equal(asked.filter((name) => name === 'postmarks_helped').length, 1, 'a hint asked for twice is told once');
+    }),
+    // Playing alone, the same stock: while a board is played, a batch of the ladder's level and of the levels either side
+    // is loaded into the pool, and nothing is drawn here. (With no server, boards are drawn here instead: the ladder's
+    // check, above.)
+    check('playing alone: the next boards are loaded from the server\'s stock, a batch of the ladder\'s level and of those either side', { storage: { 'postmarks:howto-solo:v1': true, 'postmarks:ladder:v1': { level: 3, clean: 0, helped: 0 }, 'postmarks:boards:v1': { 3: [{ size: 7, seed: 80 }] } } }, async (page) => { // (the one board kept is the one dealt, so the pool is empty)
+      const { puzzleOfLevel } = await import('../../postmarks/difficulty.js');
+      const { rng } = await import('../../postmarks/game.js');
+      const random = rng(9);
+      const batches = [];
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+      await page.route(/supabase\.co\/rest\/v1\/rpc\/postmarks_boards/, (route) => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const args = JSON.parse(route.request().postData());
+        const batch = new Array(args.p_count).fill(0).map(() => puzzleOfLevel(args.p_level, random, 3000));
+        batches.push({ level: args.p_level, boards: batch.map(({ size, seed }) => ({ size, seed })) });
+        return route.fulfill({ json: batch, headers: cors });
+      });
+      await page.goto(`${origin}/postmarks/`);
+      await page.waitForSelector('#board .cell');
+      for (let i = 0; i < 100 && batches.length < 3; i++) await sleep(100);
+      await sleep(400);
+      assert.deepEqual(batches.map((batch) => batch.level).sort(), [2, 3, 4]);
+      const pool = await page.evaluate(() => JSON.parse(localStorage.getItem('postmarks:boards:v1')));
+      for (const batch of batches) {
+        for (const board of batch.boards) assert.ok(pool[batch.level].some((kept) => kept.size === board.size && kept.seed === board.seed), `a board of level ${batch.level} from the server is in the pool`);
+      }
     }),
     // A board lost together can be tried again from its end: a new game for the whole room on the same board, which
     // opens on that board, without the cards of a game together over it (whoever asks for it has just played one).

@@ -11,7 +11,8 @@ import { enablePush, pushState, syncPush, watchPresence } from '/shared/push.js'
 import { copyable } from '/shared/handoff.js';
 import { UUID, forgetRoom, gameUrl, load, myName, myToken, rememberRoom, save, setMyName } from '/shared/identity.js';
 import { generatePuzzle, phraseBoardSize, phraseProblem, randomSize, tidyPhrase, tokenize } from '/postmarks/game.js';
-import { poolFrom, poolWants, puzzleOfLevel, stock } from '/postmarks/difficulty.js';
+import { exists, poolFrom, poolHas, poolShort, puzzleOfLevel, triesFor } from '/postmarks/difficulty.js';
+import { POOL_KEY, loadBoards } from '/postmarks/boards.js';
 import { boardPreview, door, miniBoard, oops, roomClass } from '/shared/place.js';
 import { HOWTO_KEY, modeCards } from '/postmarks/howto.js';
 import { twoWorlds } from '/room/worlds.js';
@@ -728,28 +729,27 @@ export function mount(root, life) {
   // the size a board is drawn at: a random one for Together and Time trial; for a pass phrase, the size its words
   // need, or (left empty for a random phrase) one of the smaller sizes, kept until the die is thrown
   let emptySize = null;
-  function sizeFor(mode) {
-    if (mode !== 'phrase') return randomSize();
+  function sizeFor() {
     const written = tidyPhrase(el.phraseText.value).trim();
     if (written) return phraseBoardSize(written);
     emptySize ??= 5 + Math.floor(Math.random() * 3);
     return emptySize;
   }
   // The room has a ladder, as somebody playing alone has (postmarks/difficulty.js), and everybody in the room is on it
-  // together: a board for a game Together or a time trial is drawn at the level the room is on (`level`, from the
-  // server, which moves it by every board finished in the room), and the game carries that level. A pass phrase is
-  // not on the ladder: its board is the size its words need, and is drawn as it always was. Boards drawn and rated
-  // on the way to one of a level are kept in this browser, in the pool that playing alone keeps too.
-  const POOL_KEY = 'postmarks:boards:v1'; // (as in postmarks/ui.js)
+  // together: a board is drawn at the level the room is on (`level`, from the server, which moves it by every board
+  // finished in the room), and the game carries that level. A pass phrase's board is of that level too, at the size
+  // its words need. Boards come from the server's stock by way of this browser's pool, which playing alone uses too
+  // (postmarks/boards.js); with none of the level and size there, one is drawn here, or the nearest is settled for.
   const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
-  const levelFor = (mode) => (mode !== 'phrase' && Number.isInteger(room?.level) ? room.level : null);
+  const levelNow = () => (Number.isInteger(room?.level) ? room.level : null);
   function draw(mode) {
-    const level = levelFor(mode);
+    const level = levelNow();
+    const sized = mode === 'phrase' ? sizeFor(mode) : null;
     let board;
-    if (level === null) board = { size: sizeFor(mode), seed: seedOf() };
+    if (level === null) board = { size: sized ?? randomSize(), seed: seedOf() }; // (a server from before there was a ladder)
     else {
       const pool = poolFrom(load(POOL_KEY));
-      board = puzzleOfLevel(level, random, 150, pool);
+      board = puzzleOfLevel(level, random, sized ? triesFor(sized) : 150, pool, sized);
       save(POOL_KEY, pool);
     }
     const { size, seed } = board;
@@ -757,23 +757,26 @@ export function mount(root, life) {
     puzzle = { size, seed, level, regions: made.regions, solution: made.solution };
     el.previewBoard.replaceWith(el.previewBoard = Object.assign(boardPreview(size, made.regions), { id: 'preview-board' }));
     el.previewBoard.dataset.size = String(size);
+    stockSoon();
   }
-  // While the desk's cards are read, boards of the room's level are got ready (one drawn and rated in each quiet
-  // moment, a couple of the level and of the levels either side), so that the board is there when it is asked for.
-  let stocking = null;
-  function stockSoon(left = 120) {
-    clearTimeout(stocking);
-    stocking = setTimeout(() => {
-      const level = levelFor(deskMode);
-      if (life.over || document.hidden || level === null || left <= 0) return;
+  // Boards of the room's level are loaded ahead, while the desk's cards are read and after each board drawn: for a
+  // pass phrase a couple of every size its words might need, otherwise a batch of the level and of those either side.
+  let stocking = false;
+  async function stockSoon() {
+    const level = levelNow();
+    if (stocking || level === null || !deskMode) return;
+    stocking = true;
+    try {
       const pool = poolFrom(load(POOL_KEY));
-      if (!poolWants(pool, level)) return;
-      stock(pool, random);
-      save(POOL_KEY, pool);
-      stockSoon(left - 1);
-    }, 250);
+      if (deskMode === 'phrase') {
+        const sizes = [5, 6, 7, 8, 9].filter((size) => exists(size, level) && poolHas(pool, level, size) < 2);
+        if (sizes.length) await loadBoards(level, { sizes, count: 2 });
+      } else {
+        for (const short of poolShort(pool, level)) await loadBoards(short);
+      }
+    } catch { /* no server: a board is drawn here when it is asked for */ }
+    stocking = false;
   }
-  life.onEnd(() => clearTimeout(stocking));
   el.redraw.addEventListener('click', () => {
     draw(deskMode);
     oops(el.phraseError, ''); // (a game that could not be started is not still said, once another board is drawn)
@@ -792,7 +795,7 @@ export function mount(root, life) {
       const game = await rpc('postmarks_start', {
         p_room: roomId, p_token: myToken(), p_mode: mode, p_size: puzzle.size,
         p_regions: puzzle.regions, p_solution: puzzle.solution, p_phrase: mode === 'phrase' ? phrase : null,
-        ...(mode !== 'phrase' && Number.isInteger(puzzle.level) ? { p_level: puzzle.level } : {}), // (the level it was drawn at: it will move the room's ladder)
+        ...(Number.isInteger(puzzle.level) ? { p_level: puzzle.level } : {}), // (the level it was drawn at: it will move the room's ladder)
       });
       watcher?.poke();
       if (mode === 'coop') save(HOWTO_KEY, game.id); // (its cards were the desk's first step: the game does not show them again)
