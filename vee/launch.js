@@ -43,7 +43,7 @@ import { ASK, BEGINNING, NO_NO, OOPS, createVoice } from './vee.js';
 
 export const LINES = ['Install the app?', 'Vee would love that.', 'And you get the whole screen.'];
 const LANDS = 340; // how long a swipe carries it, before it can set off back
-const STEP_MS = 250; // one step of its way back
+const STEP_MS = 230; // one step of its way back
 const BELLS = [783.99, 659.25, 523.25, 587.33]; // a bell for each word, falling (vee/stamp.js)
 
 export function mount(root, life) {
@@ -58,6 +58,10 @@ export function mount(root, life) {
   const said = $('launch-said');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const flap = $('launch-flap');
+  // What a finger takes hold of: a plain box over Vee's paper, that goes where Vee goes. (Vee's own drawing was
+  // what took the finger at first, and the browser lost track of where it was once it had moved: a press went
+  // through it to the button behind.)
+  const hold = $('launch-hold');
   const at = new URLSearchParams(location.search).get('at');
 
   class Left extends Error {}
@@ -118,12 +122,11 @@ export function mount(root, life) {
     const over = anywhere ? size.width * 2 : size.width * 0.2; // (it may come in from off the screen; it cannot be taken off it)
     pos.x = Math.max(-mid.x - over, Math.min(box.width - mid.x + over, x));
     pos.y = Math.max(-mid.y, Math.min(box.height - mid.y + over, y));
-    flap.style.setProperty('--dx', `${pos.x.toFixed(1)}px`);
-    art.style.setProperty('--dx', `${pos.x.toFixed(1)}px`);
-    art.style.setProperty('--dy', `${pos.y.toFixed(1)}px`);
+    main.style.setProperty('--dx', `${pos.x.toFixed(1)}px`);
+    main.style.setProperty('--dy', `${pos.y.toFixed(1)}px`);
     art.classList.toggle('aloft', Math.abs(pos.y) > 24); // (its shadow is on the ground, and nowhere else)
   }
-  const tilt = (deg) => art.style.setProperty('--tilt', `${deg.toFixed(1)}deg`);
+  const tilt = (deg) => main.style.setProperty('--tilt', `${deg.toFixed(1)}deg`);
   // Its eyes go to the button, wherever it has been taken.
   function eyeTheButton() {
     const far = Math.hypot(pos.x, pos.y) || 1;
@@ -260,6 +263,7 @@ export function mount(root, life) {
   // A press on the box, or on Stamp.
   function press() {
     if (typing) { typing.skip = true; return; } // (the rest of the line at once)
+    if (!box.classList.contains('waiting')) return; // (Stamp has not asked yet, or is between lines: there is nothing to say yes to)
     if (steps) {
       step += 1;
       const waits = () => box.classList.add('waiting');
@@ -286,7 +290,9 @@ export function mount(root, life) {
     if (art.classList.contains('thrown')) await wait(still ? 0 : LANDS); // (still in the air from a swipe)
     if (mine !== turn) return;
     const from = { ...pos };
-    const stride = Math.max(60, art.getBoundingClientRect().width * 0.34);
+    // (She hurries, and an envelope's hurry is a lot of small hops: about a second from where a press sends her,
+    // which is what one hand needs to get to the button. She sets off at once all the same.)
+    const stride = Math.max(40, art.getBoundingClientRect().width * 0.19);
     const steps = still ? 1 : Math.max(1, Math.ceil(Math.hypot(from.x - home.x, from.y) / stride));
     art.classList.remove('thrown');
     art.classList.add('stepping');
@@ -307,11 +313,11 @@ export function mount(root, life) {
     clear();
     tell('Vee hurries back, in front of the play button.');
   }
-  vee.addEventListener('pointerdown', (event) => {
+  hold.addEventListener('pointerdown', (event) => {
     if (main.dataset.beat !== 'guard' || grab) return;
     event.preventDefault();
     grab = { id: event.pointerId, x: event.clientX, y: event.clientY, px: pos.x, py: pos.y, vx: 0, vy: 0, at: event.timeStamp, lx: event.clientX, ly: event.clientY, moved: false };
-    try { vee.setPointerCapture(event.pointerId); } catch { /* a finger that has already gone */ }
+    try { hold.setPointerCapture(event.pointerId); } catch { /* a finger that has already gone */ }
     turn += 1;
     art.classList.remove('thrown', 'stepping');
     art.classList.add('held');
@@ -319,7 +325,7 @@ export function mount(root, life) {
     act('wiggle');
     voice.sing(OOPS);
   });
-  vee.addEventListener('pointermove', (event) => {
+  hold.addEventListener('pointermove', (event) => {
     if (!grab || event.pointerId !== grab.id) return;
     const took = Math.max(1, event.timeStamp - grab.at);
     grab.vx += ((event.clientX - grab.lx) / took - grab.vx) * 0.4;
@@ -367,8 +373,8 @@ export function mount(root, life) {
     clear();
     hurryBack().catch(gone);
   };
-  vee.addEventListener('pointerup', letGo);
-  vee.addEventListener('pointercancel', letGo);
+  hold.addEventListener('pointerup', letGo);
+  hold.addEventListener('pointercancel', letGo);
   life.on(window, 'resize', () => { place(pos.x, pos.y); clear(); });
 
   // A finger that is on Vee's paper does not press the button, wherever Vee is on its way to (a key is not a finger).

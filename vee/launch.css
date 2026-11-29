@@ -10,6 +10,7 @@
   --vee-h: calc(var(--vee-w) * 0.8125); /* (its drawing is 64 by 52) */
   --play: 5.25rem;
   --at: 58%; /* how far down the screen the middle of Vee is */
+  --dx: 0px; --dy: 0px; --tilt: 0deg; /* where Vee has been taken to, from in front of the button (the script's) */
   --rest: calc(var(--vee-h) * 0.36 - var(--play) / 2 - 0.55rem); /* the button rests on the ground, behind Vee: this far below Vee's middle */
   --head: calc(var(--vee-h) * 0.36 + var(--play) / 2 - 0.4rem); /* and carried, it sits on the top of Vee's paper: this far above */
   position: relative; padding: 0; overflow: clip;
@@ -59,14 +60,20 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
 /* Vee. Where it has been taken to is --dx and --dy (the script's); only its
    paper takes a finger. Picked up, it comes a little off the ground. */
 .launch-vee {
-  --dx: 0px; --dy: 0px; --tilt: 0deg;
   position: absolute; z-index: 3; left: 50%; top: var(--at); width: var(--vee-w); height: auto; overflow: visible;
   translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); rotate: var(--tilt); scale: 1;
   pointer-events: none; transition: scale 160ms cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-.launch .launch-vee .p-vee { translate: none; transition: none; pointer-events: auto; cursor: grab; touch-action: none; }
+.launch .launch-vee .p-vee { translate: none; transition: none; pointer-events: none; }
+/* What takes the finger: a box the size of Vee's paper, over it, going where it goes. */
+.launch-hold {
+  position: absolute; z-index: 3; left: 50%; top: var(--at); width: calc(var(--vee-w) * 0.86); height: calc(var(--vee-h) * 0.75); border-radius: 0.9rem;
+  translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); rotate: var(--tilt); cursor: grab; touch-action: none;
+}
+.launch-hold.held { cursor: grabbing; }
+.launch-vee.thrown ~ .launch-hold { transition: translate 340ms cubic-bezier(0.1, 0.7, 0.3, 1); }
+.launch-vee.stepping ~ .launch-hold { transition: translate 230ms cubic-bezier(0.3, 0, 0.3, 1); }
 .launch .launch-vee.held { scale: 1.05; }
-.launch .launch-vee.held .p-vee { cursor: grabbing; }
 .launch .launch-vee .shade { transition: opacity 160ms ease, scale 160ms ease; transform-box: fill-box; transform-origin: center; }
 .launch .launch-vee.held .shade { opacity: 0.5; scale: 0.82; }
 .launch .launch-vee.aloft .shade { opacity: 0; }
@@ -79,7 +86,7 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
 /* Vee's flap, opened, behind the button as it comes out (vee/launch.js, spit). */
 .launch-flap {
   position: absolute; z-index: 1; left: 50%; top: var(--at); width: var(--vee-w); height: auto; overflow: visible; pointer-events: none;
-  --dx: 0px; translate: calc(-50% + var(--dx)) -50%; scale: 1 0.1; opacity: 0; transform-origin: 50% 17.7%;
+  translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); scale: 1 0.1; opacity: 0; transform-origin: 50% 17.7%;
   transition: scale 320ms cubic-bezier(0.3, 1.4, 0.5, 1), opacity 120ms ease;
 }
 .launch-flap.open { scale: 1; opacity: 1; }
