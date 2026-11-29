@@ -152,7 +152,7 @@ export function mount(root, life) {
   async function spit() {
     const k = art.getBoundingClientRect().width / 64;
     const width = main.getBoundingClientRect().width;
-    const enters = -(27 * k - play.offsetWidth * 0.12); // not quite the middle: far enough to the left of it that most of the button, spat into the middle, shows beside it
+    const enters = -(27 * k - play.offsetWidth * 0.12); // not quite the middle: far enough to the left of it that about a third of the button, spat into the middle, shows beside it
     play.style.opacity = '0'; // (it is inside Vee)
     place(-(width / 2 + 40 * k), 0, { anywhere: true });
     tell('Vee comes in from the side.');
