@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { EMPTY, generatePuzzle } from '../postmarks/game.js';
 import { findHint } from '../postmarks/hint.js';
 import { POOL_EACH, poolFrom, poolWants, stock } from '../postmarks/difficulty.js';
-import { LEVELS, TOP_LEVEL, climb, ladderFrom, ladderStart, levelOf, moveCost, puzzleOfLevel, rate } from '../postmarks/difficulty.js';
+import { LEVELS, TOP_LEVEL, climb, drawFor, exists, ladderFrom, ladderStart, levelOf, moveCost, poolAdd, poolHas, poolShort, puzzleOfLevel, rate } from '../postmarks/difficulty.js';
 import { rng } from '../postmarks/game.js';
 
 test('a move costs what has to be looked at to see it', () => {
@@ -160,7 +160,7 @@ test('what is drawn on the way to a board is kept, and dealt later without drawi
   assert.equal(first.level, 4);
   assert.ok(kept(pool) > 0, 'the boards of other levels went into the pool');
   for (const [level, boards] of Object.entries(pool)) {
-    assert.ok(boards.length <= POOL_EACH, `no more than ${POOL_EACH} of level ${level}`);
+    for (const size of [5, 6, 7, 8, 9]) assert.ok(boards.filter((board) => board.size === size).length <= POOL_EACH, `no more than ${POOL_EACH} of level ${level} at ${size}`);
     for (const board of boards) assert.equal(rate(generatePuzzle(board.size, board.seed)).level, Number(level), 'each is of the level it is kept under');
   }
   // one of a level that is there: dealt from the pool, nothing drawn
@@ -195,4 +195,39 @@ test('stocking fills the levels a player may soon be dealt', () => {
   assert.ok(!poolWants(pool, 1), 'two each of levels 0, 1 and 2');
   assert.ok(draws < 60, `in few draws (${draws})`);
   assert.ok(!poolWants(poolFrom({ 0: [{ size: 5, seed: 1 }, { size: 5, seed: 2 }], 1: [{ size: 5, seed: 11 }, { size: 5, seed: 12 }] }), 0), 'nothing below level 0 to wait for');
+});
+
+test('a board of a size: from the pool if one of that size is there, drawn at that size otherwise, and settled for at that size', () => {
+  const pool = poolFrom({ 2: [{ size: 7, seed: 1 }, { size: 6, seed: 2 }] });
+  assert.deepEqual(puzzleOfLevel(2, () => { throw new Error('nothing should be drawn'); }, 150, pool, 6), { size: 6, seed: 2, level: 2 });
+  assert.deepEqual(pool[2], [{ size: 7, seed: 1 }], 'the one of another size stays');
+  const drawn = puzzleOfLevel(1, rng(5), 600, poolFrom(null), 8);
+  assert.equal(drawn.size, 8);
+  assert.equal(rate(generatePuzzle(8, drawn.seed)).level, 1);
+  // no board of 5 × 5 is of level 3: nothing is drawn for one, and the nearest of that size is given
+  assert.equal(exists(5, 3), false);
+  const five = poolFrom({ 2: [{ size: 5, seed: 9 }], 3: [{ size: 7, seed: 80 }] });
+  assert.deepEqual(puzzleOfLevel(3, () => { throw new Error('nothing should be drawn'); }, 150, five, 5), { size: 5, seed: 9, level: 2 });
+  assert.equal(puzzleOfLevel(3, rng(2), 150, poolFrom(null), 5).size, 5, 'and with nothing kept, a board of that size all the same');
+});
+
+test('boards loaded from the server go into the pool by level; what is not a board is left out, and none is kept twice', () => {
+  const pool = poolFrom(null);
+  const added = poolAdd(pool, [{ size: 6, seed: 4, level: 2 }, { size: 6, seed: 4, level: 2 }, { size: 9, seed: 7, level: 5 }, { size: 4, seed: 1, level: 1 }, { size: 6, seed: 1, level: 9 }, null]);
+  assert.equal(added, 2);
+  assert.deepEqual(pool[2], [{ size: 6, seed: 4 }]);
+  assert.equal(poolHas(pool, 5, 9), 1);
+  assert.equal(poolHas(pool, 5, 8), 0);
+  assert.deepEqual(poolShort(pool, 0), [0, 1], 'short of its level and the one above; there is none below');
+  assert.equal(poolAdd(pool, 'nonsense'), 0);
+});
+
+test('the server\'s stock: boards are drawn at the sizes it is short of, and only those it wants are kept, each of the level it is said to be', () => {
+  const made = drawFor([{ size: 6, level: 0, want: 2 }, { size: 7, level: 2, want: 1 }, { size: 5, level: 3, want: 4 }, { size: 6, level: 1, want: 0 }], rng(11));
+  assert.deepEqual(made.map((board) => `${board.size}:${board.level}`).sort(), ['6:0', '6:0', '7:2'], 'what was wanted, and nothing of 5 × 5 at level 3, which does not exist');
+  for (const board of made) assert.equal(rate(generatePuzzle(board.size, board.seed)).level, board.level);
+  // told to stop, it stops with what it has
+  let goes = 0;
+  assert.ok(drawFor([{ size: 9, level: 5, want: 50 }], rng(3), () => ++goes > 3).length <= 3);
+  assert.deepEqual(drawFor(null), []);
 });

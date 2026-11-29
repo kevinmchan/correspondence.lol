@@ -108,69 +108,129 @@ export function climb(ladder, { won, helped }) {
 
 // --- Boards kept for later ----------------------------------------------------------------
 // Finding a board of a level means drawing boards and rating each, and most
-// of what is drawn is of some other level. Those are not thrown away: they go
-// in a pool, { [level]: [{ size, seed }, ...] }, and the next board of a level
-// is taken from the pool if one is there, which costs nothing. A board taken
-// leaves the pool, so none is dealt twice. Only a size and a seed are kept:
-// the board is made again from them. The pool holds what the rating said when
-// a board went in, so whoever keeps one must drop it if the scale changes.
-export const POOL_EACH = 6; // the most kept of any one level
+// of what is drawn is of some other level. That work is the server's: it
+// keeps a stock of boards, drawn and rated ahead (`drawFor`, below, run by
+// supabase/functions/boards), and a page loads a batch of the level it wants
+// into a pool, { [level]: [{ size, seed }, ...] }. The next board of a level
+// is taken from the pool, which costs nothing. A board taken leaves the pool,
+// so none is dealt twice. Only a size and a seed are kept: the board is made
+// again from them.
+//
+// A page that cannot reach the server draws for itself, as it did before
+// there was a stock, and what it draws on the way to a board of a level goes
+// into the pool too. The pool holds what the rating said when a board went
+// in, so whoever keeps one must drop it if the scale changes.
+export const POOL_EACH = 3; // the most kept of any one level at any one size
 export const POOL_READY = 2; // what stocking tries to have of a level
 
-const SIZES = new Set([5, 6, 7, 8, 9]);
+const SIZES = [5, 6, 7, 8, 9];
 const levelsDown = () => LEVELS.map((entry) => entry.level);
+const aBoard = (board) => SIZES.includes(board?.size) && Number.isInteger(board?.seed) && board.seed >= 0 && board.seed < 4294967296;
+
+// No board of 5 × 5 is of level 3 or level 5 (none in 40,000 drawn), so
+// nobody stocks those or waits for them.
+export const exists = (size, level) => !(size === 5 && (level === 3 || level === 5));
 
 // What was kept, made safe.
 export function poolFrom(kept) {
   const pool = {};
   for (const level of levelsDown()) {
     const boards = Array.isArray(kept?.[level]) ? kept[level] : [];
-    pool[level] = boards
-      .filter((board) => SIZES.has(board?.size) && Number.isInteger(board?.seed) && board.seed >= 0 && board.seed < 4294967296)
-      .slice(0, POOL_EACH)
-      .map(({ size, seed }) => ({ size, seed }));
+    pool[level] = [];
+    for (const board of boards.filter(aBoard)) keep(pool, { ...board, level });
   }
   return pool;
 }
 
-// Draw one board and rate it: { size, seed, level }.
-function draw(random) {
-  const size = randomSize(random);
+// Draw one board and rate it: { size, seed, level }. Of the size given, or of any.
+function draw(random, size = null) {
+  size ??= randomSize(random);
   const seed = Math.floor(random() * 4294967296);
   return { size, seed, level: rate(generatePuzzle(size, seed)).level };
 }
 const keep = (pool, { size, seed, level }) => {
-  if (pool[level].length < POOL_EACH) pool[level].push({ size, seed });
+  const same = pool[level].filter((board) => board.size === size);
+  if (same.length < POOL_EACH && !same.some((board) => board.seed === seed)) pool[level].push({ size, seed });
 };
-const take = (pool, level) => (pool[level].length ? { ...pool[level].shift(), level } : null);
+function take(pool, level, size = null) {
+  const at = pool[level].findIndex((board) => size === null || board.size === size);
+  return at < 0 ? null : { ...pool[level].splice(at, 1)[0], level };
+}
+
+// Boards loaded from the server, [{ size, seed, level }, ...], into the pool.
+// Anything that is not a board is left out. Returns how many went in.
+export function poolAdd(pool, boards) {
+  let added = 0;
+  for (const board of Array.isArray(boards) ? boards : []) {
+    if (!aBoard(board) || !pool[board.level]) continue;
+    const before = pool[board.level].length;
+    keep(pool, board);
+    added += pool[board.level].length - before;
+  }
+  return added;
+}
+
+// How many boards of a level (and of a size, if one is given) the pool has.
+export const poolHas = (pool, level, size = null) => (pool[level] ?? []).filter((board) => size === null || board.size === size).length;
 
 // Is the pool short of boards a player on `level` may soon be dealt: of that
 // level, the one above and the one below?
 export const poolWants = (pool, level) => [level - 1, level, level + 1].some((near) => pool[near] && pool[near].length < POOL_READY);
+// ...and which of those levels it is short of.
+export const poolShort = (pool, level) => [level, level + 1, level - 1].filter((near) => pool[near] && pool[near].length < POOL_READY);
 
-// Draw one board into the pool, for a quiet moment (the page does this while a
-// board is being played, so that the next is there already).
+// Draw one board into the pool, for a quiet moment (what a page does while a
+// board is being played, when the server has none to give).
 export function stock(pool, random = Math.random) {
   keep(pool, draw(random));
 }
 
 // A board of a level: { size, seed, level }, to be made again from its size and
 // seed like any other. One from the pool if there is one; otherwise boards are
-// drawn as they always were (any size, any seed) and rated until one is of
-// the level asked for, the others going into the pool. The rarer levels take
-// some drawing (one board in seventy is level 5), so after `tries` it settles
-// for the nearest level the pool has, the easier of two equally near; `level`
-// in what is returned is the level the board really is.
-export function puzzleOfLevel(level, random = Math.random, tries = 150, pool = poolFrom(null)) {
-  const ready = take(pool, level);
+// drawn (any size, any seed) and rated until one is of the level asked for,
+// the others going into the pool. The rarer levels take some drawing (one
+// board in seventy is level 5), so after `tries` it settles for the nearest
+// level the pool has, the easier of two equally near; `level` in what is
+// returned is the level the board really is. Given a `size`, the board is of
+// that size, whatever it takes: from the pool, drawn, or settled for.
+export function puzzleOfLevel(level, random = Math.random, tries = 150, pool = poolFrom(null), size = null) {
+  const ready = take(pool, level, size);
   if (ready) return ready;
-  for (let attempt = 0; attempt < tries; attempt++) {
-    const drawn = draw(random);
+  for (let attempt = 0; attempt < tries && (size === null || exists(size, level)); attempt++) {
+    const drawn = draw(random, size);
     if (drawn.level === level) return drawn;
     keep(pool, drawn);
   }
   const nearest = levelsDown()
-    .filter((other) => pool[other].length)
+    .filter((other) => poolHas(pool, other, size))
     .sort((a, b) => Math.abs(a - level) - Math.abs(b - level) || a - b)[0];
-  return nearest === undefined ? draw(random) : take(pool, nearest);
+  return nearest === undefined ? draw(random, size) : take(pool, nearest, size);
+}
+
+// How many tries a page may spend on a board of one size before settling: a
+// board of 9 × 9 takes twenty times as long to draw and rate as one of 6 × 6.
+export const triesFor = (size) => (size === 9 ? 20 : size === 8 ? 60 : 150);
+
+// --- The server's stock -------------------------------------------------------------------
+// What the server is short of is a list, [{ size, level, want }, ...]: how many
+// more boards of that size and level its stock has room for. Boards are drawn
+// at the sizes on the list and rated, and those the list wants are kept, until
+// nothing is wanted or `enough()` says to stop (the server gives a second or
+// so to each go). Returns what was kept: [{ size, seed, level }, ...].
+export function drawFor(short, random = Math.random, enough = () => false) {
+  const want = new Map();
+  for (const { size, level, want: more } of Array.isArray(short) ? short : []) {
+    if (SIZES.includes(size) && LEVELS[level] && exists(size, level) && more > 0) want.set(`${size}:${level}`, Math.min(more, 50));
+  }
+  const made = [];
+  while (want.size && !enough()) {
+    const sizes = [...new Set([...want.keys()].map((key) => Number(key[0])))];
+    const board = draw(random, sizes[Math.floor(random() * sizes.length)]);
+    const key = `${board.size}:${board.level}`;
+    if (!want.has(key) || made.some((other) => other.size === board.size && other.seed === board.seed)) continue;
+    made.push(board);
+    if (want.get(key) > 1) want.set(key, want.get(key) - 1);
+    else want.delete(key);
+  }
+  return made;
 }

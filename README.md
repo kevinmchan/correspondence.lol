@@ -15,7 +15,7 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
 | `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
-| `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `hint.js` the reasoning, `difficulty.js` the rating of a board, `ui.js` the page) |
+| `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `hint.js` the reasoning, `difficulty.js` the rating of a board, `boards.js` the boards loaded from the server, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
 | `reels/` | Each reel at an address of its own, so a link to it shows a frame of it: the list and what a link to each shows (`reels.js`), the copies of the page (`marcus/index.html`, written by `npm run shell` with `shell.js`), and the frames (`marcus/preview.jpg`, made by `frame.cjs`) |
 | `vendor/` | Third-party code committed as-is (the Supabase Realtime client) |
@@ -1519,22 +1519,75 @@ it has had, and tried again after it was won or lost it counts for nothing. A
 board left unfinished for a new one counts for nothing either. The ladder is
 kept in the browser (`postmarks:ladder:v1`), like the solo game itself.
 
-A board of a level is found by drawing boards as before (any size from 5 to 9,
-any seed) and rating each until one is of that level (`puzzleOfLevel`), so a
-solo board still comes back from its size and seed. Levels 3 to 5 are rare and
-take some drawing, about seventy boards for a level 5; after 150 it settles
-for the nearest level it has.
+A board of a level is found by drawing boards (any size from 5 to 9, any
+seed) and rating each until one is of that level, so a board still comes back
+from its size and seed. Levels 3 to 5 are rare and take some drawing, a second
+of it for one board of 9 × 9 at level 5, and no board of 5 × 5 is of level 3
+or 5 at all (none in 40,000).
 
-So that this is seldom waited for, boards that are drawn and rated are kept:
-a pool, by level, of sizes and seeds (`postmarks:boards:v1` in the browser, up
-to six of a level). The boards of other levels met on the way to one go into
-it, and while a solo board is being played the page draws one more in each
-quiet moment until there are two of the ladder's level and of the levels
-either side. The next board is taken from the pool when one is there, and
-leaves it, so no board is dealt twice. The pool holds what the rating said
-when a board went in: a change to the scale needs a new key for it (`POOL_KEY`
-in `postmarks/ui.js`). Nothing on a screen shows the level or the
-ladder yet, and boards started in a room are drawn as they always were.
+**The stock.** That drawing is done on the server, ahead of time (the owner's
+choice, 29 November 2026). The `boards` edge function
+(`supabase/functions/boards`) draws and rates with the same code the pages
+have (`drawFor` in `postmarks/difficulty.js`), and the database keeps what it
+makes (`postmarks.boards`: a size, a seed and a level each), twelve of every
+size and level there is. A page loads a batch of a level into a pool in the
+browser (`postmarks_boards`, `postmarks/boards.js`; the pool is
+`postmarks:boards:v1`, by level, up to three of a size), and the next board is
+taken from the pool. A board dealt leaves the stock and a board taken leaves
+the pool, so no board is dealt twice. Playing alone, a batch of the ladder's
+level and of the levels either side is loaded while a board is played, when
+the pool has fewer than two of one.
+
+When a batch leaves the stock short, the database asks the function for more
+through `pg_net`, telling it what is short. The function draws for a second or
+so, hands back what it made (`postmarks_boards_put`), and is asked again while
+anything is still short, for no more than sixty goes in a row; an empty stock
+is full again in about sixteen. Like `push`, the function keeps no secrets:
+each request carries a shared secret that the database checks, so it is
+deployed, as `push` is, without Supabase's own check of a token (`verify_jwt`
+off). What is deployed is one file, the function bundled with the board code
+it imports: `npx esbuild supabase/functions/boards/index.ts --bundle --minify
+--format=esm --platform=neutral --external:jsr:*`. It has to be bundled and
+deployed again whenever `game.js`, `hint.js` or `difficulty.js` changes what a
+board is or how it is rated.
+
+A page that cannot reach the server, or finds the stock without a board of
+the level, draws for itself as pages did before (`puzzleOfLevel`): until one
+is of the level, the others going into the pool, and after 150 (fewer for the
+big sizes, which are slow) it settles for the nearest level it has. Playing
+alone it then also draws one in each quiet moment. So playing alone still
+works with no connection.
+
+The stock and the pool hold what the rating said when a board went in: a
+change to the scale needs `postmarks.boards` emptied, the function deployed
+again and a new key for the pool (`POOL_KEY` in `postmarks/boards.js`).
+Nothing on a screen shows the level or the ladder yet.
+
+**In a room.** A room has a ladder of its own, by the same rules, and
+everybody in the room is on it together: every board finished in the room
+moves it, whoever played it, as if one person had played them all (the owner's
+choice, 29 November 2026). It begins at level 0.
+
+- A board is one finished game Together, or one person's finished run of a
+  time trial or a pass phrase: a time trial three people finish is three
+  boards. The run a phrase's author tries their own board with is not one.
+- Help is a hint asked for by anybody at that board, or a heart lost on it
+  (a wrong guess at the phrase costs one).
+- A board counts once. A pass phrase lost and tried again has counted already,
+  and a board tried again after it was lost together is a new game on the
+  same board, which counts for nothing.
+
+The ladder is kept in the database (`postmarks.ladders`, moved by
+`postmarks.climb`, which mirrors `climb`), since a room is on many devices.
+`room_get` gives the room's level, and the desk puts a board of that level on
+show (`draw` in `room/room.js`) from the same pool and stock as playing alone.
+The batch is loaded while the desk's cards are read: the level and those
+either side, or, for a pass phrase, a couple of every size its words might
+need, since its board is of the room's level at the size of its phrase.
+`postmarks_start` is told the level (`p_level`), and a game that carries none
+does not move the ladder. Hints are worked out in the browser, so the page
+says when one is asked for (`postmarks_helped`), once for a board and ahead of
+any move made after it.
 
 ## Rooms
 
