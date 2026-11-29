@@ -34,6 +34,16 @@ are made.
 - Videos are small cuts: one beat of the script each, on an iPhone Pro (393 by
   852), mp4 (h264) or webm, well under the 20 MiB an asset may be. A long take
   is cut into its beats, each linked to its own part.
+- Follow the script as faithfully as possible (the owner, 29 November 2026:
+  "You can leave suggestions as notes. Otherwise, follow the script as
+  faithfully as possible."). Build what it says, and nothing it does not say.
+  An idea of your own, or a doubt about a line, is a note on the part, never
+  a change to the build. Where the script is silent and something must be
+  chosen to build it at all, choose the plainest thing and say so in a note.
+- After building or changing a scene, have it reviewed against the script by
+  the `script-review` agent (`.claude/agents/script-review.md`), and put
+  right what it finds before handing cuts back. It reads the script fresh,
+  watches the scene, and leaves its findings as a note on the part.
 - To comment, on a part or on a cut: a row in `notes`,
   `{ on: "script/<id>" | "media/<id>", text, from: "agent", name, at }`. The
   owner's notes are there too (`from: "person"`): read them before making a
