@@ -6,7 +6,7 @@
 .screen-launch main.launch {
   --sky-top: #fdf4e6; --sky-low: #f8e9d3; --floor: #ecdcc0; --floor-edge: #e0cdae; --ink-line: #22303c;
   --card: #fbf6ea; --quiet: #6b7680; --play-face: #d9553d; --play-lip: #9a3222; --play-mark: #fbf6ea;
-  --vee-w: min(78vw, 46vh, 22rem); /* a large Vee: most of the way across a phone, and never more than half its height */
+  --vee-w: min(66vw, 39vh, 18.5rem); /* a large Vee, a bit smaller than it was (the owner's note, 29 November 2026): two thirds of the way across a phone */
   --vee-h: calc(var(--vee-w) * 0.8125); /* (its drawing is 64 by 52) */
   --play: 5.25rem;
   --at: 58%; /* how far down the screen the middle of Vee is */
@@ -16,7 +16,7 @@
   background: linear-gradient(var(--sky-top), var(--sky-low));
   touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
-@supports (height: 1svh) { .screen-launch main.launch { --vee-w: min(78vw, 46svh, 22rem); } }
+@supports (height: 1svh) { .screen-launch main.launch { --vee-w: min(66vw, 39svh, 18.5rem); } }
 :root[data-theme="dark"] .screen-launch main.launch { --sky-top: #3a332f; --sky-low: #2f2c30; --floor: #25232a; --floor-edge: #1d1c22; --quiet: #6b7680; }
 html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: none; }
 
@@ -44,16 +44,17 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
    (.held), and it lands with a little squash (.landed). */
 .launch-play {
   position: absolute; z-index: 2; left: 50%; top: var(--at); width: var(--play); height: var(--play); padding: 0; border-radius: 50%;
-  translate: -50% calc(-50% + var(--rest)); transform-origin: 50% 100%;
+  --bx: 0px; --by: 0px; --br: 0deg; /* where Vee has taken it to, from where it rests (the script's) */
+  translate: calc(-50% + var(--bx)) calc(-50% + var(--rest) + var(--by)); rotate: var(--br); transform-origin: 50% 100%;
   display: grid; place-items: center; background: var(--play-face); color: var(--play-mark);
   border: 0.16rem solid var(--ink-line);
   box-shadow: 0 0.42rem 0 var(--play-lip), 0 0.42rem 0 0.16rem var(--ink-line), 0 0.95rem 0.5rem rgb(60 45 30 / 0.2);
-  transition: translate 600ms cubic-bezier(0.34, 1.3, 0.5, 1), box-shadow 80ms ease-out;
+  transition: translate var(--b-ms, 600ms) cubic-bezier(0.34, 1.3, 0.5, 1), rotate var(--b-ms, 600ms) ease-in-out, box-shadow 80ms ease-out;
 }
 .launch-play:disabled { opacity: 1; cursor: default; }
 .launch-play svg { width: 46%; height: 46%; fill: currentColor; translate: 4% 0; }
-.launch-play.held { translate: -50% calc(-50% - var(--head)); }
-.launch-play:not(:disabled):not(.held):active { translate: -50% calc(-50% + var(--rest) + 0.3rem); transition-duration: 60ms; box-shadow: 0 0.12rem 0 var(--play-lip), 0 0.12rem 0 0.16rem var(--ink-line), 0 0.4rem 0.3rem rgb(60 45 30 / 0.2); }
+.launch-play.front { z-index: 4; } /* (in front of Vee: stuck to its seal) */
+.launch-play:not(:disabled):active { translate: -50% calc(-50% + var(--rest) + 0.3rem); transition-duration: 60ms; box-shadow: 0 0.12rem 0 var(--play-lip), 0 0.12rem 0 0.16rem var(--ink-line), 0 0.4rem 0.3rem rgb(60 45 30 / 0.2); }
 .launch-play:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
 /* Vee. Where it has been taken to is --dx and --dy (the script's); only its
@@ -75,6 +76,43 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
 .launch-vee.thrown { transition: translate 340ms cubic-bezier(0.1, 0.7, 0.3, 1), rotate 260ms ease-out, scale 160ms ease; }
 .launch-vee.stepping { transition: translate 230ms cubic-bezier(0.3, 0, 0.3, 1), rotate 200ms ease-out, scale 160ms ease; }
 .launch-vee.strain .act { animation: launch-strain 520ms ease-in-out infinite; }
+
+/* --- How Vee picks the button up: candidates (vee/launch.js, PICKS) --------------------
+   Vee has no hands. Each of these is a way a letter might manage it. */
+/* in its flap: Vee's flap, opened, behind the button; the button stands in the envelope, half out of the top */
+.launch-flap {
+  position: absolute; z-index: 1; left: 50%; top: var(--at); width: var(--vee-w); height: auto; overflow: visible; pointer-events: none;
+  translate: -50% -50%; scale: 1 0.1; opacity: 0; transform-origin: 50% 17.7%;
+  transition: scale 320ms cubic-bezier(0.3, 1.4, 0.5, 1), opacity 120ms ease;
+}
+.launch-flap.open { scale: 1; opacity: 1; }
+.launch-flap path { fill: #f6f1e7; stroke: #22303c; stroke-width: 2.34; stroke-linejoin: round; }
+.launch-flap circle { fill: #c8442e; }
+.launch .launch-vee .flap, .launch .launch-vee .seal { transition: opacity 140ms ease; }
+.launch .launch-vee .p-vee.open .flap, .launch .launch-vee .p-vee.open .seal, .launch .launch-vee .p-vee.open .warmth { opacity: 0; }
+/* with its corners: two corners of its paper, folded up and forward, with the button pinched between them */
+.launch-vee .ear { fill: #f6f1e7; stroke: #22303c; stroke-width: 2.6; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; scale: 1 0; transition: scale 260ms cubic-bezier(0.3, 1.5, 0.5, 1), rotate 260ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.launch-vee .ears.up .ear { scale: 1; }
+.launch-vee .ears.up .ear.l { rotate: 40deg; }
+.launch-vee .ears.up .ear.r { rotate: -40deg; }
+.launch-vee .ears.wide .ear.l { rotate: 8deg; }
+.launch-vee .ears.wide .ear.r { rotate: -8deg; }
+/* on its head: it has to be balanced there */
+.launch-vee.balance { animation: launch-balance 1500ms ease-in-out; }
+.launch-play.balance { animation: launch-balance-b 1500ms ease-in-out; }
+/* on its seal: wax is sticky. It cannot see, and shakes it off */
+.launch-vee.blind .act { animation: launch-blind 1100ms ease-in-out; }
+.launch-play.blind { animation: launch-blind-b 1100ms ease-in-out; }
+.launch-vee .act.plant { animation: launch-plant 420ms ease-in-out; }
+@keyframes launch-balance { 0%, 100% { rotate: 0deg; } 20% { rotate: -4deg; } 45% { rotate: 5deg; } 70% { rotate: -3deg; } 88% { rotate: 1.5deg; } }
+@keyframes launch-balance-b { 0%, 100% { translate: calc(-50% + var(--bx)) calc(-50% + var(--rest) + var(--by)); } 20% { translate: calc(-50% + var(--bx) + 0.9rem) calc(-50% + var(--rest) + var(--by)); } 45% { translate: calc(-50% + var(--bx) - 1.1rem) calc(-50% + var(--rest) + var(--by)); } 70% { translate: calc(-50% + var(--bx) + 0.7rem) calc(-50% + var(--rest) + var(--by)); } 88% { translate: calc(-50% + var(--bx) - 0.3rem) calc(-50% + var(--rest) + var(--by)); } }
+@keyframes launch-blind { 0%, 100% { transform: none; } 15% { transform: translateX(-7%) rotate(-5deg); } 35% { transform: translateX(6%) rotate(5deg); } 55% { transform: translateX(-5%) rotate(-6deg); } 75% { transform: translateX(5%) rotate(6deg); } 90% { transform: rotate(-2deg); } }
+@keyframes launch-blind-b { 0%, 100% { translate: calc(-50% + var(--bx)) calc(-50% + var(--rest) + var(--by)); rotate: 0deg; } 15% { translate: calc(-50% + var(--bx) - 1.1rem) calc(-50% + var(--rest) + var(--by)); rotate: -8deg; } 35% { translate: calc(-50% + var(--bx) + 1rem) calc(-50% + var(--rest) + var(--by)); rotate: 8deg; } 55% { translate: calc(-50% + var(--bx) - 0.8rem) calc(-50% + var(--rest) + var(--by)); rotate: -9deg; } 75% { translate: calc(-50% + var(--bx) + 0.8rem) calc(-50% + var(--rest) + var(--by)); rotate: 9deg; } 90% { rotate: -3deg; } }
+@keyframes launch-plant { 0%, 100% { transform: none; } 45% { transform: translateY(4%) scale(1.06, 0.86); } }
+@media (prefers-reduced-motion: reduce) {
+  .launch-flap, .launch-vee .ear { transition: none; }
+  .launch-vee.balance, .launch-play.balance, .launch-vee.blind .act, .launch-play.blind, .launch-vee .act.plant { animation: none; }
+}
 
 /* Stamp, small, in the bottom right corner. */
 .launch-stamp {

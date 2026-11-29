@@ -123,12 +123,115 @@ export function mount(root, life) {
 
   // --- The button, picked up and put down -------------------------------------------------
   function guard() {
-    play.classList.remove('held', 'turned');
     play.disabled = false;
     main.dataset.beat = 'guard';
     look(0, 0);
     clear();
   }
+  // How Vee picks the button up. Vee has no hands, so this is a creative
+  // question, and the owner asked for candidates (a note on the first cut, 29
+  // November 2026: "build candidates for what Vee might look like actually
+  // picking up the play button"). One is chosen in the address
+  // (/?launch&pick=flap); until the owner chooses, it is `flap`.
+  //   flap     Vee opens its flap and stands the button in itself, like a
+  //            letter half out of its envelope; then lets it drop out.
+  //   corners  two corners of its paper fold up and forward, and it lifts
+  //            the button pinched between them.
+  //   head     it gets under the button and balances it on its top edge.
+  //   seal     wax is sticky: it leans on the button, and comes up with it
+  //            stuck to its seal, over its eyes; and shakes it off.
+  const flap = $('launch-flap');
+  const ears = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  ears.setAttribute('class', 'ears');
+  ears.innerHTML = '<rect class="ear l" x="58" y="12" width="9" height="24" rx="4"/><rect class="ear r" x="113" y="12" width="9" height="24" rx="4"/>';
+  vee.querySelector('.bob > g').append(ears);
+  // Where the button goes, by a place in Vee's own drawing (its paper is 60 to 120 across, 32 to 74 down).
+  const carry = (y, { x = 0, turn = 0, ms = 600 } = {}) => {
+    const k = art.getBoundingClientRect().width / 64;
+    const home = play.offsetHeight / 2 + 0.55 * 16 - 0.36 * 52 * k; // (as --rest in launch.css, turned about: from where it rests to Vee's middle)
+    play.style.setProperty('--b-ms', `${still ? 0 : ms}ms`);
+    play.style.setProperty('--bx', `${(x * 0.9 * k).toFixed(1)}px`);
+    play.style.setProperty('--by', `${(y === null ? 0 : ((y - 76) * 0.9 + 21) * k + home).toFixed(1)}px`);
+    play.style.setProperty('--br', `${turn}deg`);
+  };
+  const again = (element, name) => {
+    element.classList.remove(name);
+    void element.getBoundingClientRect();
+    element.classList.add(name);
+  };
+  const radius = () => play.offsetHeight / 2 / (art.getBoundingClientRect().width / 64) / 0.9; // the button's, in Vee's units
+  const PICKS = {
+    async flap() {
+      vee.classList.add('open');
+      flap.classList.add('open'); // its flap, up
+      await rest(420);
+      carry(32 - radius() * 0.25, { ms: 520 }); // the button, up inside it, half out of the top
+      look(0, -2.6);
+      await rest(700);
+      feel('glad');
+      act('hop');
+      await rest(1500);
+      feel('calm');
+      carry(null, { ms: 380 }); // let go of: down through it, and out
+      await rest(330);
+      flap.classList.remove('open');
+      vee.classList.remove('open');
+    },
+    async corners() {
+      ears.classList.add('up', 'wide'); // two corners, up
+      await rest(360);
+      carry(32 - radius() + 2, { ms: 560 }); // the button comes up between them
+      look(0, -2.6);
+      await rest(480);
+      ears.classList.remove('wide'); // and they close on it
+      await rest(300);
+      carry(18 - radius() * 0.2, { ms: 520 }); // lifted
+      feel('glad');
+      await rest(1500);
+      feel('calm');
+      carry(32 - radius() + 2, { ms: 420 });
+      await rest(380);
+      ears.classList.add('wide'); // let go
+      await rest(160);
+      carry(null, { ms: 380 });
+      await rest(300);
+      ears.classList.remove('up', 'wide');
+    },
+    async head() {
+      again(body, 'plant'); // down, to get under it
+      await rest(300);
+      carry(32 - radius() + 1.5, { ms: 560 });
+      look(0, -2.6);
+      await rest(620);
+      again(art, 'balance'); // and it has to be kept there
+      again(play, 'balance');
+      await rest(still ? 600 : 1560);
+      art.classList.remove('balance');
+      play.classList.remove('balance');
+      carry(null, { ms: 420 }); // tipped off, behind
+      await rest(360);
+    },
+    async seal() {
+      again(body, 'plant'); // it leans on the button
+      await rest(300);
+      play.classList.add('front');
+      carry(54.5 + radius() * 0.1, { ms: 0 }); // and comes up with it on its seal, over its eyes
+      await rest(520);
+      again(art, 'blind'); // it cannot see
+      again(play, 'blind');
+      voice.sing(OOPS);
+      await rest(still ? 500 : 1150);
+      art.classList.remove('blind');
+      play.classList.remove('blind');
+      carry(null, { ms: 420 }); // shaken off: down, in front of it
+      await rest(520);
+      act('hop'); // and it gets back in front
+      await rest(260);
+      play.classList.remove('front');
+      await rest(240);
+    },
+  };
+  const pick = PICKS[new URLSearchParams(location.search).get('pick')] ?? PICKS.flap;
   async function pickUp() {
     tell('Vee is standing in front of the play button.');
     await rest(1300);
@@ -136,14 +239,10 @@ export function mount(root, life) {
     voice.sing(ASK);
     await rest(800);
     main.dataset.beat = 'held';
-    play.classList.add('held'); // up from behind Vee, onto its head
-    look(0, -2.4);
     tell('Vee picks the play button up.');
-    await rest(2100);
-    play.classList.remove('held'); // and back down, behind Vee
+    await pick();
     look(0, 1.6);
-    await rest(520);
-    play.classList.add('landed');
+    again(play, 'landed'); // back down, with a little squash
     await rest(380);
     guard();
     act('wiggle');
