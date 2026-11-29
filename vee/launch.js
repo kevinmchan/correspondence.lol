@@ -1,15 +1,16 @@
 // Before chapter one, where the app is not installed (/?launch).
 //
-// The owner's script (the cutting room, "Pre-Launch (uninstalled)", 29
-// November 2026). Behind everything, the chapter and its name: "Chapter 1",
-// "Vee". A large Vee is in the way of the play button that begins the first
-// chapter.
+// The owner's script (the cutting room, "Pre-Launch (uninstalled)", as
+// rewritten 29 November 2026). Behind everything, the chapter and its name:
+// "Chapter 1", "Vee".
 //
-//   Vee comes in from the side and stops not quite at the middle, opens its
-//   flap, and spits the play button out into the middle, where it shows
-//   beside Vee; then gets in front of it (the owner, in conversation, 29
-//   November 2026, in place of the script's "picks up the play button and
-//   puts it back down"). From when Vee is in front of it, it can be pressed.
+//   "A large Vee enters the screen and pauses off center. She then spits out
+//   the play button and proceeds to block it out of protest." She comes in
+//   from the side a hop at a time, opens her flap, and the button comes out
+//   in an arc and lands in the middle, showing beside her; she looks at it,
+//   and at you, and her mouth turns down; and she plants herself in front of
+//   it. The script does not say when the button can be pressed: it can from
+//   when it lands.
 //
 //   Stamp, small, is in the bottom right corner, from the start, and asks for
 //   the app to be installed: to please Vee, and for the whole of the screen.
@@ -19,8 +20,9 @@
 //   own prompt where it has one, and otherwise Stamp says the steps, one to a
 //   press (the app's own words for them: app.js, installSteps).
 //
-//   A tap on Vee makes her bounce away, to one side (the owner, in
-//   conversation, 29 November 2026). Vee can also be dragged, or swiped, out of the way. It minds: it is upset
+//   "You can swipe, drag or press to flick Vee out of the way to press the
+//   button." A press on Vee and she bounces away to one side; a drag takes
+//   her where the finger goes; a swipe sends her on. She minds: she is upset
 //   while it is being moved, keeps its eyes on the button and strains towards
 //   it; and when it is let go it hurries back, a step at a time (it never
 //   slides: vee/hello.js, HOW VEE MOVES), to stand in front of the button
@@ -186,14 +188,16 @@ export function mount(root, life) {
       ], { duration: 680 }).finished.catch(gone);
     }
     again(play, 'landed');
+    play.disabled = false; // (it is a play button, on the ground: whoever is quick may press what shows of it)
     if (sounding()) tone({ freq: 180, to: 120, dur: 0.12, type: 'sine', gain: 0.14 });
     flap.classList.remove('open');
     vee.classList.remove('open');
-    feel('glad');
-    look(2, 1.2);
-    await rest(1100);
-    // and it gets in front of it
-    feel('calm');
+    look(2, 1.2); // it looks at what it has done
+    await rest(650);
+    look(0, 0); // and at you
+    feel('upset'); // and it is not having it
+    await rest(550);
+    // and it proceeds to block it, out of protest
     art.classList.add('stepping');
     const second = pos.x;
     for (let i = 1; i <= (still ? 1 : 2); i += 1) {
@@ -203,9 +207,9 @@ export function mount(root, life) {
     }
     art.classList.remove('stepping');
     guard();
-    act('wiggle');
+    again(body, 'plant'); // it plants itself there
     voice.sing(NO_NO);
-    tell('Vee gets in front of it.');
+    tell('Vee gets in front of it, and stays there, in protest.');
     await rest(900);
   }
   // --- Stamp, and its dialogue box ---------------------------------------------------------
@@ -296,9 +300,9 @@ export function mount(root, life) {
     }
     if (mine !== turn) return;
     art.classList.remove('stepping');
-    feel('calm');
+    feel('upset'); // (still protesting)
     look(0, 0);
-    act('wiggle');
+    again(body, 'plant');
     voice.sing(NO_NO);
     clear();
     tell('Vee hurries back, in front of the play button.');
@@ -384,7 +388,7 @@ export function mount(root, life) {
 
   clear();
   (async () => {
-    if (at === 'guard') { play.classList.add('landed'); guard(); } else await spit();
+    if (at === 'guard') { play.classList.add('landed'); feel('upset'); guard(); } else await spit();
     await stampAsks();
   })().catch(gone);
 }

@@ -84,28 +84,28 @@ the story has got is kept on the device (`vee/vee.js`: `reach()`,
 Vee on the home page goes through the portal with it.
 
 **Before chapter one, where the app is not installed** (`/?launch`,
-`vee/launch.js`; the owner's script in the cutting room, "Pre-Launch
-(uninstalled)", 29 November 2026; a first draft). Where the app is not
-installed, the story's beginning (the portal, a tap on Vee, and play the first
-time: `beginAt()` in `vee/vee.js`) comes here first; installed, it goes
-straight to the introduction. Behind everything, "Chapter 1" and "Vee". A
-large Vee stands in front of the play button, which cannot be pressed. Vee
-picks the button up, holds it over its head and looks it over, and puts it
-back down behind itself; from then it can be pressed, and Vee is in the way.
-Only Vee's paper takes a finger, so a press meant for the button lands on Vee.
-Vee can be dragged, or flicked, out of the way: it minds (its mouth turns
-down, it tilts the way it is pulled, its eyes stay on the button), and once
-let go it waits 1.2 seconds and hurries back a step at a time, never sliding.
-While it is away the button leads to the introduction; a second finger may
-hold Vee aside. From the keyboard, and to a screen reader, the button is
-simply there once it is put down. Stamp, small, in the bottom right corner,
-asks for the app to be installed, in words, a few at a time on falling bells
-as in Stamp's chapter, and the question stays beside it; pressing Stamp is the
-yes (`requestInstall` in `app.js`). Where this browser cannot install the
-app, Stamp is not there. Stamp's words ("Install the app?", "Vee would love
-that.", "And you get the whole screen.") are placeholders until the owner
-writes them. The state after the button is put down can be gone to directly
-(`/?launch&at=guard`).
+`vee/launch.js`; the owner's script is in the cutting room, "Pre-Launch
+(uninstalled)", and is read from there, not from here; a draft, still being
+written). Where the app is not installed, the story's beginning (the portal,
+a tap on Vee, and play the first time: `beginAt()` in `vee/vee.js`) comes
+here first; installed, it goes straight to the introduction. Staged as a
+small scene of a game: a ground, the chapter's card ("Chapter 1", "Vee") hung
+on a string, a play button with a lip that goes down under a finger. Vee
+comes in from the side a hop at a time and stops off centre, opens her flap
+and spits the play button out into the middle, then plants herself in front
+of it, in protest; the button can be pressed from when it lands. A press on
+Vee bounces her away to one side; she can be dragged, or swiped; she minds
+(her mouth turns down, she tilts the way she is pulled, strains towards the
+button), and hurries back at once, a step at a time. A finger on Vee's paper
+never presses the button; from the keyboard it is simply there. Stamp, small,
+in the bottom right corner, asks for the app to be installed in a dialogue
+box of its own (a name tab, words typed out, a mark where a press brings
+something); pressed, Stamp gives the browser's own prompt, or says the steps
+of installing one to a press (`installSteps` in `app.js`). Stamp's words
+("Install the app?", "Vee would love that.", "And you get the whole screen.")
+are placeholders until the owner writes them. The state with Vee in front of
+the button can be gone to directly (`/?launch&at=guard`). Its checks in the
+suites are from its first draft and are to be rewritten before a release.
 
 **Starting the story over** (the owner, 26 November 2026). At the foot of the
 profile sheet, once any of the story has been seen: "Start the story over",
