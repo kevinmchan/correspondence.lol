@@ -72,6 +72,13 @@ are made.
   The story may turn from soothing to wrestling with the dark (the story
   doc, below); that is the writing's choice, made on purpose in a scene, never a
   screen that happens to be harsh.
+- A cute video game, not a website (the owner, 29 November 2026: every
+  element should be a cute video game element, rather than a website; "as an
+  example, Stamp's dialogue box could look more like a video game"). What is
+  on a scene's screen is staged like a game: a dialogue box with a frame and
+  a speaker, a title card, a button that is an object in the world. Not a
+  tooltip, a toast, a flat icon button or a page of headings. It stays
+  soothing. The `script-review` agent checks every element for it.
 - Few words. Words are allowed on a screen (the owner's choice, 26 November
   2026, in place of the rule against them), and kept to the fewest: a short
   label, a short line. No paragraphs, no heavy instructions, no descriptions
