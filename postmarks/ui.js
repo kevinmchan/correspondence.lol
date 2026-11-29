@@ -852,6 +852,7 @@ export function mount(root, life) {
   // The lightbulb points at the next squares that can be crossed out and says
   // why (see hint.js). The pointing stays until those squares are dealt with.
   let hint = null;
+  let toldHelp = false; // a room game: the server has been told that a hint was asked for
 
   function settleHint() {
     if (!hint) return;
@@ -865,6 +866,13 @@ export function mount(root, life) {
     if (!online && !game.helped) { // a hint is help, as far as the ladder goes
       game.helped = true;
       save(GAME_KEY, game);
+    }
+    // ...and as far as the room's ladder goes: the server is told, once for a board, ahead of any move made after it
+    // (a pass phrase is not on the ladder)
+    if (online && online.mode !== 'phrase' && !toldHelp) {
+      toldHelp = true;
+      sending = sending.then(() => rpc('postmarks_helped', { p_game: online.id, p_token: myToken() }))
+        .catch(() => { toldHelp = false; }); // (it did not get there: the next hint says it again)
     }
     sfx('pick');
     if (online?.mode === 'trial') { // asking for help in a race: Penny thinks that is a fine idea

@@ -11,6 +11,7 @@ import { enablePush, pushState, syncPush, watchPresence } from '/shared/push.js'
 import { copyable } from '/shared/handoff.js';
 import { UUID, forgetRoom, gameUrl, load, myName, myToken, rememberRoom, save, setMyName } from '/shared/identity.js';
 import { generatePuzzle, phraseBoardSize, phraseProblem, randomSize, tidyPhrase, tokenize } from '/postmarks/game.js';
+import { poolFrom, poolWants, puzzleOfLevel, stock } from '/postmarks/difficulty.js';
 import { boardPreview, door, miniBoard, oops, roomClass } from '/shared/place.js';
 import { HOWTO_KEY, modeCards } from '/postmarks/howto.js';
 import { twoWorlds } from '/room/worlds.js';
@@ -65,7 +66,7 @@ export function mount(root, life) {
   let watcher = null; // live updates, once we are a member
   let composing = false; // a desk is showing in place of the room, to set up a game
   let deskMode = null; // which kind of game the desk is setting up
-  let puzzle = null; // the board drawn for it: { size, seed, regions, solution }
+  let puzzle = null; // the board drawn for it: { size, seed, level, regions, solution }
   let present = false; // telling the server this room is on screen
 
   // The building keeps one of the game's colours, by its id: its walls here, its roof on the home page.
@@ -734,15 +735,47 @@ export function mount(root, life) {
     emptySize ??= 5 + Math.floor(Math.random() * 3);
     return emptySize;
   }
-  function draw(size) {
-    const seed = seedOf();
+  // The room has a ladder, as somebody playing alone has (postmarks/difficulty.js), and everybody in the room is on it
+  // together: a board for a game Together or a time trial is drawn at the level the room is on (`level`, from the
+  // server, which moves it by every board finished in the room), and the game carries that level. A pass phrase is
+  // not on the ladder: its board is the size its words need, and is drawn as it always was. Boards drawn and rated
+  // on the way to one of a level are kept in this browser, in the pool that playing alone keeps too.
+  const POOL_KEY = 'postmarks:boards:v1'; // (as in postmarks/ui.js)
+  const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  const levelFor = (mode) => (mode !== 'phrase' && Number.isInteger(room?.level) ? room.level : null);
+  function draw(mode) {
+    const level = levelFor(mode);
+    let board;
+    if (level === null) board = { size: sizeFor(mode), seed: seedOf() };
+    else {
+      const pool = poolFrom(load(POOL_KEY));
+      board = puzzleOfLevel(level, random, 150, pool);
+      save(POOL_KEY, pool);
+    }
+    const { size, seed } = board;
     const made = generatePuzzle(size, seed);
-    puzzle = { size, seed, regions: made.regions, solution: made.solution };
+    puzzle = { size, seed, level, regions: made.regions, solution: made.solution };
     el.previewBoard.replaceWith(el.previewBoard = Object.assign(boardPreview(size, made.regions), { id: 'preview-board' }));
     el.previewBoard.dataset.size = String(size);
   }
+  // While the desk's cards are read, boards of the room's level are got ready (one drawn and rated in each quiet
+  // moment, a couple of the level and of the levels either side), so that the board is there when it is asked for.
+  let stocking = null;
+  function stockSoon(left = 120) {
+    clearTimeout(stocking);
+    stocking = setTimeout(() => {
+      const level = levelFor(deskMode);
+      if (life.over || document.hidden || level === null || left <= 0) return;
+      const pool = poolFrom(load(POOL_KEY));
+      if (!poolWants(pool, level)) return;
+      stock(pool, random);
+      save(POOL_KEY, pool);
+      stockSoon(left - 1);
+    }, 250);
+  }
+  life.onEnd(() => clearTimeout(stocking));
   el.redraw.addEventListener('click', () => {
-    draw(sizeFor(deskMode));
+    draw(deskMode);
     oops(el.phraseError, ''); // (a game that could not be started is not still said, once another board is drawn)
     if (deskMode === 'phrase') previewTokens(); // (...though anything wrong with the phrase still is)
   });
@@ -751,7 +784,7 @@ export function mount(root, life) {
     if (el.modes.dataset.busy) return;
     if (phrase !== null) phrase = tidyPhrase(phrase);
     if (phrase !== null && phraseProblem(phrase)) return; // already marked at the box
-    if (!puzzle) draw(sizeFor(mode));
+    if (!puzzle) draw(mode);
     el.modes.dataset.busy = 'true';
     oops(el.gameError, '');
     oops(el.phraseError, '');
@@ -759,6 +792,7 @@ export function mount(root, life) {
       const game = await rpc('postmarks_start', {
         p_room: roomId, p_token: myToken(), p_mode: mode, p_size: puzzle.size,
         p_regions: puzzle.regions, p_solution: puzzle.solution, p_phrase: mode === 'phrase' ? phrase : null,
+        ...(mode !== 'phrase' && Number.isInteger(puzzle.level) ? { p_level: puzzle.level } : {}), // (the level it was drawn at: it will move the room's ladder)
       });
       watcher?.poke();
       if (mode === 'coop') save(HOWTO_KEY, game.id); // (its cards were the desk's first step: the game does not show them again)
@@ -785,7 +819,7 @@ export function mount(root, life) {
     el.randomPhrase.setAttribute('aria-pressed', String(random)); // (the die is lit while a random phrase is what will be used)
     el.phraseForm.classList.toggle('random', random);
     const size = sizeFor('phrase');
-    if (puzzle?.size !== size) draw(size);
+    if (puzzle?.size !== size) draw('phrase');
     const tokens = random ? [] : tokenize(phrase, size);
     // Cards are updated in place so that typing only animates what changed.
     while (el.tokens.children.length > tokens.length) el.tokens.lastElementChild.remove();
@@ -838,6 +872,7 @@ export function mount(root, life) {
       }
       window.scrollTo(0, 0);
       el.deskNext.focus({ preventScroll: true });
+      stockSoon();
       return;
     }
     const phrase = deskMode === 'phrase';
@@ -851,7 +886,7 @@ export function mount(root, life) {
     if (phrase) {
       previewTokens();
       el.phraseText.focus();
-    } else if (!puzzle) draw(sizeFor(deskMode));
+    } else if (!puzzle) draw(deskMode);
   }
   // where the desk is, in the address: #coop, #coop-board, and so on
   const deskInAddress = () => {

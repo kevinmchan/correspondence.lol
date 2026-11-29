@@ -3628,6 +3628,60 @@ async function main() {
       assert.equal(await page.locator('dialog.howto[open]').count(), 0, 'no sheet over the board: not the same cards again, nor how to play');
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('postmarks:howto:v1'))), id, 'the game is kept as shown');
     }),
+    // The room's ladder (supabase/migrations/20261129000000_room_ladder.sql): a room is on a level, as somebody playing
+    // alone is, and everybody in it is on it together. The server keeps it and moves it; the page draws the board at the
+    // level it is given, says so when the game is started, and says when a hint is asked for.
+    check('the room\'s ladder: a board at the desk is drawn at the room\'s level, and the game carries it; a pass phrase carries none; a hint in the game is told to the server, once', { storage: ACCOUNT }, async (page) => {
+      const { rate } = await import('../../postmarks/difficulty.js');
+      const id = '77777777-7777-4777-8777-777777777777';
+      const room = '11111111-1111-4111-8111-111111111111';
+      const people = [{ name: 'Sam', avatar: '🦊', color: 1, left: false }, { name: 'Ada', avatar: '🐼', color: 2, left: false }];
+      let started = null;
+      const starts = [];
+      const asked = [];
+      const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+      await page.route(/supabase\.co\/rest\/v1\/rpc\/(\w+)/, (route) => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const name = route.request().url().match(/rpc\/(\w+)/)[1];
+        const args = JSON.parse(route.request().postData());
+        asked.push(name);
+        if (name === 'room_get') return route.fulfill({ json: { id: room, name: 'Book club', code: 'K7M2QP', you: 0, level: 2, people, messages: [], games: [] }, headers: cors });
+        if (name === 'postmarks_helped') return route.fulfill({ json: null, headers: cors });
+        if (name === 'postmarks_start') {
+          starts.push(args);
+          if (args.p_mode === 'phrase') return route.fulfill({ status: 400, json: { message: 'Not this time.' }, headers: cors });
+          const size = args.p_size;
+          started = { id, room, room_name: 'Book club', you: 0, people, players: ['Sam', 'Ada'], mode: 'coop', size, regions: args.p_regions, cells: new Array(size * size).fill(0), hearts: 3, moves: 0, status: 'playing', last: null };
+        }
+        return started ? route.fulfill({ json: started, headers: cors }) : route.abort();
+      });
+      const desk = async (mode) => {
+        await page.goto(`${origin}/room/?id=${room}`);
+        await page.locator(`#modes [data-mode="${mode}"]`).click();
+        await page.locator('#desk-next').click();
+        await page.waitForSelector('#desk-board:not([hidden]) #preview-board svg');
+      };
+      // a pass phrase: its board is the size its words need, drawn as it always was, and it is not on the ladder
+      await desk('phrase');
+      await page.locator('#phrase-form .start-phrase').click();
+      await page.waitForSelector('#phrase-error:not(:empty)');
+      assert.equal(starts.length, 1);
+      assert.equal('p_level' in starts[0], false, 'a pass phrase carries no level');
+      // a game together: drawn at the room's level, drawn again at it, and started with it
+      await desk('coop');
+      await page.locator('#redraw').click();
+      await page.locator('#phrase-form .start-phrase').click();
+      await page.waitForSelector('#board > *');
+      assert.equal(starts.length, 2);
+      assert.equal(starts[1].p_level, 2, 'the game carries the room\'s level');
+      assert.equal(rate({ size: starts[1].p_size, regions: starts[1].p_regions }).level, 2, 'and its board is of that level');
+      // a hint is help: the server is told, the once
+      await page.locator('#hint').click();
+      await page.waitForSelector('#hint-note:not(:empty)');
+      await page.locator('#hint').click();
+      await sleep(600);
+      assert.equal(asked.filter((name) => name === 'postmarks_helped').length, 1, 'a hint asked for twice is told once');
+    }),
     // A board lost together can be tried again from its end: a new game for the whole room on the same board, which
     // opens on that board, without the cards of a game together over it (whoever asks for it has just played one).
     check('a game together, lost: tried again, the same board opens with no sheet over it', { storage: ACCOUNT }, async (page) => {

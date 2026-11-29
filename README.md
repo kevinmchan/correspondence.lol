@@ -1534,7 +1534,30 @@ either side. The next board is taken from the pool when one is there, and
 leaves it, so no board is dealt twice. The pool holds what the rating said
 when a board went in: a change to the scale needs a new key for it (`POOL_KEY`
 in `postmarks/ui.js`). Nothing on a screen shows the level or the
-ladder yet, and boards started in a room are drawn as they always were.
+ladder yet.
+
+**In a room.** A room has a ladder of its own, by the same rules, and
+everybody in the room is on it together: every board finished in the room
+moves it, whoever played it, as if one person had played them all (the owner's
+choice, 29 November 2026). It begins at level 0.
+
+- A board is one finished game Together, or one person's finished run of a
+  time trial: a time trial three people finish is three boards.
+- Help is a hint asked for by anybody at that board, or a heart lost on it.
+- A pass phrase is not on the ladder. Its board is the size its words need,
+  it can be won without solving the board, and it is drawn as it always was.
+- A board counts once. A board tried again after it was lost together is a
+  new game on the same board, and counts for nothing.
+
+The ladder is kept in the database (`postmarks.ladders`, moved by
+`postmarks.climb`, which mirrors `climb`), since a room is on many devices.
+`room_get` gives the room's level; the board is still drawn and rated in the
+browser of whoever starts the game (`draw` in `room/room.js`), at that level,
+from the same pool as playing alone, which is stocked while the desk's cards
+are read. `postmarks_start` is told the level (`p_level`), and a game that
+carries none does not move the ladder. Hints are worked out in the browser, so
+the page says when one is asked for (`postmarks_helped`), once for a board and
+ahead of any move made after it.
 
 ## Rooms
 
