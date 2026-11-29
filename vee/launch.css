@@ -82,7 +82,7 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
 /* in its flap: Vee's flap, opened, behind the button; the button stands in the envelope, half out of the top */
 .launch-flap {
   position: absolute; z-index: 1; left: 50%; top: var(--at); width: var(--vee-w); height: auto; overflow: visible; pointer-events: none;
-  translate: -50% -50%; scale: 1 0.1; opacity: 0; transform-origin: 50% 17.7%;
+  --dx: 0px; translate: calc(-50% + var(--dx)) -50%; scale: 1 0.1; opacity: 0; transform-origin: 50% 17.7%;
   transition: scale 320ms cubic-bezier(0.3, 1.4, 0.5, 1), opacity 120ms ease;
 }
 .launch-flap.open { scale: 1; opacity: 1; }

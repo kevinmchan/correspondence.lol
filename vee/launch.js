@@ -52,6 +52,7 @@ export function mount(root, life) {
   const box = $('launch-box');
   const said = $('launch-said');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flap = $('launch-flap');
   const at = new URLSearchParams(location.search).get('at');
 
   class Left extends Error {}
@@ -103,13 +104,16 @@ export function mount(root, life) {
     return free;
   }
   // It can be taken most of the way off the screen, never all of it: there has to be something of it to see.
-  function place(x, y) {
+  // Where it stands when it is in the way: in front of the button.
+  const home = { x: 0 };
+  function place(x, y, { anywhere = false } = {}) {
     const box = main.getBoundingClientRect();
     const size = art.getBoundingClientRect();
-    const home = { x: box.width / 2, y: box.height * 0.6 };
-    const over = size.width * 0.2;
-    pos.x = Math.max(-home.x - over, Math.min(box.width - home.x + over, x));
-    pos.y = Math.max(-home.y, Math.min(box.height - home.y + over, y));
+    const mid = { x: box.width / 2, y: box.height * 0.6 };
+    const over = anywhere ? size.width * 2 : size.width * 0.2; // (it may come in from off the screen; it cannot be taken off it)
+    pos.x = Math.max(-mid.x - over, Math.min(box.width - mid.x + over, x));
+    pos.y = Math.max(-mid.y, Math.min(box.height - mid.y + over, y));
+    flap.style.setProperty('--dx', `${pos.x.toFixed(1)}px`);
     art.style.setProperty('--dx', `${pos.x.toFixed(1)}px`);
     art.style.setProperty('--dy', `${pos.y.toFixed(1)}px`);
     art.classList.toggle('aloft', Math.abs(pos.y) > 24); // (its shadow is on the ground, and nowhere else)
@@ -138,9 +142,10 @@ export function mount(root, life) {
   //   corners  two corners of its paper fold up and forward, and it lifts
   //            the button pinched between them.
   //   head     it gets under the button and balances it on its top edge.
+  //   spit     (the owner's) Vee comes in with the button inside it, and
+  //            spits it out into the middle: spit(), below.
   //   seal     wax is sticky: it leans on the button, and comes up with it
   //            stuck to its seal, over its eyes; and shakes it off.
-  const flap = $('launch-flap');
   const ears = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   ears.setAttribute('class', 'ears');
   ears.innerHTML = '<rect class="ear l" x="58" y="12" width="9" height="24" rx="4"/><rect class="ear r" x="113" y="12" width="9" height="24" rx="4"/>';
@@ -231,8 +236,77 @@ export function mount(root, life) {
       await rest(240);
     },
   };
-  const pick = PICKS[new URLSearchParams(location.search).get('pick')] ?? PICKS.flap;
+  // The owner's own (in conversation, 29 November 2026): "What if Vee enters not quite center, spits out the play
+  // button to the center so it's still slightly visible from the side and then gets in front of it". Nothing is
+  // picked up: Vee comes in with the button inside it.
+  const asked = new URLSearchParams(location.search).get('pick');
+  async function spit() {
+    const k = art.getBoundingClientRect().width / 64;
+    const width = main.getBoundingClientRect().width;
+    const enters = -(27 * k - play.offsetWidth * 0.12); // not quite the middle: far enough to the left of it that most of the button, spat into the middle, shows beside it
+    play.style.opacity = '0'; // (it is inside Vee)
+    place(-(width / 2 + 40 * k), 0, { anywhere: true });
+    tell('Vee comes in from the side.');
+    await rest(500);
+    art.classList.add('stepping');
+    const from = pos.x;
+    const hops = still ? 1 : 4;
+    for (let i = 1; i <= hops; i += 1) {
+      act('dash');
+      place(from + (enters - from) * (i / hops), 0, { anywhere: true });
+      await rest(STEP_MS + 40);
+    }
+    art.classList.remove('stepping');
+    await rest(500);
+    look(2, 1.2); // at the middle of the ground
+    await rest(500);
+    again(body, 'plant'); // a breath in
+    await rest(260);
+    vee.classList.add('open');
+    flap.classList.add('open'); // its flap, open
+    await rest(240);
+    // and out it comes: up out of the flap, over, and down in the middle
+    main.dataset.beat = 'held';
+    const restY = 18.72 * k - play.offsetHeight / 2 - 0.55 * 16;
+    const sx = enters;
+    const sy = ((30 - 76) * 0.9 + 21) * k - restY;
+    play.style.opacity = '';
+    if (sounding()) tone({ freq: 240, to: 720, dur: 0.16, type: 'triangle', gain: 0.12 });
+    act('hop');
+    tell('Vee spits the play button out, into the middle.');
+    if (!still) {
+      await play.animate([
+        { transform: `translate(${sx}px, ${sy}px) scale(0.35)`, opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.5, 1)' },
+        { transform: `translate(${sx * 0.5}px, ${sy - 26 * k}px) scale(1) rotate(200deg)`, opacity: 1, offset: 0.5, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' },
+        { transform: 'translate(0, 0) scale(1) rotate(360deg)', opacity: 1 },
+      ], { duration: 680 }).finished.catch(gone);
+    }
+    again(play, 'landed');
+    if (sounding()) tone({ freq: 180, to: 120, dur: 0.12, type: 'sine', gain: 0.14 });
+    flap.classList.remove('open');
+    vee.classList.remove('open');
+    feel('glad');
+    look(2, 1.2);
+    await rest(1100);
+    // and it gets in front of it
+    feel('calm');
+    art.classList.add('stepping');
+    const second = pos.x;
+    for (let i = 1; i <= (still ? 1 : 2); i += 1) {
+      act('dash');
+      place(second + (home.x - second) * (i / (still ? 1 : 2)), 0);
+      await rest(STEP_MS + 40);
+    }
+    art.classList.remove('stepping');
+    guard();
+    act('wiggle');
+    voice.sing(NO_NO);
+    tell('Vee gets in front of it.');
+    await rest(900);
+  }
+  const pick = PICKS[asked] ?? PICKS.flap;
   async function pickUp() {
+    if (asked === 'spit') { await spit(); return; }
     tell('Vee is standing in front of the play button.');
     await rest(1300);
     look(0, 1.6);
@@ -326,13 +400,13 @@ export function mount(root, life) {
     if (mine !== turn) return;
     const from = { ...pos };
     const stride = Math.max(60, art.getBoundingClientRect().width * 0.34);
-    const steps = still ? 1 : Math.max(1, Math.ceil(Math.hypot(from.x, from.y) / stride));
+    const steps = still ? 1 : Math.max(1, Math.ceil(Math.hypot(from.x - home.x, from.y) / stride));
     art.classList.remove('thrown');
     art.classList.add('stepping');
     for (let i = 1; i <= steps; i += 1) {
       if (mine !== turn) return;
       act('dash');
-      place(from.x * (1 - i / steps), from.y * (1 - i / steps));
+      place(home.x + (from.x - home.x) * (1 - i / steps), from.y * (1 - i / steps));
       eyeTheButton();
       await wait(still ? 0 : STEP_MS);
       clear();
