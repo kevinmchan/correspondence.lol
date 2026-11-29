@@ -26,11 +26,11 @@ export const COLOUR_NAMES = ['coral', 'yellow', 'green', 'teal', 'sky blue', 'in
 
 const list = (words) => (words.length <= 1 ? `${words[0]}` : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
 
-// state: { size, regions, cells }. Returns
-//   { kind: 'uncross' | 'cross' | 'post', cells: [...], because: [...], text, rule }
-// or null when the puzzle is finished. `cells` are the squares to act on,
-// `because` the squares that explain it, `rule` which kind of reasoning it was.
-export function findHint({ size, regions, cells }) {
+// The reasoning itself, for one layout of districts: what a position is, one
+// step of plain reasoning from it, and "suppose a post went here". findHint
+// uses it to find the next thing to tell a player; reasonThrough follows it
+// from an empty board to the end, for the rating in difficulty.js.
+function reasoner(size, regions) {
   const n = size;
   const all = Array.from({ length: n * n }, (_, cell) => cell);
   const rowOf = (cell) => Math.floor(cell / n);
@@ -46,27 +46,12 @@ export function findHint({ size, regions, cells }) {
   const unitOf = { row: rowOf, column: colOf, district: (cell) => regions[cell] };
   const unitName = (kind, index) => (kind === 'district' ? `the ${colour(index)} district` : `${kind} ${index + 1}`);
 
-  const posts = all.filter((cell) => cells[cell] === LETTER);
-  if (posts.length === n) return null;
-
-  // --- A cross sitting where a post belongs -------------------------------------------
-  const solution = solve(n, regions);
-  if (solution) {
-    const wrong = all.filter((cell) => cells[cell] === CROSS && solution[rowOf(cell)] === colOf(cell));
-    if (wrong.length) {
-      return {
-        kind: 'uncross', rule: 'mistake', cells: wrong, because: [],
-        text: wrong.length === 1 ? 'Take another look at this cross. Nothing rules a post out here.'
-          : 'Take another look at these crosses. Nothing rules a post out in them.',
-      };
-    }
-  }
-
   // --- A position: which squares are still open, and which units have their post ---------
-  function start() {
+  // It starts from what is certain on a board: the posts found and the wrong guesses.
+  function start(cells) {
     const position = { open: new Uint8Array(n * n).fill(1), done: { row: new Uint8Array(n), column: new Uint8Array(n), district: new Uint8Array(n) } };
-    for (const cell of all) if (cells[cell] === MISS) position.open[cell] = 0;
-    for (const post of posts) place(position, post);
+    for (const cell of all) if (cells?.[cell] === MISS) position.open[cell] = 0;
+    for (const cell of all) if (cells?.[cell] === LETTER) place(position, cell);
     return position;
   }
   const copy = (position) => ({
@@ -101,7 +86,7 @@ export function findHint({ size, regions, cells }) {
   function step(position, depth) {
     const units = waiting(position);
     const empty = units.find((unit) => unit.cells.length === 0);
-    if (empty) return { dead: `${empty.name} would have nowhere for its post`, unit: empty };
+    if (empty) return { rule: 'empty', dead: `${empty.name} would have nowhere for its post`, unit: empty };
     const districts = units.filter((unit) => unit.kind === 'district');
 
     for (const line of ['row', 'column']) {
@@ -157,20 +142,20 @@ export function findHint({ size, regions, cells }) {
           const names = [];
           for (let i = 0; i < n; i++) if (mask & (1 << i)) names.push(i + 1);
           const these = `${line}s ${list(names)}`;
-          if (inside.length > size) return { dead: `${list(inside.map((d) => colour(d.index)))} would all have to fit in ${these}` };
-          if (touching.length < size) return { dead: `${these} would have too few districts to share` };
+          if (inside.length > size) return { rule: 'group', count: size, dead: `${list(inside.map((d) => colour(d.index)))} would all have to fit in ${these}` };
+          if (touching.length < size) return { rule: 'group', count: size, dead: `${these} would have too few districts to share` };
           if (inside.length === size) {
             const keep = new Set(inside.map((d) => d.index));
             const remove = all.filter((cell) => position.open[cell] && (mask & (1 << lineOf[line](cell))) && !keep.has(regions[cell]));
             if (remove.length) {
-              return { rule: 'group', remove, because: inside.flatMap((d) => d.cells), brief: `the ${list(inside.map((d) => colour(d.index)))} districts would take ${these} between them`, text: `The ${list(inside.map((d) => colour(d.index)))} districts fit only in ${these}, so between them they take those ${line}s’ posts. The other squares there can be crossed.` };
+              return { rule: 'group', count: size, remove, because: inside.flatMap((d) => d.cells), brief: `the ${list(inside.map((d) => colour(d.index)))} districts would take ${these} between them`, text: `The ${list(inside.map((d) => colour(d.index)))} districts fit only in ${these}, so between them they take those ${line}s’ posts. The other squares there can be crossed.` };
             }
           }
           if (touching.length === size) {
             const keep = new Set(touching.map((d) => d.index));
             const remove = all.filter((cell) => position.open[cell] && keep.has(regions[cell]) && !(mask & (1 << lineOf[line](cell))));
             if (remove.length) {
-              return { rule: 'group', remove, because: all.filter((cell) => position.open[cell] && (mask & (1 << lineOf[line](cell)))), brief: `${these} would be left to the ${list(touching.map((d) => colour(d.index)))} districts alone`, text: `${these[0].toUpperCase()}${these.slice(1)} hold only ${list(touching.map((d) => colour(d.index)))} squares, so those districts’ posts are there. The rest of those districts can be crossed.` };
+              return { rule: 'group', count: size, remove, because: all.filter((cell) => position.open[cell] && (mask & (1 << lineOf[line](cell)))), brief: `${these} would be left to the ${list(touching.map((d) => colour(d.index)))} districts alone`, text: `${these[0].toUpperCase()}${these.slice(1)} hold only ${list(touching.map((d) => colour(d.index)))} squares, so those districts’ posts are there. The rest of those districts can be crossed.` };
             }
           }
         }
@@ -187,10 +172,12 @@ export function findHint({ size, regions, cells }) {
     const trial = copy(position);
     place(trial, cell);
     const chain = [];
+    const followed = []; // the same steps as `chain`, as { rule, count } for the rating
     for (let turn = 0; turn <= limit; turn++) {
       const next = step(trial, depth);
       if (!next) return null;
-      if (next.dead) return { chain, dead: next.dead, unit: next.unit ?? null };
+      followed.push({ rule: next.rule, count: next.count });
+      if (next.dead) return { chain, followed, dead: next.dead, unit: next.unit ?? null };
       if (turn === limit) return null;
       if (next.post !== undefined) {
         chain.push(`${unitName(...ownerOf(trial, next.post))}’s post would have to go in ${where(next.post)}`);
@@ -224,14 +211,39 @@ export function findHint({ size, regions, cells }) {
           : `Suppose a post went here. Then ${steps.join('; then ')}; and ${found.dead}. So it cannot.`;
         // point at what would be left stranded: the squares it has open now
         const stranded = found.unit ? all.filter((other) => position.open[other] && other !== cell && unitOf[found.unit.kind](other) === found.unit.index) : [];
-        return { rule: 'suppose', remove: [cell], because: stranded, text };
+        return { rule: 'suppose', followed: found.followed, remove: [cell], because: stranded, text };
       }
     }
     return null;
   }
 
+  return { all, rowOf, colOf, start, place, step, trial };
+}
+
+// state: { size, regions, cells }. Returns
+//   { kind: 'uncross' | 'cross' | 'post', cells: [...], because: [...], text, rule }
+// or null when the puzzle is finished. `cells` are the squares to act on,
+// `because` the squares that explain it, `rule` which kind of reasoning it was.
+export function findHint({ size, regions, cells }) {
+  const n = size;
+  const { all, rowOf, colOf, start, step, trial } = reasoner(size, regions);
+  if (all.filter((cell) => cells[cell] === LETTER).length === n) return null;
+
+  // --- A cross sitting where a post belongs -------------------------------------------
+  const solution = solve(n, regions);
+  if (solution) {
+    const wrong = all.filter((cell) => cells[cell] === CROSS && solution[rowOf(cell)] === colOf(cell));
+    if (wrong.length) {
+      return {
+        kind: 'uncross', rule: 'mistake', cells: wrong, because: [],
+        text: wrong.length === 1 ? 'Take another look at this cross. Nothing rules a post out here.'
+          : 'Take another look at these crosses. Nothing rules a post out in them.',
+      };
+    }
+  }
+
   // --- Reason forward until something is new to the player ----------------------------------
-  const position = start();
+  const position = start(cells);
   for (let turn = 0; turn < n * n * 2; turn++) {
     const next = step(position, 2) ?? trial(position);
     if (!next || next.dead) break;
@@ -255,4 +267,32 @@ export function findHint({ size, regions, cells }) {
     if (next !== undefined) return { kind: 'post', rule: 'fallback', cells: [next], because: [], text: 'Everything else is crossed out. This square is a post.' };
   }
   return null;
+}
+
+// The whole of a puzzle, reasoned through from an empty board: every step the
+// hints would take, in their order, simplest first. Each step is
+//   { rule, count?, followed?, cells }
+// where `cells` are the squares it settles (crossed, or the one post),
+// `count` the size of a group, and `followed` what a supposition was followed
+// through, each { rule, count? }, the last of them the dead end it came to.
+// `finished` is false if the reasoning ran out before the last post, which
+// the tests show does not happen to a puzzle the game makes.
+export function reasonThrough({ size, regions }) {
+  const { start, place, step, trial } = reasoner(size, regions);
+  const position = start();
+  const steps = [];
+  let posts = 0;
+  for (let turn = 0; turn < size * size * 2 && posts < size; turn++) {
+    const next = step(position, 2) ?? trial(position);
+    if (!next || next.dead) break;
+    if (next.post !== undefined) {
+      place(position, next.post);
+      posts++;
+      steps.push({ rule: next.rule, cells: [next.post] });
+    } else {
+      for (const cell of next.remove) position.open[cell] = 0;
+      steps.push({ rule: next.rule, count: next.count, followed: next.followed, cells: next.remove });
+    }
+  }
+  return { steps, finished: posts === size };
 }
