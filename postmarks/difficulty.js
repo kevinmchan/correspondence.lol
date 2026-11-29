@@ -106,22 +106,71 @@ export function climb(ladder, { won, helped }) {
   return ladder.clean + 1 >= CLEAN_TO_RISE ? at(ladder.level + 1) : { ...ladder, clean: ladder.clean + 1, helped: 0 };
 }
 
-// A board of a level: { size, seed, level }, to be made again from its size and
-// seed like any other. Boards are drawn as they always were (any size, any
-// seed) and rated until one is of the level asked for. The rarer levels take
-// some drawing (one board in seventy is level 5), so after `tries` it settles
-// for the nearest level it has seen, the easier of two equally near; `level`
-// in what is returned is the level the board really is.
-export function puzzleOfLevel(level, random = Math.random, tries = 150) {
-  let nearest = null;
-  for (let attempt = 0; attempt < tries; attempt++) {
-    const size = randomSize(random);
-    const seed = Math.floor(random() * 4294967296);
-    const drawn = { size, seed, level: rate(generatePuzzle(size, seed)).level };
-    if (drawn.level === level) return drawn;
-    const off = Math.abs(drawn.level - level);
-    const best = nearest && Math.abs(nearest.level - level);
-    if (!nearest || off < best || (off === best && drawn.level < nearest.level)) nearest = drawn;
+// --- Boards kept for later ----------------------------------------------------------------
+// Finding a board of a level means drawing boards and rating each, and most
+// of what is drawn is of some other level. Those are not thrown away: they go
+// in a pool, { [level]: [{ size, seed }, ...] }, and the next board of a level
+// is taken from the pool if one is there, which costs nothing. A board taken
+// leaves the pool, so none is dealt twice. Only a size and a seed are kept:
+// the board is made again from them. The pool holds what the rating said when
+// a board went in, so whoever keeps one must drop it if the scale changes.
+export const POOL_EACH = 6; // the most kept of any one level
+export const POOL_READY = 2; // what stocking tries to have of a level
+
+const SIZES = new Set([5, 6, 7, 8, 9]);
+const levelsDown = () => LEVELS.map((entry) => entry.level);
+
+// What was kept, made safe.
+export function poolFrom(kept) {
+  const pool = {};
+  for (const level of levelsDown()) {
+    const boards = Array.isArray(kept?.[level]) ? kept[level] : [];
+    pool[level] = boards
+      .filter((board) => SIZES.has(board?.size) && Number.isInteger(board?.seed) && board.seed >= 0 && board.seed < 4294967296)
+      .slice(0, POOL_EACH)
+      .map(({ size, seed }) => ({ size, seed }));
   }
-  return nearest;
+  return pool;
+}
+
+// Draw one board and rate it: { size, seed, level }.
+function draw(random) {
+  const size = randomSize(random);
+  const seed = Math.floor(random() * 4294967296);
+  return { size, seed, level: rate(generatePuzzle(size, seed)).level };
+}
+const keep = (pool, { size, seed, level }) => {
+  if (pool[level].length < POOL_EACH) pool[level].push({ size, seed });
+};
+const take = (pool, level) => (pool[level].length ? { ...pool[level].shift(), level } : null);
+
+// Is the pool short of boards a player on `level` may soon be dealt: of that
+// level, the one above and the one below?
+export const poolWants = (pool, level) => [level - 1, level, level + 1].some((near) => pool[near] && pool[near].length < POOL_READY);
+
+// Draw one board into the pool, for a quiet moment (the page does this while a
+// board is being played, so that the next is there already).
+export function stock(pool, random = Math.random) {
+  keep(pool, draw(random));
+}
+
+// A board of a level: { size, seed, level }, to be made again from its size and
+// seed like any other. One from the pool if there is one; otherwise boards are
+// drawn as they always were (any size, any seed) and rated until one is of
+// the level asked for, the others going into the pool. The rarer levels take
+// some drawing (one board in seventy is level 5), so after `tries` it settles
+// for the nearest level the pool has, the easier of two equally near; `level`
+// in what is returned is the level the board really is.
+export function puzzleOfLevel(level, random = Math.random, tries = 150, pool = poolFrom(null)) {
+  const ready = take(pool, level);
+  if (ready) return ready;
+  for (let attempt = 0; attempt < tries; attempt++) {
+    const drawn = draw(random);
+    if (drawn.level === level) return drawn;
+    keep(pool, drawn);
+  }
+  const nearest = levelsDown()
+    .filter((other) => pool[other].length)
+    .sort((a, b) => Math.abs(a - level) - Math.abs(b - level) || a - b)[0];
+  return nearest === undefined ? draw(random) : take(pool, nearest);
 }

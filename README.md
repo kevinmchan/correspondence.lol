@@ -1523,7 +1523,17 @@ A board of a level is found by drawing boards as before (any size from 5 to 9,
 any seed) and rating each until one is of that level (`puzzleOfLevel`), so a
 solo board still comes back from its size and seed. Levels 3 to 5 are rare and
 take some drawing, about seventy boards for a level 5; after 150 it settles
-for the nearest level it has seen. Nothing on a screen shows the level or the
+for the nearest level it has.
+
+So that this is seldom waited for, boards that are drawn and rated are kept:
+a pool, by level, of sizes and seeds (`postmarks:boards:v1` in the browser, up
+to six of a level). The boards of other levels met on the way to one go into
+it, and while a solo board is being played the page draws one more in each
+quiet moment until there are two of the ladder's level and of the levels
+either side. The next board is taken from the pool when one is there, and
+leaves it, so no board is dealt twice. The pool holds what the rating said
+when a board went in: a change to the scale needs a new key for it (`POOL_KEY`
+in `postmarks/ui.js`). Nothing on a screen shows the level or the
 ladder yet, and boards started in a room are drawn as they always were.
 
 ## Rooms

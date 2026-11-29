@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EMPTY, generatePuzzle } from '../postmarks/game.js';
 import { findHint } from '../postmarks/hint.js';
+import { POOL_EACH, poolFrom, poolWants, stock } from '../postmarks/difficulty.js';
 import { LEVELS, TOP_LEVEL, climb, ladderFrom, ladderStart, levelOf, moveCost, puzzleOfLevel, rate } from '../postmarks/difficulty.js';
 import { rng } from '../postmarks/game.js';
 
@@ -148,4 +149,50 @@ test('out of tries, the nearest level seen is settled for, the easier of two as 
   const board = puzzleOfLevel(5, rng(3), 4);
   assert.ok(board && board.level <= 5);
   assert.equal(rate(generatePuzzle(board.size, board.seed)).level, board.level);
+});
+
+// --- Boards kept for later ----------------------------------------------------------------
+const kept = (pool) => Object.values(pool).reduce((sum, boards) => sum + boards.length, 0);
+
+test('what is drawn on the way to a board is kept, and dealt later without drawing', () => {
+  const pool = poolFrom(null);
+  const first = puzzleOfLevel(4, rng(7), 600, pool);
+  assert.equal(first.level, 4);
+  assert.ok(kept(pool) > 0, 'the boards of other levels went into the pool');
+  for (const [level, boards] of Object.entries(pool)) {
+    assert.ok(boards.length <= POOL_EACH, `no more than ${POOL_EACH} of level ${level}`);
+    for (const board of boards) assert.equal(rate(generatePuzzle(board.size, board.seed)).level, Number(level), 'each is of the level it is kept under');
+  }
+  // one of a level that is there: dealt from the pool, nothing drawn
+  const level = Number(Object.keys(pool).find((key) => pool[key].length));
+  const expected = pool[level][0];
+  const before = kept(pool);
+  const never = () => { throw new Error('nothing should be drawn'); };
+  assert.deepEqual(puzzleOfLevel(level, never, 600, pool), { ...expected, level });
+  assert.equal(kept(pool), before - 1, 'and it has left the pool: no board is dealt twice');
+});
+
+test('out of tries, the pool gives its nearest level', () => {
+  const pool = poolFrom({ 0: [{ size: 5, seed: 1 }], 3: [{ size: 7, seed: 80 }] });
+  assert.deepEqual(puzzleOfLevel(5, rng(1), 0, pool), { size: 7, seed: 80, level: 3 });
+  assert.deepEqual(pool[3], []);
+});
+
+test('a pool that was kept is made safe', () => {
+  assert.equal(kept(poolFrom(null)), 0);
+  assert.equal(kept(poolFrom({ 2: 'boards', 9: [{ size: 5, seed: 1 }] })), 0);
+  const pool = poolFrom({ 1: [{ size: 5, seed: 11, more: true }, { size: 4, seed: 1 }, { size: 6, seed: -1 }, null], 5: Array.from({ length: 20 }, (_, seed) => ({ size: 9, seed })) });
+  assert.deepEqual(pool[1], [{ size: 5, seed: 11 }]);
+  assert.equal(pool[5].length, POOL_EACH);
+});
+
+test('stocking fills the levels a player may soon be dealt', () => {
+  const pool = poolFrom(null);
+  const random = rng(5);
+  assert.ok(poolWants(pool, 1));
+  let draws = 0;
+  while (poolWants(pool, 1) && draws < 400) { stock(pool, random); draws++; }
+  assert.ok(!poolWants(pool, 1), 'two each of levels 0, 1 and 2');
+  assert.ok(draws < 60, `in few draws (${draws})`);
+  assert.ok(!poolWants(poolFrom({ 0: [{ size: 5, seed: 1 }, { size: 5, seed: 2 }], 1: [{ size: 5, seed: 11 }, { size: 5, seed: 12 }] }), 0), 'nothing below level 0 to wait for');
 });

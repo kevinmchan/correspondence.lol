@@ -3366,7 +3366,7 @@ async function main() {
     }),
     // The ladder (postmarks/difficulty.js): playing alone begins at level 0; three clean boards go up, a failed one
     // goes down, and so do two in a row solved with help. What is drawn is of the level the ladder is on.
-    check('the ladder: boards begin at level 0; three solved clean go up a level; one failed goes down, and counts once however often it is tried again; two in a row with a hint or a heart lost go down', { storage: { 'postmarks:howto-solo:v1': true } }, async (page) => {
+    check('the ladder: boards begin at level 0, and the next are got ready while one is played; three solved clean go up a level; one failed goes down, and counts once however often it is tried again; two in a row with a hint or a heart lost go down', { storage: { 'postmarks:howto-solo:v1': true } }, async (page) => {
       const { generatePuzzle } = await import('../../postmarks/game.js');
       const { rate } = await import('../../postmarks/difficulty.js');
       await page.goto(`${origin}/postmarks/`);
@@ -3394,10 +3394,15 @@ async function main() {
       assert.equal(await ladder(), null, 'nothing kept until a board is over');
       // three clean boards
       let game = await drawnAt(0, 'the first board');
+      // while it is played, the next boards are got ready: a couple of this level and of the one above, kept by level
+      await page.waitForFunction(() => { const pool = JSON.parse(localStorage.getItem('postmarks:boards:v1')); return pool && pool[0].length >= 2 && pool[1].length >= 2; }, null, { timeout: 30000 });
+      const next = (await kept('postmarks:boards:v1'))[0][0];
       await solve(game);
       assert.deepEqual(await ladder(), { level: 0, clean: 1, helped: 0 });
       await leave(game);
       game = await drawnAt(0, 'the second');
+      assert.deepEqual({ size: game.size, seed: game.seed }, next, 'the second board is the one that was waiting');
+      assert.ok(!(await kept('postmarks:boards:v1'))[0].some((board) => board.seed === next.seed), 'and it waits no longer: no board is dealt twice');
       await solve(game);
       await leave(game);
       game = await drawnAt(0, 'the third');
