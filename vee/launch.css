@@ -53,7 +53,6 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
 }
 .launch-play:disabled { opacity: 1; cursor: default; }
 .launch-play svg { width: 46%; height: 46%; fill: currentColor; translate: 4% 0; }
-.launch-play.front { z-index: 4; } /* (in front of Vee: stuck to its seal) */
 .launch-play:not(:disabled):active { translate: -50% calc(-50% + var(--rest) + 0.3rem); transition-duration: 60ms; box-shadow: 0 0.12rem 0 var(--play-lip), 0 0.12rem 0 0.16rem var(--ink-line), 0 0.4rem 0.3rem rgb(60 45 30 / 0.2); }
 .launch-play:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
@@ -77,9 +76,7 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
 .launch-vee.stepping { transition: translate 230ms cubic-bezier(0.3, 0, 0.3, 1), rotate 200ms ease-out, scale 160ms ease; }
 .launch-vee.strain .act { animation: launch-strain 520ms ease-in-out infinite; }
 
-/* --- How Vee picks the button up: candidates (vee/launch.js, PICKS) --------------------
-   Vee has no hands. Each of these is a way a letter might manage it. */
-/* in its flap: Vee's flap, opened, behind the button; the button stands in the envelope, half out of the top */
+/* Vee's flap, opened, behind the button as it comes out (vee/launch.js, spit). */
 .launch-flap {
   position: absolute; z-index: 1; left: 50%; top: var(--at); width: var(--vee-w); height: auto; overflow: visible; pointer-events: none;
   --dx: 0px; translate: calc(-50% + var(--dx)) -50%; scale: 1 0.1; opacity: 0; transform-origin: 50% 17.7%;
@@ -90,28 +87,11 @@ html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: n
 .launch-flap circle { fill: #c8442e; }
 .launch .launch-vee .flap, .launch .launch-vee .seal { transition: opacity 140ms ease; }
 .launch .launch-vee .p-vee.open .flap, .launch .launch-vee .p-vee.open .seal, .launch .launch-vee .p-vee.open .warmth { opacity: 0; }
-/* with its corners: two corners of its paper, folded up and forward, with the button pinched between them */
-.launch-vee .ear { fill: #f6f1e7; stroke: #22303c; stroke-width: 2.6; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; scale: 1 0; transition: scale 260ms cubic-bezier(0.3, 1.5, 0.5, 1), rotate 260ms cubic-bezier(0.3, 1.5, 0.5, 1); }
-.launch-vee .ears.up .ear { scale: 1; }
-.launch-vee .ears.up .ear.l { rotate: 40deg; }
-.launch-vee .ears.up .ear.r { rotate: -40deg; }
-.launch-vee .ears.wide .ear.l { rotate: 8deg; }
-.launch-vee .ears.wide .ear.r { rotate: -8deg; }
-/* on its head: it has to be balanced there */
-.launch-vee.balance { animation: launch-balance 1500ms ease-in-out; }
-.launch-play.balance { animation: launch-balance-b 1500ms ease-in-out; }
-/* on its seal: wax is sticky. It cannot see, and shakes it off */
-.launch-vee.blind .act { animation: launch-blind 1100ms ease-in-out; }
-.launch-play.blind { animation: launch-blind-b 1100ms ease-in-out; }
 .launch-vee .act.plant { animation: launch-plant 420ms ease-in-out; }
-@keyframes launch-balance { 0%, 100% { rotate: 0deg; } 20% { rotate: -4deg; } 45% { rotate: 5deg; } 70% { rotate: -3deg; } 88% { rotate: 1.5deg; } }
-@keyframes launch-balance-b { 0%, 100% { translate: calc(-50% + var(--bx)) calc(-50% + var(--rest) + var(--by)); } 20% { translate: calc(-50% + var(--bx) + 0.9rem) calc(-50% + var(--rest) + var(--by)); } 45% { translate: calc(-50% + var(--bx) - 1.1rem) calc(-50% + var(--rest) + var(--by)); } 70% { translate: calc(-50% + var(--bx) + 0.7rem) calc(-50% + var(--rest) + var(--by)); } 88% { translate: calc(-50% + var(--bx) - 0.3rem) calc(-50% + var(--rest) + var(--by)); } }
-@keyframes launch-blind { 0%, 100% { transform: none; } 15% { transform: translateX(-7%) rotate(-5deg); } 35% { transform: translateX(6%) rotate(5deg); } 55% { transform: translateX(-5%) rotate(-6deg); } 75% { transform: translateX(5%) rotate(6deg); } 90% { transform: rotate(-2deg); } }
-@keyframes launch-blind-b { 0%, 100% { translate: calc(-50% + var(--bx)) calc(-50% + var(--rest) + var(--by)); rotate: 0deg; } 15% { translate: calc(-50% + var(--bx) - 1.1rem) calc(-50% + var(--rest) + var(--by)); rotate: -8deg; } 35% { translate: calc(-50% + var(--bx) + 1rem) calc(-50% + var(--rest) + var(--by)); rotate: 8deg; } 55% { translate: calc(-50% + var(--bx) - 0.8rem) calc(-50% + var(--rest) + var(--by)); rotate: -9deg; } 75% { translate: calc(-50% + var(--bx) + 0.8rem) calc(-50% + var(--rest) + var(--by)); rotate: 9deg; } 90% { rotate: -3deg; } }
 @keyframes launch-plant { 0%, 100% { transform: none; } 45% { transform: translateY(4%) scale(1.06, 0.86); } }
 @media (prefers-reduced-motion: reduce) {
-  .launch-flap, .launch-vee .ear { transition: none; }
-  .launch-vee.balance, .launch-play.balance, .launch-vee.blind .act, .launch-play.blind, .launch-vee .act.plant { animation: none; }
+  .launch-flap { transition: none; }
+  .launch-vee .act.plant { animation: none; }
 }
 
 /* Stamp, small, in the bottom right corner. */

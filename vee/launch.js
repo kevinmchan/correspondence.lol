@@ -2,12 +2,14 @@
 //
 // The owner's script (the cutting room, "Pre-Launch (uninstalled)", 29
 // November 2026). Behind everything, the chapter and its name: "Chapter 1",
-// "Vee". A large Vee is on the screen, in the way of the play button that
-// begins the first chapter, and the button cannot be pressed yet.
+// "Vee". A large Vee is in the way of the play button that begins the first
+// chapter.
 //
-//   Vee picks the play button up, looks it over, and puts it back down; and
-//   then stands in front of it, so that you cannot get at it. From when it is
-//   put down, it can be pressed.
+//   Vee comes in from the side and stops not quite at the middle, opens its
+//   flap, and spits the play button out into the middle, where it shows
+//   beside Vee; then gets in front of it (the owner, in conversation, 29
+//   November 2026, in place of the script's "picks up the play button and
+//   puts it back down"). From when Vee is in front of it, it can be pressed.
 //
 //   Stamp, small, is in the bottom right corner, from the start, and asks for
 //   the app to be installed: to please Vee, and for the whole of the screen.
@@ -133,114 +135,15 @@ export function mount(root, life) {
     look(0, 0);
     clear();
   }
-  // How Vee picks the button up. Vee has no hands, so this is a creative
-  // question, and the owner asked for candidates (a note on the first cut, 29
-  // November 2026: "build candidates for what Vee might look like actually
-  // picking up the play button"). One is chosen in the address
-  // (/?launch&pick=flap); until the owner chooses, it is `flap`.
-  //   flap     Vee opens its flap and stands the button in itself, like a
-  //            letter half out of its envelope; then lets it drop out.
-  //   corners  two corners of its paper fold up and forward, and it lifts
-  //            the button pinched between them.
-  //   head     it gets under the button and balances it on its top edge.
-  //   spit     (the owner's) Vee comes in with the button inside it, and
-  //            spits it out into the middle: spit(), below.
-  //   seal     wax is sticky: it leans on the button, and comes up with it
-  //            stuck to its seal, over its eyes; and shakes it off.
-  const ears = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  ears.setAttribute('class', 'ears');
-  ears.innerHTML = '<rect class="ear l" x="58" y="12" width="9" height="24" rx="4"/><rect class="ear r" x="113" y="12" width="9" height="24" rx="4"/>';
-  vee.querySelector('.bob > g').append(ears);
-  // Where the button goes, by a place in Vee's own drawing (its paper is 60 to 120 across, 32 to 74 down).
-  const carry = (y, { x = 0, turn = 0, ms = 600 } = {}) => {
-    const k = art.getBoundingClientRect().width / 64;
-    const home = play.offsetHeight / 2 + 0.55 * 16 - 0.36 * 52 * k; // (as --rest in launch.css, turned about: from where it rests to Vee's middle)
-    play.style.setProperty('--b-ms', `${still ? 0 : ms}ms`);
-    play.style.setProperty('--bx', `${(x * 0.9 * k).toFixed(1)}px`);
-    play.style.setProperty('--by', `${(y === null ? 0 : ((y - 76) * 0.9 + 21) * k + home).toFixed(1)}px`);
-    play.style.setProperty('--br', `${turn}deg`);
-  };
   const again = (element, name) => {
     element.classList.remove(name);
     void element.getBoundingClientRect();
     element.classList.add(name);
   };
-  const radius = () => play.offsetHeight / 2 / (art.getBoundingClientRect().width / 64) / 0.9; // the button's, in Vee's units
-  const PICKS = {
-    async flap() {
-      vee.classList.add('open');
-      flap.classList.add('open'); // its flap, up
-      await rest(420);
-      carry(32 - radius() * 0.25, { ms: 520 }); // the button, up inside it, half out of the top
-      look(0, -2.6);
-      await rest(700);
-      feel('glad');
-      act('hop');
-      await rest(1500);
-      feel('calm');
-      carry(null, { ms: 380 }); // let go of: down through it, and out
-      await rest(330);
-      flap.classList.remove('open');
-      vee.classList.remove('open');
-    },
-    async corners() {
-      ears.classList.add('up', 'wide'); // two corners, up
-      await rest(360);
-      carry(32 - radius() + 2, { ms: 560 }); // the button comes up between them
-      look(0, -2.6);
-      await rest(480);
-      ears.classList.remove('wide'); // and they close on it
-      await rest(300);
-      carry(18 - radius() * 0.2, { ms: 520 }); // lifted
-      feel('glad');
-      await rest(1500);
-      feel('calm');
-      carry(32 - radius() + 2, { ms: 420 });
-      await rest(380);
-      ears.classList.add('wide'); // let go
-      await rest(160);
-      carry(null, { ms: 380 });
-      await rest(300);
-      ears.classList.remove('up', 'wide');
-    },
-    async head() {
-      again(body, 'plant'); // down, to get under it
-      await rest(300);
-      carry(32 - radius() + 1.5, { ms: 560 });
-      look(0, -2.6);
-      await rest(620);
-      again(art, 'balance'); // and it has to be kept there
-      again(play, 'balance');
-      await rest(still ? 600 : 1560);
-      art.classList.remove('balance');
-      play.classList.remove('balance');
-      carry(null, { ms: 420 }); // tipped off, behind
-      await rest(360);
-    },
-    async seal() {
-      again(body, 'plant'); // it leans on the button
-      await rest(300);
-      play.classList.add('front');
-      carry(54.5 + radius() * 0.1, { ms: 0 }); // and comes up with it on its seal, over its eyes
-      await rest(520);
-      again(art, 'blind'); // it cannot see
-      again(play, 'blind');
-      voice.sing(OOPS);
-      await rest(still ? 500 : 1150);
-      art.classList.remove('blind');
-      play.classList.remove('blind');
-      carry(null, { ms: 420 }); // shaken off: down, in front of it
-      await rest(520);
-      act('hop'); // and it gets back in front
-      await rest(260);
-      play.classList.remove('front');
-      await rest(240);
-    },
-  };
-  // The owner's own (in conversation, 29 November 2026): "What if Vee enters not quite center, spits out the play
-  // button to the center so it's still slightly visible from the side and then gets in front of it". Nothing is
-  // picked up: Vee comes in with the button inside it.
-  const asked = new URLSearchParams(location.search).get('pick');
+  // How the button comes to be there (the owner, in conversation, 29 November 2026, and chosen of five candidates
+  // the same day: "What if Vee enters not quite center, spits out the play button to the center so it's still
+  // slightly visible from the side and then gets in front of it"). Nothing is picked up: Vee comes in with the
+  // button inside it.
   async function spit() {
     const k = art.getBoundingClientRect().width / 64;
     const width = main.getBoundingClientRect().width;
@@ -305,27 +208,6 @@ export function mount(root, life) {
     tell('Vee gets in front of it.');
     await rest(900);
   }
-  const pick = PICKS[asked] ?? PICKS.flap;
-  async function pickUp() {
-    if (asked === 'spit') { await spit(); return; }
-    tell('Vee is standing in front of the play button.');
-    await rest(1300);
-    look(0, 1.6);
-    voice.sing(ASK);
-    await rest(800);
-    main.dataset.beat = 'held';
-    tell('Vee picks the play button up.');
-    await pick();
-    look(0, 1.6);
-    again(play, 'landed'); // back down, with a little squash
-    await rest(380);
-    guard();
-    act('wiggle');
-    voice.sing(NO_NO);
-    tell('Vee puts it back down, and stands in front of it.');
-    await rest(900);
-  }
-
   // --- Stamp, and its dialogue box ---------------------------------------------------------
   const sounding = () => Boolean(audio()) && !isMuted();
   let talk = 0; // (a new line ends the one being typed)
@@ -502,7 +384,7 @@ export function mount(root, life) {
 
   clear();
   (async () => {
-    if (at === 'guard') { play.classList.add('landed'); guard(); } else await pickUp();
+    if (at === 'guard') { play.classList.add('landed'); guard(); } else await spit();
     await stampAsks();
   })().catch(gone);
 }
