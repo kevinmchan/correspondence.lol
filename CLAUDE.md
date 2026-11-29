@@ -17,6 +17,28 @@ are made.
   README, beside the code. Without the Docs tools, say so and ask the owner;
   do not guess what the doc says.
 
+## The cutting room
+
+- The owner's script, and the videos and screenshots made to match it, are in
+  a page apart from the app, "correspondence.lol Cutting Room":
+  https://claude.ai/artifact/MHFHwnk7YjQaw4CbVqg4Ai (asked for by the owner,
+  29 November 2026). It keeps everything in its own database and assets;
+  nothing of it is in this repository or deployed with the app.
+- The script (`script`) is the owner's alone. Read it; never write to it,
+  though the tools would let you, since you act as the owner.
+- To add a cut: upload the file with the Artifact tool (`url` of the page,
+  `file_path`, `asset: true`), then write a row in `media` with ArtifactData:
+  `{ part, kind: "video" | "image", asset, caption, by, at }`, where `part` is
+  the id of the row in `script` it shows, `asset` the id the upload gave, `by`
+  who made it and `at` an ISO time.
+- Videos are small cuts: one beat of the script each, on an iPhone Pro (393 by
+  852), mp4 (h264) or webm, well under the 20 MiB an asset may be. A long take
+  is cut into its beats, each linked to its own part.
+- To comment, on a part or on a cut: a row in `notes`,
+  `{ on: "script/<id>" | "media/<id>", text, from: "agent", name, at }`. The
+  owner's notes are there too (`from: "person"`): read them before making a
+  cut again.
+
 ## Phones
 
 - The interface is designed for an iPhone Pro: 393 by 852 installed to the Home
