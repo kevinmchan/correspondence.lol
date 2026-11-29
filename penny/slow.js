@@ -24,6 +24,7 @@
 
 import { go } from '/shared/nav.js';
 import { A4, A5, C5, D5, E5, G4, G5, createVoice, reach } from './penny.js';
+import { beckon } from './tip.js';
 
 const COLOURS = ['#f08a76', '#f8d95a', '#7cc46a', '#2aa198', '#9ad3f7', '#736dd0', '#f3b3e6'];
 const NOTES = [A5, G5, E5, D5, C5, A4, G4]; // high up the screen, high in pitch
@@ -315,6 +316,9 @@ export function mount(root, life) {
   });
 
   portal.addEventListener('click', () => go('/?walk', { quiet: true }));
+  // Once it is there and the hand has stopped a while, a fingertip of light
+  // taps it, small as it is up in its corner (penny/tip.js).
+  beckon(life, { after: 3500, every: 9000, when: () => !portal.hidden && pen.id === null, act: (tip) => tip.tap(portal) });
 
   // Shown how, if caught waiting: Penny looks out at you, and a fingertip of
   // light crosses the room slowly, leaving what a slow hand leaves. It fades:

@@ -124,7 +124,8 @@ async function main() {
       return [box.x + box.width / 2, box.y + box.height / 2];
     };
     const tap = async (cell) => page.mouse.click(...(await centre(cell)));
-    const idle = () => page.waitForFunction(() => !document.querySelector('#walk-board').classList.contains('busy'), null, { timeout: 30000 });
+    // (busy: the last post of a place is being heard, and the map waits; hearing: any other, and the map is yours meanwhile)
+    const idle = () => page.waitForFunction(() => !document.querySelector('#walk-board').matches('.busy, .hearing'), null, { timeout: 30000 });
     // A double tap, as a person makes one: two quick taps, 80 ms from one to the next. The machine does not always manage
     // it. Each press and each lift is a message to the browser, and when the machine is busy they arrive late: the second
     // tap has come 420 to 580 ms after the first where the last place allows 350, and the walk then rightly takes them for
@@ -145,7 +146,7 @@ async function main() {
         // (the walk answers a tap as it lands, so by now it has answered both)
         const { after, busy, taps } = await page.evaluate((n) => ({
           after: document.querySelectorAll('#walk-board .cell')[n].dataset.state,
-          busy: document.querySelector('#walk-board').classList.contains('busy'),
+          busy: document.querySelector('#walk-board').matches('.busy, .hearing'),
           taps: window.__taps,
         }), cell);
         if (busy || after === 'letter' || after !== before) return; // a post found, or a cross where there was none
@@ -211,7 +212,35 @@ async function main() {
     const reading = () => page.locator('#taste-behind .taste-lab').evaluate((sheet) => [...sheet.querySelectorAll('p, blockquote, figcaption, dd, dt, h2, h3, summary, span, li')]
       .filter((one) => one.getClientRects().length && !one.closest('.sr-only') && [...one.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
       .map((one) => one.textContent.replace(/\s+/g, ' ').trim()));
-    return { pal, feeling, board, centre, tap, twice, open, idle, until, says, portalOpen, through, stored, watch, seen, words, reading };
+    // The fingertip of light that shows how (penny/tip.js): each ring it leaves as a press lifts, written down in the
+    // page from now on, with where it was and whether it was one of two quick presses; and what it leaves passing on
+    // the map (a cross on a square, gone again), by square.
+    const tips = () => page.evaluate(() => {
+      window.__rings = [];
+      window.__passing = [];
+      window.__tips?.disconnect();
+      window.__tips = new MutationObserver((list) => {
+        for (const { addedNodes } of list) {
+          for (const node of addedNodes) {
+            if (node.classList?.contains('penny-tip-ring')) {
+              const [x, y] = node.style.translate.split(' ').map(parseFloat);
+              window.__rings.push({ x, y, twice: node.classList.contains('twice'), at: performance.now() });
+            } else if (node.classList?.contains('passing')) {
+              window.__passing.push(Number(node.closest('.cell').dataset.cell));
+            }
+          }
+        }
+      });
+      window.__tips.observe(document.body, { childList: true, subtree: true });
+    });
+    const rings = async (n = 1, timeout = 20000) => (await page.waitForFunction((want) => window.__rings.length >= want && window.__rings, n, { timeout })).jsonValue();
+    const passing = async (n = 1, timeout = 20000) => (await page.waitForFunction((want) => window.__passing.length >= want && window.__passing, n, { timeout })).jsonValue();
+    // whether a ring was over the middle of what `selector` names
+    const over = (ring, selector) => page.evaluate(([at, sel]) => {
+      const box = document.querySelector(sel).getBoundingClientRect();
+      return Math.abs(at.x - (box.left + box.width / 2)) < 4 && Math.abs(at.y - (box.top + box.height / 2)) < 4;
+    }, [ring, selector]);
+    return { pal, feeling, board, centre, tap, twice, open, idle, until, says, portalOpen, through, stored, watch, seen, words, reading, tips, rings, passing, over };
   };
 
   // The question Penny's Radio asks, and what its reading is held to (README, "The question Penny's Radio asks"): it is
@@ -399,7 +428,7 @@ async function main() {
       await page.waitForURL((url) => url.pathname === '/' && url.search === '', { timeout: 5000 }); // on: home, where it was found (it is out of the story for now)
     }),
 
-    check('scene two: what is drawn fast is gone, what is drawn slowly stays, and then there is a way on', {}, async (page) => {
+    check('scene two: what is drawn fast is gone, what is drawn slowly stays, and then there is a way on, which is shown when left alone', {}, async (page, h) => {
       await page.goto(`${origin}/?slow`);
       await page.waitForSelector('.slow-keep');
       // how much is on the sheet that keeps things
@@ -463,6 +492,10 @@ async function main() {
       for (let i = 0; i < 40; i++) { await page.keyboard.press(i < 20 ? 'ArrowRight' : 'ArrowUp'); await sleep(30); }
       assert.ok(await kept() > before, 'the arrow keys drew nothing');
       await page.waitForSelector('#slow-portal:not([hidden])', { timeout: 20000 });
+      // the way on, small in its corner: left alone a little, a fingertip of light taps it
+      await h.tips();
+      const [onPortal] = await h.rings(1, 10000);
+      assert.ok(await h.over(onPortal, '#slow-portal'), 'on the portal');
       await page.locator('#slow-portal').click({ force: true }); // (it breathes: it is never quite still)
       await page.waitForURL(/\?walk/, { timeout: 5000 });
     }),
@@ -666,6 +699,92 @@ async function main() {
       assert.equal(await h.stored('penny:walked:v1'), true);
       assert.notEqual((await h.pal()).height, 'gone', 'Penny comes through into the game');
       assert.equal((await h.pal()).alone, false, 'and Dot with it');
+    }),
+
+    check('shown how, on the walk: caught waiting, a fingertip of light double-taps the square to open, and opens nothing; one tap at a time and it comes sooner; and once the way on is open, it taps the portal', {}, async (page, h) => {
+      await page.goto(`${origin}/?walk`);
+      await page.waitForSelector('#walk-board .cell');
+      await h.tips();
+      // two quick presses, each leaving a ring, on the one square: a double tap, seen as one gesture
+      const [first, second] = await h.rings(2, 9000);
+      assert.ok(first.twice && second.twice, 'the two presses of a double tap are marked as such');
+      assert.ok(second.at - first.at < 400, `the two presses were ${Math.round(second.at - first.at)} ms apart: two taps, not a double tap`);
+      assert.ok(await h.over(first, '#walk-board .cell') && await h.over(second, '#walk-board .cell'), 'on the square');
+      assert.equal(await h.board(), '.', 'it shows; it opens nothing');
+      // taps one at a time, and nothing opens: shown the two again, sooner than it would have come
+      await h.tap(0);
+      await sleep(900);
+      await h.tap(0);
+      await h.tips();
+      const tapped = Date.now();
+      await h.rings(2, 9000);
+      assert.ok(Date.now() - tapped < 6000, 'shown again, soon');
+      await h.open(0);
+      // the way on: a press on the portal
+      await h.tips();
+      const [onPortal] = await h.rings(1, 12000);
+      assert.ok(!onPortal.twice, 'one press: a tap');
+      assert.ok(await h.over(onPortal, '#walk-portal'), 'on the portal');
+      assert.ok(/\?walk/.test(page.url()), 'and it went through nothing itself');
+    }),
+
+    check('shown how, in the last place: caught waiting, a fingertip of light leaves a passing cross where a cross would help, and next a slide that leaves one on each square; nothing on the map is changed; and once a cross is made by hand, no more', { storage: { 'penny:place:v1': 4 } }, async (page, h) => {
+      await page.goto(`${origin}/?walk`);
+      await page.waitForFunction(() => document.querySelectorAll('#walk-board .cell').length === 16);
+      await h.tips();
+      // first a press, on the square in the right corner whose cross leaves a colour with one square
+      const [pressed] = await h.passing(1, 12000);
+      assert.equal(pressed, 3);
+      const [press] = await h.rings(1, 3000);
+      assert.ok(!press.twice, 'one press: a tap, not two');
+      await sleep(1800);
+      assert.equal(await h.board(), '................', 'the cross was only passing');
+      // then a slide across two squares of a row, a cross on each
+      const slid = await h.passing(3, 15000);
+      assert.deepEqual(slid.slice(1, 3), [0, 1]);
+      await sleep(1800);
+      assert.equal(await h.board(), '................');
+      // a cross by hand: it has been learnt, and there is no more of it
+      await h.tap(3);
+      await h.says('agrees');
+      await h.tips();
+      await sleep(8000);
+      assert.deepEqual(await page.evaluate(() => window.__passing), [], 'shown a cross after one had been made');
+    }),
+
+    check('the walk: a post opened is listened to with the map yours again; the next double tap is taken at once, and Penny leaves off listening for it', { storage: { 'penny:place:v1': 1 } }, async (page, h) => {
+      await page.goto(`${origin}/?walk`);
+      await page.waitForFunction(() => document.querySelectorAll('#walk-board .cell').length === 16);
+      await page.waitForSelector('#walk-board .cell.known');
+      await h.twice(14); // the only square of its colour
+      assert.equal(await page.locator('#walk-board.hearing').count(), 1, 'Penny is listening to what was inside');
+      assert.equal(await page.locator('#walk-board.busy').count(), 0, 'and the map is not held for it');
+      await h.twice(7); // straight away: another post
+      assert.equal((await h.board())[7], 'L', 'the double tap was taken while Penny listened');
+      await h.idle();
+      assert.equal((await h.board()).split('').filter((one) => one === 'L').length, 2);
+      // the last post of a place holds the map until it has been heard
+      await h.twice(1);
+      await h.idle();
+      await h.twice(8);
+      assert.equal(await page.locator('#walk-board.busy').count(), 1, 'the last post is heard out');
+      await h.idle();
+      assert.ok(await h.portalOpen());
+    }),
+
+    check('shown how, in the introduction: caught waiting, a fingertip of light taps Penny; and at the end it taps the open portal', {}, async (page, h) => {
+      await page.goto(`${origin}/?hello`);
+      await page.waitForSelector('#hello-penny:not([hidden])');
+      await h.tips();
+      const [onPenny] = await h.rings(1, 14000);
+      assert.ok(await h.over(onPenny, '#hello-penny'), 'on Penny');
+      assert.equal(await page.locator('.hello.in-street').count(), 0, 'it touched nothing: Penny is where it was');
+      await page.goto(`${origin}/?hello&at=portal`);
+      await page.waitForFunction(() => document.querySelector('#hello-said')?.textContent.includes('jumps in'), null, { timeout: 20000 });
+      await h.tips();
+      const [onPortal] = await h.rings(1, 8000);
+      assert.ok(await h.over(onPortal, '#hello-portal'), 'on the portal');
+      assert.ok(/\?hello/.test(page.url()), 'and it went through nothing itself');
     }),
 
     check('the introduction: Penny hides behind the mailbox and looks out; comes up the street, shy of a touch; fills the glass, wider than the screen, its eyes on a finger; a portal opens behind it, it jumps back and then in; and the portal, which could not be pressed before, leads on; not a word', {}, async (page, h) => {

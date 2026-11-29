@@ -44,7 +44,8 @@ side of it: one eye up close, a breath that fogs the glass, a tap on it, and
 eyes that follow a finger. Then a portal opens behind Penny: it is heard, and
 its light comes round Penny's edges, because Penny is in the way. Penny
 starts, jumps back, and there it is; looks at it, and at you, and jumps in.
-The portal stays open, and you are expected to follow; nothing hurries you. It
+The portal stays open, and you are expected to follow; nothing hurries you.
+Left alone a moment, a fingertip of light taps it ("Shown how", below). It
 leads to scene two (scene one is out of the story for now: below).
 
 **Its tempo** (the owner, 27 November 2026: a little quicker, above all on
@@ -443,9 +444,9 @@ beginning.
 
 Through the portal is the map itself (`/?walk`, `penny/walk.js`): a few
 districts lit, the rest faint all round. The way on is always up the screen,
-and the places already walked stay on the map, flat, below. There is no
-tutorial, nothing is told, and no gesture is shown to be copied: no ring, no
-arrow, no rhythm in a hum. There are five places (`penny/places.js`), and you play them
+and the places already walked stay on the map, flat, below. Nothing is told
+in words; what the hand can do is shown, to whoever is caught waiting
+("Shown how", below). There are five places (`penny/places.js`), and you play them
 while Penny stands beside you. Every one is played by all the rules of the
 game, so nothing on the map ever contradicts it: a post found crosses out its
 colour, its row and column, and the squares that touch it. What changes is the
@@ -507,7 +508,10 @@ When a post is opened, the crosses of the rule the place is there to show come
 first and slowly, lit one after another, so the rule is seen as a shape, and
 Penny's eyes follow it. The other rules' crosses follow quickly.
 Then, every time, this could be the one: Penny can hardly bear it, and holds
-still to listen. If it is somebody else's mail, Penny is glad of the find with
+still to listen. The map is yours again while it does: the next tap is taken
+at once, and Penny leaves off listening for it (user testing, 29 November
+2026: people wanted to tap the next square before the map would let them).
+Only the last post of a place holds the map until it has been heard. If it is somebody else's mail, Penny is glad of the find with
 you; that it was not the one is a breath and a glance up the map, no more.
 Penny's feelings are kept in proportion to what has happened between the two
 of you: a post found is the big thing, a cross is a small one. In the second, third and fourth places the last
@@ -541,6 +545,35 @@ The places can be walked again afterwards, by going through the story again
 from the portal, now quieter.
 Dot is beside Penny from the start then, and is not found a second time: that
 last post is somebody's ordinary mail. Nothing already heard is lost.
+
+### Shown how
+
+From user testing of the solo campaign (29 November 2026): at the end of
+every beat that waited on a hand, people did not know what to do; on the walk
+they could not tell when to tap and when to double tap; and once they had the
+double tap they never found the tap or the slide that makes a cross. So
+whoever is caught waiting is shown what the hand can do next, without words,
+by a fingertip of light that comes to the thing and does it the way a finger
+would (`penny/tip.js`, styled at the end of `penny/pal.css`). It is the same
+fingertip of light scenes one and two already used to show a swipe and a
+slow line. Each press leaves a ring as it lifts, and the two of a double tap
+are quicker and smaller, so a double tap reads as one gesture and a tap as
+another. It presses nothing and cannot be pressed; any touch or key sends it
+away at once, and it comes back only after a while left alone again, three or
+four times at most.
+
+| Where | Left alone, it shows | Sooner when |
+| --- | --- | --- |
+| The introduction, Penny alone at first | a tap on Penny (after 7 s) | |
+| The introduction, the portal left open | a tap on the portal (2.5 s) | |
+| Scene two, once the portal is there | a tap on the portal (3.5 s, with no finger down) | |
+| The walk, the first place | a double tap on its square (2.5 s) | it has been tapped once at a time, twice |
+| The walk, a square Penny has sealed | a double tap on it (5 to 6 s; not once four posts have been opened by hand) | it has just been crossed with one tap |
+| The walk, the last place, until a cross is made by hand | a press that leaves a passing cross on a square a cross would be right for (the right corner, which leaves a colour with one square); the next time, a slide across two squares of a row, a passing cross on each (5 s) | a guess has found nothing |
+| The walk, the way on open | a tap on the portal (2.5 s), as Penny stands under it | |
+
+A passing cross is drawn faint on the square and gone in a second and a half;
+the square itself is never changed (`.passing`, in `penny/walk.css`).
 
 ### Seeing the film again
 
@@ -603,7 +636,8 @@ Whoever is caught waiting is shown, as in scene one: Penny looks out, and a
 fingertip of light crosses the room slowly, leaving what a slow hand leaves.
 That fades; it was only to show. Once a little has been made slowly, a portal
 opens in the corner and leads on to the walk. It opens for slowness and never
-for speed, and it does not hurry anybody through. What was drawn is not kept
+for speed, and it does not hurry anybody through; left alone once it is there,
+a fingertip of light taps it, small as it is in its corner. What was drawn is not kept
 when the scene is left.
 
 ## The home page

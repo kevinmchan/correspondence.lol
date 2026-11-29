@@ -238,3 +238,11 @@
 .game-map { z-index: -1; }
 .game-map[hidden] { display: none; }
 .game-map.map-far { --fade: radial-gradient(circle at var(--lit-x, 50%) var(--lit-y, 40%), #000 0, rgb(0 0 0 / 0.7) calc(var(--pitch, 4rem) * 3), rgb(0 0 0 / 0.22) calc(var(--pitch, 4rem) * 8)); }
+
+/* A cross the fingertip of light leaves as it shows how (walk.js "Shown how"):
+   only passing, faint, and gone again; the square itself is not changed. */
+.walk-board .cell .passing {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  color: color-mix(in srgb, var(--ink) 50%, var(--tile)); opacity: 0; animation: passing 1600ms ease-out both;
+}
+@keyframes passing { 0% { opacity: 0; } 12% { opacity: 0.7; } 55% { opacity: 0.55; } 100% { opacity: 0; } }

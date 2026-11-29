@@ -32,6 +32,7 @@ const PRECACHE = [
   '/penny/tags.css',
   '/penny/pal.js',
   '/penny/pal.css',
+  '/penny/tip.js',
   '/penny/notes.js',
   '/penny/places.js',
   '/penny/mail.js',
