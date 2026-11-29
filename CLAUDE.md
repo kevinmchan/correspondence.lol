@@ -117,6 +117,12 @@ are made.
   separate messages, and with thirty windows open they arrived late; where the
   timing of a hand matters, ask the page what it was given (`twice`,
   `doubleTap` and the rush of scene two in `tests/browser/vee.e2e.cjs`).
+- No checks while a scene is being written (the owner, 29 November 2026:
+  "Don't run the checks during authoring. Keep it more interactive and run
+  the checks only before a candidate release."). While authoring, build, look
+  at it in a browser, put cuts in the cutting room and hand it back quickly;
+  the suites, and new checks for the scene, wait until the owner calls it a
+  candidate for release.
 - Before a pull request, run the checks for what was changed (`ONLY=<regex>`),
   not the whole control: GitHub runs all of it once, side by side, in about
   the time of its longest suite.
