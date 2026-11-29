@@ -1501,8 +1501,30 @@ at most. A harder board can have such an opening too, and the rating lists it
 
 The rating also carries the cost of every move in order, their mean and their
 total, which tell boards of one level apart; a bigger board has more moves and
-so a bigger total at any level. It takes a millisecond or two, and nothing in
-the app shows it yet.
+so a bigger total at any level. It takes a millisecond or two.
+
+**The ladder.** Playing alone, the next board is drawn at a level, and the
+level moves with how the boards go (the owner's rules, 29 November 2026;
+`climb` in `postmarks/difficulty.js`). It begins at level 0.
+
+- Up a level after three boards at it solved clean: no hint asked for, no
+  heart lost. The three need not be in a row.
+- Down a level after any board failed (out of hearts).
+- Down a level after two boards in a row solved with help: a hint asked for,
+  or a heart lost.
+
+A move to another level begins both counts again; there is nothing below
+level 0 or above level 5. A board counts once: begun again, it keeps the help
+it has had, and tried again after it was won or lost it counts for nothing. A
+board left unfinished for a new one counts for nothing either. The ladder is
+kept in the browser (`postmarks:ladder:v1`), like the solo game itself.
+
+A board of a level is found by drawing boards as before (any size from 5 to 9,
+any seed) and rating each until one is of that level (`puzzleOfLevel`), so a
+solo board still comes back from its size and seed. Levels 3 to 5 are rare and
+take some drawing, about seventy boards for a level 5; after 150 it settles
+for the nearest level it has seen. Nothing on a screen shows the level or the
+ladder yet, and boards started in a room are drawn as they always were.
 
 ## Rooms
 

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EMPTY, generatePuzzle } from '../postmarks/game.js';
 import { findHint } from '../postmarks/hint.js';
-import { LEVELS, levelOf, moveCost, rate } from '../postmarks/difficulty.js';
+import { LEVELS, TOP_LEVEL, climb, ladderFrom, ladderStart, levelOf, moveCost, puzzleOfLevel, rate } from '../postmarks/difficulty.js';
+import { rng } from '../postmarks/game.js';
 
 test('a move costs what has to be looked at to see it', () => {
   assert.equal(moveCost({ rule: 'single' }), 1);
@@ -90,4 +91,61 @@ test('a bigger board is more work in all, level for level', () => {
     return sum;
   };
   assert.ok(totals(5) < totals(7) && totals(7) < totals(9));
+});
+
+// --- The ladder ---------------------------------------------------------------------------
+const CLEAN = { won: true, helped: false };
+const HELPED = { won: true, helped: true };
+const FAILED = { won: false, helped: true };
+const after = (ladder, ...boards) => boards.reduce(climb, ladder);
+
+test('the ladder begins at level 0', () => {
+  assert.deepEqual(ladderStart(), { level: 0, clean: 0, helped: 0 });
+  assert.deepEqual(ladderFrom(null), ladderStart());
+  assert.deepEqual(ladderFrom({ level: 9, clean: 0, helped: 0 }), ladderStart());
+  assert.deepEqual(ladderFrom({ level: 2, clean: 1, helped: 1, more: true }), { level: 2, clean: 1, helped: 1 });
+});
+
+test('three clean boards go up a level, and the count begins again', () => {
+  assert.equal(after(ladderStart(), CLEAN, CLEAN).level, 0);
+  assert.deepEqual(after(ladderStart(), CLEAN, CLEAN, CLEAN), { level: 1, clean: 0, helped: 0 });
+  assert.equal(after(ladderStart(), CLEAN, CLEAN, CLEAN, CLEAN, CLEAN).level, 1);
+  assert.equal(after(ladderStart(), CLEAN, CLEAN, CLEAN, CLEAN, CLEAN, CLEAN).level, 2);
+});
+
+test('the three need not be in a row: one helped board between them takes nothing away', () => {
+  assert.deepEqual(after(ladderStart(), CLEAN, HELPED, CLEAN), { level: 0, clean: 2, helped: 0 });
+  assert.equal(after(ladderStart(), CLEAN, HELPED, CLEAN, CLEAN).level, 1);
+});
+
+test('a failed board goes down a level at once', () => {
+  assert.deepEqual(climb({ level: 3, clean: 2, helped: 0 }, FAILED), { level: 2, clean: 0, helped: 0 });
+  // lost without a heart to spare is lost, whatever else is said of it
+  assert.equal(climb({ level: 3, clean: 2, helped: 0 }, { won: false, helped: false }).level, 2);
+});
+
+test('two helped boards in a row go down a level; a clean one between them does not', () => {
+  assert.deepEqual(climb({ level: 2, clean: 1, helped: 0 }, HELPED), { level: 2, clean: 1, helped: 1 });
+  assert.deepEqual(after({ level: 2, clean: 1, helped: 0 }, HELPED, HELPED), { level: 1, clean: 0, helped: 0 });
+  assert.equal(after({ level: 2, clean: 0, helped: 0 }, HELPED, CLEAN, HELPED).level, 2);
+});
+
+test('there is nothing below level 0 and nothing above the top', () => {
+  assert.deepEqual(after(ladderStart(), FAILED), ladderStart());
+  assert.deepEqual(after(ladderStart(), HELPED, HELPED), ladderStart());
+  assert.deepEqual(after({ level: TOP_LEVEL, clean: 2, helped: 0 }, CLEAN), { level: TOP_LEVEL, clean: 0, helped: 0 });
+});
+
+test('a board is drawn at the level asked for, and comes back from its size and seed', () => {
+  for (let level = 0; level <= TOP_LEVEL; level++) {
+    const board = puzzleOfLevel(level, rng(level + 1), 600);
+    assert.equal(board.level, level, `level ${level}`);
+    assert.equal(rate(generatePuzzle(board.size, board.seed)).level, level, `level ${level}, made again`);
+  }
+});
+
+test('out of tries, the nearest level seen is settled for, the easier of two as near', () => {
+  const board = puzzleOfLevel(5, rng(3), 4);
+  assert.ok(board && board.level <= 5);
+  assert.equal(rate(generatePuzzle(board.size, board.seed)).level, board.level);
 });
