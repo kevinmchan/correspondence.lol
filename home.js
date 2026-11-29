@@ -11,7 +11,7 @@ import { load, save } from '/shared/identity.js';
 import { BAR, ENERGY_KEY, held, read as readEnergy, reelFound } from '/shared/energy.js';
 import { WATCHED_KEY as MARCUS_WATCHED, poster as marcusPoster } from '/vee/marcus.js';
 import { earned as meadowOwned, wear, wearing } from '/shared/meadow.js';
-import { ASK, BEGINNING, HELLO, PLEASE, SIGH, THIS_WAY, TRILL, hasStamp, hasWalked, placeReached, playAt } from '/vee/vee.js';
+import { ASK, HELLO, PLEASE, SIGH, THIS_WAY, TRILL, hasStamp, beginAt, hasWalked, placeReached, playAt } from '/vee/vee.js';
 import { claim as callPal } from '/vee/pal.js';
 import { playMail, remembered } from '/vee/mail.js';
 import { showKept } from '/vee/tags.js';
@@ -414,6 +414,7 @@ export function mount(root, life) {
   let asking = null; // what it is doing just now: showing the 'portal', asking for the 'install', being 'glad'; or nothing
   let turn = 0; // which of its wants is being shown: so that one does not start while another is going on
 
+  portal.setAttribute('href', beginAt()); // (where the app is not installed, by way of vee/launch.js)
   portal.classList.toggle('calm', hasWalked());
   // Where Vee stands to show the portal: just clear of it, on its right.
   const beside = () => {
@@ -629,7 +630,7 @@ export function mount(root, life) {
       return;
     }
     if (!hasWalked()) pal.sing(HELLO, 0.9);
-    setTimeout(() => go(BEGINNING, { quiet: true }), 300); // through the portal with it: the story from the beginning
+    setTimeout(() => go(beginAt(), { quiet: true }), 300); // through the portal with it: the story from the beginning
   });
   pal.onTap(() => pal.gesture('hop', 'stamp').hearts(1, 'stamp'), 'stamp');
   // they glance toward wherever the page was last touched

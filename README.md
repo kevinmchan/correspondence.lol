@@ -13,7 +13,7 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
-| `vee/` | Vee: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`vee.js`), Vee at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), where Stamp is found at `/?stamp` (`dot.js`, with the small map Stamp is caught in in `caught.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
+| `vee/` | Vee: before chapter one, where the app is not installed, at `/?launch` (`launch.js`), the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`vee.js`), Vee at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), where Stamp is found at `/?stamp` (`dot.js`, with the small map Stamp is caught in in `caught.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
 | `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
@@ -82,6 +82,30 @@ board of your own, and the story is the portal's. How far
 the story has got is kept on the device (`vee/vee.js`: `reach()`,
 `playAt()`); seeing an earlier scene again does not lose the place. A tap on
 Vee on the home page goes through the portal with it.
+
+**Before chapter one, where the app is not installed** (`/?launch`,
+`vee/launch.js`; the owner's script in the cutting room, "Pre-Launch
+(uninstalled)", 29 November 2026; a first draft). Where the app is not
+installed, the story's beginning (the portal, a tap on Vee, and play the first
+time: `beginAt()` in `vee/vee.js`) comes here first; installed, it goes
+straight to the introduction. Behind everything, "Chapter 1" and "Vee". A
+large Vee stands in front of the play button, which cannot be pressed. Vee
+picks the button up, holds it over its head and looks it over, and puts it
+back down behind itself; from then it can be pressed, and Vee is in the way.
+Only Vee's paper takes a finger, so a press meant for the button lands on Vee.
+Vee can be dragged, or flicked, out of the way: it minds (its mouth turns
+down, it tilts the way it is pulled, its eyes stay on the button), and once
+let go it waits 1.2 seconds and hurries back a step at a time, never sliding.
+While it is away the button leads to the introduction; a second finger may
+hold Vee aside. From the keyboard, and to a screen reader, the button is
+simply there once it is put down. Stamp, small, in the bottom right corner,
+asks for the app to be installed, in words, a few at a time on falling bells
+as in Stamp's chapter, and the question stays beside it; pressing Stamp is the
+yes (`requestInstall` in `app.js`). Where this browser cannot install the
+app, Stamp is not there. Stamp's words ("Install the app?", "Vee would love
+that.", "And you get the whole screen.") are placeholders until the owner
+writes them. The state after the button is put down can be gone to directly
+(`/?launch&at=guard`).
 
 **Starting the story over** (the owner, 26 November 2026). At the foot of the
 profile sheet, once any of the story has been seen: "Start the story over",

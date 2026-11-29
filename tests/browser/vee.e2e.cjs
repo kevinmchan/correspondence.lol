@@ -45,6 +45,13 @@ const ACCOUNT = {
 };
 const { quietSocket } = require('./socket.cjs');
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+// Before chapter one, where the app is not installed, Vee is in the way of the play button (vee/launch.js). From the
+// keyboard the button is simply there once Vee has put it down: that is the way past, for a check about something else.
+const past = async (page) => {
+  await page.waitForSelector('.launch[data-beat="guard"]', { timeout: 15000 });
+  await page.locator('#launch-play').press('Enter');
+  await page.waitForURL(/\?hello/);
+};
 
 async function main() {
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -483,7 +490,8 @@ async function main() {
       assert.deepEqual((await words('.pal')).filter((text) => text !== '♥'), [], 'nothing written in Vee\'s layer');
       // through it: the story, from the beginning
       await page.locator('#portal').click({ force: true });
-      await page.waitForURL(/\?hello/);
+      await page.waitForURL(/\?launch/); // (the app is not installed here: Vee and the play button come first)
+      await past(page);
       await page.waitForSelector('#hello-vee:not([hidden])');
       await sleep(1200);
       assert.equal((await pal()).height, 'gone', 'Vee is in the scene, not standing at the edge');
@@ -505,9 +513,10 @@ async function main() {
       const playGoes = async () => page.locator('#play').getAttribute('href');
       // the first time: the beginning
       await home();
-      assert.equal(await playGoes(), '/?hello');
+      assert.equal(await playGoes(), '/?launch');
       await page.locator('#play').click();
-      await page.waitForURL(/\?hello/);
+      await page.waitForURL(/\?launch/);
+      await past(page);
       await page.waitForSelector('#hello-vee:not([hidden])');
       // still the beginning, if that is as far as it got
       await home();
@@ -521,7 +530,7 @@ async function main() {
       await home();
       assert.equal(await playGoes(), '/?slow', 'play goes on from where the story was left');
       // the portal, though, is always the beginning
-      assert.equal(await page.locator('#portal').getAttribute('href'), '/?hello');
+      assert.equal(await page.locator('#portal').getAttribute('href'), '/?launch');
       // and from scene two, and from the walk: on from there
       await page.goto(`${origin}/?slow`);
       await page.waitForSelector('.slow-keep');
@@ -565,7 +574,8 @@ async function main() {
       assert.equal(await playGoes(), '/postmarks/');
       await page.waitForFunction(() => !document.querySelector('#splash')); // (what the app opens under has cleared)
       await page.locator('#portal').click({ force: true });
-      await page.waitForURL(/\?hello/);
+      await page.waitForURL(/\?launch/);
+      await past(page);
       await page.waitForSelector('#hello-vee:not([hidden])');
     }),
     check('the first quarter, start to finish, by touch', {}, async (page, h) => {
@@ -676,6 +686,150 @@ async function main() {
       assert.equal(await h.stored('vee:walked:v1'), true);
     }),
 
+    check('before chapter one, where the app is not installed: "Chapter 1", "Vee"; a large Vee in the way of the play button, which cannot be pressed; Vee picks it up, and puts it back down, and then it can be; a finger on it lands on Vee; Vee dragged out of the way minds, and the button, clear, leads to the introduction', {}, async (page) => {
+      await page.goto(`${origin}/?launch`);
+      await page.waitForSelector('#launch-vee .p-vee');
+      const boxes = () => page.evaluate(() => {
+        const box = (selector) => { const at = document.querySelector(selector).getBoundingClientRect(); return { left: at.left, right: at.right, top: at.top, bottom: at.bottom, x: at.left + at.width / 2, y: at.top + at.height / 2, width: at.width }; };
+        return { play: box('#launch-play'), paper: box('#launch-vee .p-vee rect') };
+      });
+      const beat = () => page.locator('main.launch').getAttribute('data-beat');
+      const clear = () => page.locator('main.launch').getAttribute('data-clear');
+      const under = (at) => page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('#launch-vee, #launch-play')?.id ?? null, at);
+      assert.equal(await page.locator('.launch-chapter').textContent(), 'Chapter 1');
+      assert.equal(await page.locator('.launch-name').textContent(), 'Vee');
+      assert.equal(await beat(), 'blocked');
+      assert.equal(await page.locator('#launch-play').isDisabled(), true, 'the play button cannot be pressed yet');
+      const first = await boxes();
+      assert.ok(first.paper.width > 0.6 * 390, `a large Vee: ${first.paper.width}`);
+      assert.ok(first.paper.left < first.play.left && first.paper.right > first.play.right && first.paper.top < first.play.top && first.paper.bottom > first.play.bottom, 'Vee covers the button');
+      // picked up: over Vee's head, where it can be seen, and still not to be pressed
+      await page.waitForSelector('main.launch[data-beat="held"]', { timeout: 8000 });
+      await page.waitForFunction(() => document.querySelector('#launch-play').getBoundingClientRect().bottom <= document.querySelector('#launch-vee .p-vee rect').getBoundingClientRect().top + 4, null, { timeout: 5000 });
+      assert.equal(await page.locator('#launch-play').isDisabled(), true, 'not while Vee is holding it');
+      // put back down: now it can be pressed, and Vee is in front of it
+      await page.waitForSelector('main.launch[data-beat="guard"]', { timeout: 10000 });
+      assert.equal(await page.locator('#launch-play').isDisabled(), false, 'pressable once it is put down');
+      await page.waitForFunction(() => Math.abs(document.querySelector('#launch-play').getBoundingClientRect().top + document.querySelector('#launch-play').getBoundingClientRect().height / 2 - innerHeight * 0.6) < 3);
+      const down = await boxes();
+      assert.equal(await clear(), 'no');
+      assert.equal(await under(down.play), 'launch-vee', 'a finger on the button lands on Vee');
+      await page.mouse.click(down.play.x, down.play.y);
+      await sleep(500);
+      assert.ok(/\?launch/.test(page.url()), 'and nothing begins');
+      // dragged out of the way, and held there (the finger is the page's own, so that it stays down while the button is pressed)
+      await page.evaluate(({ x, y, width }) => {
+        const paper = document.querySelector('#launch-vee .p-vee rect');
+        const finger = (type, cx, cy) => paper.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX: cx, clientY: cy }));
+        finger('pointerdown', x, y);
+        finger('pointermove', x - width * 0.5, y + 10);
+        finger('pointermove', x - width, y + 30);
+      }, down.paper);
+      assert.equal(await clear(), 'yes', 'the button is clear of Vee');
+      assert.equal(await page.locator('#launch-vee .p-vee').evaluate((vee) => vee.classList.contains('low')), true, 'Vee minds being moved');
+      assert.equal(await under(down.play), 'launch-play');
+      await page.mouse.click(down.play.x, down.play.y);
+      await page.waitForURL(/\?hello/);
+      await page.waitForSelector('#hello-vee:not([hidden])');
+    }),
+    check('before chapter one: let go of, Vee waits a moment and hurries back a step at a time, and is in the way again; flicked, it carries on the way it was going', {}, async (page) => {
+      await page.goto(`${origin}/?launch&at=guard`);
+      await page.waitForSelector('main.launch[data-beat="guard"]');
+      // (the page is asked what happened, and when: a look from here can come late)
+      const seen = await page.evaluate(() => new Promise((done) => {
+        const main = document.querySelector('main.launch');
+        const art = document.querySelector('#launch-vee');
+        const paper = art.querySelector('.p-vee rect');
+        const at = paper.getBoundingClientRect();
+        const x = at.left + at.width / 2;
+        const y = at.top + at.height / 2;
+        const finger = (type, cx, cy) => paper.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX: cx, clientY: cy }));
+        finger('pointerdown', x, y);
+        finger('pointermove', x - at.width, y + 30);
+        const dragged = art.style.getPropertyValue('--dx');
+        const cleared = main.dataset.clear;
+        const stops = new Set();
+        const let_go = performance.now();
+        let set_off = null;
+        const watch = new MutationObserver(() => {
+          const dx = art.style.getPropertyValue('--dx');
+          if (dx !== dragged && set_off === null) set_off = performance.now() - let_go;
+          stops.add(dx);
+          if (main.dataset.clear === 'no' && parseFloat(dx) === 0) {
+            watch.disconnect();
+            done({ dragged, cleared, set_off, stops: stops.size, took: performance.now() - let_go });
+          }
+        });
+        watch.observe(art, { attributes: true, attributeFilter: ['style'] });
+        watch.observe(main, { attributes: true, attributeFilter: ['data-clear'] });
+        setTimeout(() => finger('pointerup', x - at.width, y + 30), 200); // (held still a moment, then let go: not a flick)
+      }));
+      assert.equal(seen.cleared, 'yes');
+      assert.ok(seen.set_off >= 1200, `it waits before it sets off: ${seen.set_off}`);
+      assert.ok(seen.stops >= 3, `it comes back a step at a time, not in one slide: ${seen.stops} places`);
+      // in the way again (once its last step has landed)
+      await page.waitForFunction(() => { const at = document.querySelector('#launch-play').getBoundingClientRect(); return document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)?.closest('#launch-vee') && parseFloat(getComputedStyle(document.querySelector('#launch-vee')).translate.split(' ')[0]) < 0; }, null, { timeout: 3000 });
+      await page.waitForFunction(() => document.querySelector('#launch-vee .p-vee').classList.contains('low') === false);
+      // a flick: let go of while moving, it goes further than it was taken
+      const flung = await page.evaluate(() => {
+        const art = document.querySelector('#launch-vee');
+        const paper = art.querySelector('.p-vee rect');
+        const at = paper.getBoundingClientRect();
+        const x = at.left + at.width / 2;
+        const y = at.top + at.height / 2;
+        const finger = (type, cx, cy, when) => { const event = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 8, clientX: cx, clientY: cy }); Object.defineProperty(event, 'timeStamp', { value: when }); paper.dispatchEvent(event); };
+        finger('pointerdown', x, y, 1000);
+        finger('pointermove', x + 30, y, 1016);
+        finger('pointermove', x + 70, y, 1032);
+        const taken = parseFloat(art.style.getPropertyValue('--dx'));
+        finger('pointerup', x + 70, y, 1040);
+        return { taken, went: parseFloat(art.style.getPropertyValue('--dx')) };
+      });
+      assert.ok(flung.went > flung.taken + 40, `flicked, it carries on: taken ${flung.taken}, went ${flung.went}`);
+    }),
+    check('before chapter one: Stamp, small, in the bottom right corner, asks for the app to be installed, in words, and pressing Stamp is the yes; where it cannot be installed, Stamp is not there; and installed, the story begins at the introduction', {}, async (page) => {
+      await page.goto(`${origin}/?launch&at=guard`);
+      await page.waitForSelector('main.launch[data-beat="guard"]');
+      await page.evaluate(() => {
+        const offer = new Event('beforeinstallprompt');
+        offer.prompt = () => { window.prompted = true; };
+        offer.userChoice = new Promise(() => {});
+        window.dispatchEvent(offer);
+      });
+      await page.waitForSelector('#launch-stamp:not([hidden])', { timeout: 5000 });
+      const where = await page.evaluate(() => { const at = document.querySelector('#launch-stamp').getBoundingClientRect(); return { right: innerWidth - at.right, bottom: innerHeight - at.bottom, width: at.width, vee: document.querySelector('#launch-vee .p-vee rect').getBoundingClientRect().width }; });
+      assert.ok(where.right < 30 && where.bottom < 30, 'in the bottom right corner');
+      assert.ok(where.width < where.vee / 3, 'small beside Vee');
+      // what Stamp says, as the page showed it
+      const lines = await page.evaluate(() => new Promise((done) => {
+        const sub = document.querySelector('#launch-sub');
+        const heard = [];
+        const read = () => {
+          const words = [...sub.querySelectorAll('span:not(.sr-only)')];
+          const line = words.map((word) => word.textContent).join(' ');
+          if (line && heard.at(-1) !== line) heard.push(line);
+          if (heard.length === 4 && words.every((word) => word.classList.contains('said'))) done(heard);
+        };
+        new MutationObserver(read).observe(sub, { childList: true, subtree: true, attributes: true });
+        read();
+      }));
+      assert.deepEqual(lines, ['Install the app?', 'Vee would love that.', 'And you get the whole screen.', 'Install the app?'], 'the question stays');
+      assert.equal(await page.locator('#launch-stamp').getAttribute('aria-label'), 'Install the app');
+      await page.locator('#launch-stamp').click();
+      await page.waitForFunction(() => window.prompted === true);
+      // where this browser has nothing to install it with (as once it has been installed from it), Stamp is not there
+      await page.evaluate(() => localStorage.setItem('correspondence:install:v2', JSON.stringify({ until: Date.now() + 86400000 })));
+      await page.goto(`${origin}/?launch&at=guard`);
+      await page.waitForSelector('main.launch[data-beat="guard"]');
+      await sleep(1500);
+      assert.equal(await page.locator('#launch-stamp').isHidden(), true);
+      // and installed, there is no pre-launch: the portal and play begin at the introduction
+      await page.evaluate(() => localStorage.removeItem('correspondence:install:v2'));
+      await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
+      await page.goto(`${origin}/`);
+      await page.waitForFunction(() => document.querySelector('#portal')?.getAttribute('href') === '/?hello', null, { timeout: 10000 });
+      assert.equal(await page.evaluate(async () => (await import('/vee/vee.js')).playAt()), '/?hello', 'and play');
+    }),
     check('the introduction: Vee hides behind the mailbox and looks out; comes up the street, shy of a touch; fills the glass, wider than the screen, its eyes on a finger; a portal opens behind it, it jumps back and then in; and the portal, which could not be pressed before, leads on; not a word', {}, async (page, h) => {
       const it = () => page.evaluate(() => {
         const vee = document.querySelector('.h-vee');
@@ -924,7 +1078,7 @@ async function main() {
       await page.waitForSelector('#play:not([hidden])');
       for (const key of STORY) assert.equal(await stored(key), null, `${key} was not forgotten`);
       for (const key of KEPT) assert.notEqual(await stored(key), null, `${key} was lost`);
-      assert.equal(await page.locator('#play').getAttribute('href'), '/?hello', 'play begins the story again');
+      assert.equal(await page.locator('#play').getAttribute('href'), '/?launch', 'play begins the story again');
       assert.equal(await page.locator('#meadow').isDisabled(), true, 'energy begins again: the meadow is to be earned again');
       // with nothing of the story kept, there is nothing to start over
       await page.waitForFunction(() => !document.querySelector('#splash'));
@@ -939,7 +1093,7 @@ async function main() {
       await h.until('calm', 15000);
       await sleep(600);
       await page.locator('.pal-vee .paper').click({ force: true });
-      await page.waitForURL(/\?hello/, { timeout: 5000 });
+      await page.waitForURL(/\?launch/, { timeout: 5000 });
       await sleep(800);
       await page.locator('.vee-back').click();
       await page.waitForURL((url) => url.search === '');
@@ -3133,7 +3287,7 @@ async function main() {
       await page.waitForSelector('.screen-office .office-stage');
       await page.goto(`${origin}/`);
       await page.waitForSelector('#play:not([hidden])');
-      assert.equal(await page.locator('#play').getAttribute('href'), '/?hello', 'seeing it does not move the story on');
+      assert.equal(await page.locator('#play').getAttribute('href'), '/?launch', 'seeing it does not move the story on');
       // somebody left in the office when it was in the story goes on from the scene after it
       await page.evaluate(() => localStorage.setItem('vee:story:v1', JSON.stringify('office')));
       await page.goto(`${origin}/`);

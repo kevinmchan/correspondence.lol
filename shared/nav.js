@@ -1,6 +1,6 @@
 // The app's one page, and the moves between its screens.
 //
-// The screens: the introduction to Vee (/?hello), scene one of the film (/?office) and scene two (/?slow), home (/), opening and joining a room (/?open, /?join), the map walked with Vee (/?walk), where Stamp is found (/?stamp), the night sky (/?sky), Marcus Pell's reel (/reels/marcus/), a room
+// The screens: before chapter one, where the app is not installed (/?launch), the introduction to Vee (/?hello), scene one of the film (/?office) and scene two (/?slow), home (/), opening and joining a room (/?open, /?join), the map walked with Vee (/?walk), where Stamp is found (/?stamp), the night sky (/?sky), Marcus Pell's reel (/reels/marcus/), a room
 // (/room/?id=…), a game (/postmarks/…) the music maker (/jam/) and its radio (/jam/?taste). Each is a template in the page and a module with a
 // mount(root, life) function. Going from one to another swaps what is on the
 // page without loading a new one, so the music keeps playing, and the two
@@ -23,6 +23,7 @@ const asks = (url, word) => isHome(url.pathname) && url.searchParams.has(word);
 const SCREENS = [
   { name: 'open', depth: 1, match: (path, url) => asks(url, 'open'), load: () => import('/rooms.js'), mount: 'mountOpen' },
   { name: 'join', depth: 1, match: (path, url) => asks(url, 'join'), load: () => import('/rooms.js'), mount: 'mountJoin' },
+  { name: 'launch', depth: 1, match: (path, url) => asks(url, 'launch'), load: () => import('/vee/launch.js') },
   { name: 'hello', depth: 1, match: (path, url) => asks(url, 'hello'), load: () => import('/vee/hello.js') },
   { name: 'office', depth: 1, match: (path, url) => asks(url, 'office') || asks(url, 'vee'), load: () => import('/vee/office.js') },
   { name: 'slow', depth: 1, match: (path, url) => asks(url, 'slow'), load: () => import('/vee/slow.js') },

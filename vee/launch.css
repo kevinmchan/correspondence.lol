@@ -1,0 +1,87 @@
+/* Before chapter one, where the app is not installed (/?launch, vee/launch.js):
+   the chapter's name behind everything, the play button, Vee, large, in the way
+   of it, and Stamp, small, in the corner. Soft and warm, as the introduction's
+   street is. */
+.screen-launch main.launch {
+  --ground-top: #fdf4e6; --ground-low: #f6e6cf; --name: #22303c; --quiet: #6b7680; --play-face: #22303c; --play-mark: #f6f1e7;
+  --vee-w: min(78vw, 46vh, 22rem); /* a large Vee: most of the way across a phone, and never more than half its height */
+  --vee-h: calc(var(--vee-w) * 0.8125); /* (its drawing is 64 by 52) */
+  --play: 5.5rem;
+  --at: 60%; /* how far down the screen the play button is, and Vee in front of it */
+  position: relative; padding: 0; overflow: clip;
+  background: radial-gradient(120% 80% at 50% 30%, var(--ground-top), var(--ground-low));
+  touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+@supports (height: 1svh) { .screen-launch main.launch { --vee-w: min(78vw, 46svh, 22rem); } }
+:root[data-theme="dark"] .screen-launch main.launch { --ground-top: #3a332f; --ground-low: #2b2a33; --name: #f1ebdf; --quiet: #96a0a9; --play-face: #f1ebdf; --play-mark: #22303c; }
+html:has(.screen-launch), html:has(.screen-launch) body { overscroll-behavior: none; }
+
+/* The chapter and its name, behind everything. */
+.launch-title { position: absolute; z-index: 1; left: 0; right: 0; top: max(13%, calc(env(safe-area-inset-top) + 3.5rem)); text-align: center; pointer-events: none; }
+.launch-chapter { margin: 0; font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-medium); line-height: var(--leading-tight); letter-spacing: var(--track-widest); text-transform: uppercase; color: var(--quiet); }
+.launch .launch-name { margin: 0.15rem 0 0; font-family: var(--font-letter); font-size: var(--text-display); font-weight: var(--weight-regular); line-height: var(--leading-tight); letter-spacing: var(--track-tight); color: var(--name); }
+
+/* The play button. Vee lifts it over its head and puts it back (.held): it goes
+   up and comes down behind Vee, who is in front of it either way. */
+.launch-play {
+  position: absolute; z-index: 2; left: 50%; top: var(--at); width: var(--play); height: var(--play); padding: 0; border-radius: 50%;
+  translate: -50% -50%; rotate: 0deg;
+  display: grid; place-items: center; background: var(--play-face); color: var(--play-mark);
+  box-shadow: 0 0.35rem 0.9rem rgb(60 45 30 / 0.22);
+  transition: translate 650ms cubic-bezier(0.3, 0, 0.3, 1), rotate 500ms ease-in-out;
+}
+.launch-play:disabled { opacity: 1; cursor: default; }
+.launch-play svg { width: 46%; height: 46%; fill: currentColor; translate: 4% 0; }
+.launch-play.held { translate: -50% calc(-50% - var(--vee-h) * 0.5 - var(--play) * 0.62); }
+.launch-play.turned { rotate: 24deg; }
+.launch-play:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* Vee. Where it has been dragged to is --dx and --dy (the script's); only its
+   paper takes a finger, so what shows round it can be pressed. */
+.launch-vee {
+  --dx: 0px; --dy: 0px; --tilt: 0deg;
+  position: absolute; z-index: 3; left: 50%; top: var(--at); width: var(--vee-w); height: auto; overflow: visible;
+  translate: calc(-50% + var(--dx)) calc(-50% + var(--dy)); rotate: var(--tilt);
+  pointer-events: none;
+}
+.launch .launch-vee .p-vee { translate: none; transition: none; pointer-events: auto; cursor: grab; touch-action: none; }
+.launch .launch-vee.held .p-vee { cursor: grabbing; }
+.launch-vee .o-smudge { pointer-events: none; }
+/* let go of with a flick, it carries on a little; and it comes back a step at a time, by its own effort */
+.launch-vee.thrown { transition: translate 320ms cubic-bezier(0.1, 0.7, 0.3, 1), rotate 260ms ease-out; }
+.launch-vee.stepping { transition: translate 230ms cubic-bezier(0.3, 0, 0.3, 1), rotate 200ms ease-out; }
+
+/* Stamp, small, in the bottom right corner; pressing Stamp is the yes. */
+.launch-stamp {
+  position: absolute; z-index: 4; right: max(0.9rem, env(safe-area-inset-right)); bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+  width: 3.5rem; height: 3.5rem; padding: 0; border-radius: 0.5rem; background: none;
+  transform-origin: 50% 100%;
+}
+.launch-stamp[hidden] { display: none; }
+.launch-stamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.launch-stamp:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* What Stamp says, beside it, a word at a time (as in Stamp's chapter). */
+.launch-sub {
+  position: absolute; z-index: 5; right: calc(max(0.9rem, env(safe-area-inset-right)) + 4rem); bottom: max(1.45rem, calc(env(safe-area-inset-bottom) + 0.95rem));
+  margin: 0; max-width: min(15rem, calc(100% - 6.5rem)); padding: 0.45rem 0.85rem; border-radius: 0.8rem 0.8rem 0.2rem 0.8rem; pointer-events: none;
+  background: rgb(12 12 20 / 0.62); color: #f3ead6;
+  font-family: var(--font-text); font-size: var(--text-small); font-weight: var(--weight-medium); line-height: var(--leading-snug);
+}
+.launch-sub:empty { display: none; }
+.launch-sub span { opacity: 0; transition: opacity 160ms ease; }
+.launch-sub span.said { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .launch-vee .act.dash { animation: launch-dash 230ms cubic-bezier(0.3, 0, 0.3, 1); }
+  .launch-stamp:not([hidden]) { animation: launch-up 420ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+  .launch-stamp.nod { animation: launch-nod 380ms ease-in-out; }
+  .launch-stamp.glad { animation: launch-nod 380ms ease-in-out 3; }
+  .launch-stamp .eyes { transform-box: fill-box; transform-origin: center; animation: blink 6.1s infinite; }
+  .launch-sub:not(:empty) { animation: stamp-sub-in 220ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-play, .launch-vee.thrown, .launch-vee.stepping { transition: none; }
+}
+@keyframes launch-dash { 0%, 100% { transform: none; } 20% { transform: scale(1.05, 0.92); } 55% { transform: translateY(-12%) scale(0.97, 1.04); } 85% { transform: scale(1.03, 0.95); } }
+@keyframes launch-up { from { translate: 0 110%; } to { translate: 0 0; } }
+@keyframes launch-nod { 0%, 100% { rotate: 0deg; } 40% { rotate: -7deg; } 70% { rotate: 4deg; } }

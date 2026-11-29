@@ -15,6 +15,8 @@ const PRECACHE = [
   '/vee/story.css',
   '/vee/hello.js',
   '/vee/hello.css',
+  '/vee/launch.js',
+  '/vee/launch.css',
   '/vee/office.js',
   '/vee/office.css',
   '/vee/slow.js',

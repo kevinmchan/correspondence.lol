@@ -64,6 +64,12 @@ const STORY_KEY = 'vee:story:v1';
 export const STORY = ['hello', 'slow', 'walk', 'stamp'];
 const STORY_AT = { hello: '/?hello', slow: '/?slow', walk: '/?walk', stamp: '/?stamp' };
 export const BEGINNING = STORY_AT.hello;
+// Where the story is begun from. Where the app is not installed, something
+// comes before chapter one: Vee in the way of the play button, and Stamp asking
+// for the app to be installed (vee/launch.js; the owner's script, 29 November
+// 2026: "Pre-Launch (uninstalled)").
+const installed = () => globalThis.matchMedia?.('(display-mode: standalone)').matches === true || globalThis.navigator?.standalone === true;
+export const beginAt = () => (installed() ? BEGINNING : '/?launch');
 // (somebody part of the way along the walk before this was kept is on the walk)
 export const storyReached = () => {
   const kept = load(STORY_KEY) === 'office' ? 'slow' : load(STORY_KEY); // (left in the office when it was in the story: on from the scene after it)
@@ -76,7 +82,7 @@ export function reach(scene) {
 // places are walked, to Stamp (the first adventure after them); and once Stamp is
 // found, a board. (Somebody who found Stamp on the walk, before Stamp had a scene
 // of its own, has walked and found Stamp both: a board.)
-export const playAt = () => (hasWalked() && hasStamp() ? '/postmarks/' : hasWalked() ? STORY_AT.stamp : STORY_AT[storyReached() ?? 'hello']);
+export const playAt = () => (hasWalked() && hasStamp() ? '/postmarks/' : hasWalked() ? STORY_AT.stamp : storyReached() ? STORY_AT[storyReached()] : beginAt());
 
 // Starting the story over (the owner, 26 November 2026; from the profile
 // sheet, shared/profile.js). Everything the story and its walkthroughs keep on

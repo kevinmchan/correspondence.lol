@@ -410,6 +410,21 @@ async function states() {
     { name: 'the walk, the last place, with Stamp', screen: 'walk', at: '/?walk', storage: { 'vee:place:v1': 4, 'vee:stamp:v1': true, 'vee:walked:v1': true }, ready: '#walk-board .cell', whole: ['#walk-board', '.vee-back', '#walk-down'] },
     // The introduction (vee/hello.js): Vee alone at first, going through what it feels, and with one feeling held; behind the mailbox; up against the glass, bigger than the screen; and the
     // portal, once Vee has gone through it, which is then the one thing there is to press.
+    // Before chapter one, where the app is not installed (vee/launch.js). Vee stands in front of the play button on
+    // purpose: Vee is not a thing to press, and a finger meant for the button lands on it.
+    { name: 'before chapter one, Vee in the way of the play button', screen: 'launch', at: '/?launch', ready: '#launch-vee .p-vee', whole: ['.office-door', '.launch-title', '#launch-vee .p-vee rect'] },
+    { name: 'before chapter one, the play button picked up', screen: 'launch', at: '/?launch', ready: '.launch-play.turned', wait: 12000, whole: ['.office-door', '.launch-title', '#launch-play', '#launch-vee .p-vee rect'] },
+    // (Stamp asks only where the app is not installed: on a phone it is installed on, this is Vee and the button alone)
+    { name: 'before chapter one, the button put down, and Stamp asking for the app to be installed', screen: 'launch', at: '/?launch&at=guard', ready: '.launch[data-beat="guard"]',
+      then: async (page) => { if (await page.evaluate(() => window.installState() !== 'installed')) await page.waitForSelector('#launch-sub span.said', { timeout: 8000 }); }, whole: ['.office-door', '.launch-title'] },
+    { name: 'before chapter one, Vee dragged out of the way, the play button clear', screen: 'launch', at: '/?launch&at=guard', ready: '.launch[data-beat="guard"]',
+      then: async (page) => page.evaluate(() => {
+        const paper = document.querySelector('#launch-vee .p-vee rect');
+        const at = paper.getBoundingClientRect();
+        const finger = (type, x, y) => paper.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX: x, clientY: y }));
+        finger('pointerdown', at.left + at.width / 2, at.top + at.height / 2);
+        finger('pointermove', at.left + at.width / 2 - at.width, at.top + at.height / 2 + 40); // (and held there)
+      }), settle: '.launch[data-clear="yes"]', whole: ['.office-door', '#launch-play'] },
     { name: 'the introduction, at first: Vee alone, going through what it feels', screen: 'hello', at: '/?hello', ready: '#hello-vee:not([hidden])', whole: ['.office-door', '#hello-vee'] },
     { name: 'the introduction, at first, one feeling held: excited', screen: 'hello', at: '/?hello&emote=excited', ready: '#hello-vee:not([hidden])', wait: 4000, whole: ['.office-door', '#hello-vee'] },
     // (and early on, for a blink, something breaks through the screen: the glimpse, held to be looked at)
@@ -424,7 +439,15 @@ async function states() {
     // How the story is reached (README): play part way through it goes on with it; the portal goes back to the beginning.
     { name: 'home, part way through the story: play goes on with it', screen: 'home', at: '/', storage: { ...ACCOUNT, 'vee:story:v1': 'slow' }, ready: '#play[href="/?slow"]:not([hidden])' },
     { name: 'the introduction, come to through the portal on the home page', screen: 'hello', at: '/', ready: '#portal',
-      then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#portal').click({ force: true }); }, settle: '#hello-vee:not([hidden])', whole: ['.office-door', '#hello-vee'] },
+      // (where the app is not installed, by way of Vee and the play button, vee/launch.js: the button is pressed from the keyboard once it is put down)
+      then: async (page) => {
+        await page.waitForFunction(() => !document.querySelector('#splash'));
+        const installed = await page.evaluate(() => window.installState() === 'installed');
+        await page.locator('#portal').click({ force: true });
+        if (installed) return;
+        await page.waitForSelector('.launch[data-beat="guard"]', { timeout: 15000 });
+        await page.locator('#launch-play').press('Enter');
+      }, settle: '#hello-vee:not([hidden])', whole: ['.office-door', '#hello-vee'] },
     { name: 'the introduction, behind the mailbox', screen: 'hello', at: '/?hello&at=street', ready: '.hello-far .h-vee', whole: ['.office-door'] },
     { name: 'the introduction, up against the glass', screen: 'hello', at: '/?hello&at=glass', ready: '.h-vee.pressed', whole: ['.office-door'] },
 
