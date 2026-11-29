@@ -1543,8 +1543,13 @@ through `pg_net`, telling it what is short. The function draws for a second or
 so, hands back what it made (`postmarks_boards_put`), and is asked again while
 anything is still short, for no more than sixty goes in a row; an empty stock
 is full again in about sixteen. Like `push`, the function keeps no secrets:
-each request carries a shared secret that the database checks. It is deployed
-with `supabase functions deploy boards --no-verify-jwt`.
+each request carries a shared secret that the database checks, so it is
+deployed, as `push` is, without Supabase's own check of a token (`verify_jwt`
+off). What is deployed is one file, the function bundled with the board code
+it imports: `npx esbuild supabase/functions/boards/index.ts --bundle --minify
+--format=esm --platform=neutral --external:jsr:*`. It has to be bundled and
+deployed again whenever `game.js`, `hint.js` or `difficulty.js` changes what a
+board is or how it is rated.
 
 A page that cannot reach the server, or finds the stock without a board of
 the level, draws for itself as pages did before (`puzzleOfLevel`): until one
