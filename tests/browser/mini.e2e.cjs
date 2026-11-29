@@ -393,6 +393,9 @@ async function states() {
     { name: 'the game, together, energy beside the turn', screen: 'game', at: `/postmarks/?game=${TOGETHER_ID}`, storage: { ...ACCOUNT, 'postmarks:howto:v1': TOGETHER_ID }, server: together, ready: '#energy:not([hidden])' },
     { name: 'the game, how to play', screen: 'game', at: '/postmarks/', ready: 'dialog.howto[open]' },
     { name: 'the walk, the first place', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 0 }, ready: '#walk-board .cell', whole: ['#walk-board', '.penny-back'] },
+    // Shown how (penny/tip.js): caught waiting, a fingertip of light double-taps the square to open; in the last place, it leaves a passing cross where a cross would help.
+    { name: 'the walk, the first place, shown how: a fingertip of light double-taps the square', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 0 }, ready: '.penny-tip.on', whole: ['#walk-board', '.penny-back'] },
+    { name: 'the walk, the last place, shown how: a passing cross', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 4 }, ready: '#walk-board .cell .passing', whole: ['#walk-board', '.penny-back'] },
     { name: 'the walk, the last place, with Dot', screen: 'walk', at: '/?walk', storage: { 'penny:place:v1': 4, 'penny:dot:v1': true, 'penny:walked:v1': true }, ready: '#walk-board .cell', whole: ['#walk-board', '.penny-back', '#walk-down'] },
     // The introduction (penny/hello.js): Penny alone at first, going through what it feels, and with one feeling held; behind the mailbox; up against the glass, bigger than the screen; and the
     // portal, once Penny has gone through it, which is then the one thing there is to press.
@@ -416,6 +419,7 @@ async function states() {
 
     { name: 'the introduction, the portal left open', screen: 'hello', at: '/?hello&at=portal', ready: '#hello-portal:not([hidden]):not(:disabled)', wait: 15000, settle: '.h-penny.gone', whole: ['.office-door', '#hello-portal'] },
     { name: 'the film, scene one', screen: 'office', at: '/?office', ready: '.office-stage', whole: ['.office-door'] },
+    { name: 'the introduction, the portal left open, shown how: a fingertip of light taps it', screen: 'hello', at: '/?hello&at=portal', ready: '#hello-portal:not([hidden]):not(:disabled)', wait: 15000, settle: '.penny-tip.on', whole: ['.office-door', '#hello-portal'] },
     { name: 'the film, scene two', screen: 'slow', at: '/?slow', ready: '.slow-keep', whole: ['.office-door'] },
     { name: 'the music maker, empty', screen: 'jam', at: '/jam/', ready: '.jam-board .pad', small: [PADS] },
     // (a beat that has just arrived by a link: it is on the board, the note under the board says so, and play is lit until it is played)

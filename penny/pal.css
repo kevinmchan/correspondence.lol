@@ -173,3 +173,31 @@ html.has-pal { scroll-padding-bottom: calc(var(--pal-w) * 0.6 + env(safe-area-in
 @media (prefers-reduced-motion: reduce) {
   .pal-stand, .pal-dot { transition: none; }
 }
+
+/* The fingertip of light that shows the hand what to do next (penny/tip.js):
+   a soft disc the size of a fingertip, over everything, pressing nothing. A
+   hairline of shade round it keeps it seen on a light map as on a dark room.
+   Each press leaves a ring as it lifts; the two of a double tap are smaller
+   and quicker, so two of them read as one gesture, and not as two taps. */
+.penny-tip, .penny-tip-ring {
+  position: fixed; z-index: 31; left: 0; top: 0; pointer-events: none;
+  width: 1.6rem; height: 1.6rem; margin: -0.8rem 0 0 -0.8rem; border-radius: 50%;
+}
+.penny-tip {
+  background: rgb(246 241 231 / 0.42); border: 1.5px solid #f6f1e7;
+  box-shadow: 0 0 0 1px rgb(34 48 60 / 0.34), 0 0.1rem 0.4rem rgb(34 48 60 / 0.18), 0 0 0.7rem rgb(246 241 231 / 0.75);
+  opacity: 0; scale: 1;
+  transition-property: translate, opacity, scale; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1), ease, ease-out;
+  transition-duration: 650ms, 450ms, 110ms;
+}
+.penny-tip.on { opacity: 0.92; }
+.penny-tip.down { scale: 0.78; background: rgb(246 241 231 / 0.7); }
+.penny-tip-ring { border: 2px solid #f6f1e7; box-shadow: 0 0 0 1px rgb(34 48 60 / 0.26); opacity: 0; animation: penny-tip-ring 760ms ease-out both; }
+.penny-tip-ring.twice { animation-duration: 520ms; }
+@keyframes penny-tip-ring { from { opacity: 0.85; scale: 0.9; } to { opacity: 0; scale: 2.4; } }
+@media (prefers-reduced-motion: reduce) {
+  .penny-tip { transition-property: opacity; }
+  .penny-tip.down { scale: 1; }
+  .penny-tip-ring { animation-name: penny-tip-ring-still; }
+}
+@keyframes penny-tip-ring-still { from { opacity: 0.85; scale: 1.5; } to { opacity: 0; scale: 1.5; } }

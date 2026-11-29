@@ -75,6 +75,7 @@
 import { audio, isMuted, noise } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
 import { ASK, D5, G5, GASP, HELLO, PLEASE, THIS_WAY, YES, createVoice, reach } from './penny.js';
+import { beckon } from './tip.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 // The horizon, in the scene's units: Penny's eyes are always on it. It stands
@@ -894,6 +895,10 @@ export function mount(root, life) {
     portal.classList.add('called');
     voice.sing(alone > 9 ? PLEASE : THIS_WAY, 0.45);
   }, 1000);
+  // Caught waiting, the hand is shown what to do (penny/tip.js): at first, a
+  // fingertip of light taps Penny; at the end, it taps the open portal.
+  beckon(life, { after: 7000, every: 10000, times: 3, when: () => beat === 'model' && !tap.hidden, act: (tip) => tip.tap(tap) });
+  beckon(life, { after: 2500, every: 8000, when: () => beat === 'waiting', act: (tip) => tip.tap(portal) });
   portal.addEventListener('click', () => {
     if (portal.disabled || beat !== 'waiting') return;
     go('/?slow'); // scene two: scene one is out of the story for now (penny/penny.js)

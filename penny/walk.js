@@ -7,9 +7,13 @@
 // for a sound: every post has a sound inside, and one of them is the one
 // Penny is after (penny/mail.js). The way on is always up the map.
 //
-// Nothing here is told, and no gesture is shown to be copied: no ring, no
-// arrow, no rhythm in a hum. You play, on five places, all by the game's own
-// rules, each there to show one thing, and Penny is beside you while you do.
+// Nothing here is told in words. You play, on five places, all by the game's
+// own rules, each there to show one thing, and Penny is beside you while you
+// do. Whoever is caught waiting is shown what the hand can do next, by a
+// fingertip of light that does it (penny/tip.js, and "Shown how", below): two
+// quick presses on a square that wants opening, one press or a slide that
+// leaves a passing cross where a cross would help, a press on the portal once
+// the way on is open. It does nothing itself, and it goes at a touch.
 // Penny does not know where the posts are. All Penny can give you is how it
 // feels about the square your finger is on, and that comes from its head and
 // its ear and nothing else (penny/places.js):
@@ -34,6 +38,10 @@
 // slid across the map, asks Penny to listen there. (In the first place, which
 // is one square, a tap leaves it ajar for as long as a second would count, and
 // if Penny thinks there is a post in it, Penny holds its breath that long.)
+//
+// A post opened is listened to, and the map is yours again while it is: the
+// next tap is taken at once, and Penny leaves off listening for it. Only the
+// last post of a place holds the map until it has been heard.
 //
 // Penny cannot take a cross off. A cross over a post it has heard, or is sure
 // of, frightens it; one that leaves a colour with nowhere troubles it. In the
@@ -63,6 +71,7 @@ import { audio, isMuted, play as sfx, noise } from '/postmarks/sound.js';
 import { go } from '/shared/nav.js';
 import { PLACES, groupsOf, hear, mailIn, read, ruledOut, vouch } from './places.js';
 import { claim } from './pal.js';
+import { beckon } from './tip.js';
 import { heard, murmur, playMail, remembered, soundSoFar } from './mail.js';
 import {
   ALARM, ASK, FAR, GASP, HELLO, LET_GO, LONGING, MM, NEAR, NO_NO, OOPS, RELIEF, SAG, THIS_WAY, TRILL, WONDER, YES,
@@ -78,6 +87,8 @@ const AT = [[1, 0], [0, 2], [1, 7], [-1, 12], [0, 17]];
 // have made certain; and before a loud post stirs. Seconds, a place each.
 const PATIENCE = [3, 3, 3, 5, 7];
 const STIRS = [6, 9, 14, 20, 0];
+// How long it waits, left alone, before the hand is shown what to do (walk.js "Shown how").
+const SHOW_AFTER = [2.5, 5, 5, 6, 5];
 
 export function mount(root, life) {
   document.title = 'correspondence.lol';
@@ -123,6 +134,20 @@ export function mount(root, life) {
     busy = now;
     board.classList.toggle('busy', now); // (as the game's own board is marked while a move is on its way)
   };
+  // A post being listened to while the map is yours again: which one (a
+  // number of its own, so a performance that was left off knows it), or 0.
+  let hearing = 0;
+  let hearings = 0;
+  const setHearing = (on) => {
+    hearing = on ? ++hearings : 0;
+    board.classList.toggle('hearing', Boolean(on));
+  };
+  // Something done while it listens: it leaves off, and comes back down to you.
+  function leaveOff() {
+    if (!hearing) return;
+    setHearing(false);
+    pal.height('face');
+  }
 
   const tile = (cell) => board.children[cell];
   const sureOnes = () => squares.map((square, cell) => (square.is === 'sure' ? cell : -1)).filter((cell) => cell >= 0);
@@ -215,6 +240,7 @@ export function mount(root, life) {
   }
   trail.addEventListener('click', async () => {
     if (busy) return;
+    leaveOff();
     setBusy(true);
     pal.mood('listening').look(trail);
     const marks = [...trail.querySelectorAll('i:not(.more)')];
@@ -244,6 +270,9 @@ export function mount(root, life) {
     sealing = new Map();
     done = false;
     setBusy(false);
+    setHearing(false);
+    crossedHere = 0;
+    shownHow?.again(SHOW_AFTER[index] * 1000);
     lone = 0;
     asked = { times: 0 };
     sung = new Map();
@@ -332,7 +361,7 @@ export function mount(root, life) {
       sealing.set(cell, life.setTimeout(() => {
         sealing.delete(cell);
         if (done || squares[cell]?.is !== 'sure') return;
-        if (busy) { seals(); return; } // not across a post being opened: straight after
+        if (busy || hearing) { seals(); return; } // not across a post being opened: straight after
         sealed.add(cell);
         flash(tile(cell), 'known');
         if (touching === null) {
@@ -498,6 +527,7 @@ export function mount(root, life) {
       tile(cell)?.classList.remove('ajar');
       ajar = null;
       lone += 1;
+      if (index === 0 && lone >= 2) shownHow.poke(1600); // one tap at a time, and nothing opens: shown the two
       if (!thinksSo || busy || done) return;
       // nothing came: it lets it go, and looks at you
       pal.mood('hopeful').look(null).gesture('sink').glow(0.2, 250);
@@ -578,6 +608,7 @@ export function mount(root, life) {
     console.error(error);
     if (life.over) return;
     setBusy(false);
+    setHearing(false);
     pal.height('face').mood('calm').look(null);
     if (!done) return;
     board.classList.add('won');
@@ -586,6 +617,7 @@ export function mount(root, life) {
   });
   async function opening(cell) {
     if (done || busy || cells[cell] === 'letter') return;
+    leaveOff();
     clearTimeout(listening);
     clearTimeout(judging);
     shut();
@@ -603,6 +635,7 @@ export function mount(root, life) {
       cells[cell] = 'cross';
       paint(cell, 'fx-miss');
       know();
+      if (place.marks && !crossedHere) shownHow.poke(2200); // guessing, where a cross would do: shown one
       if (!frightened().length && !stuck.length) uneasy = false;
       if (mine.is === 'out' && mine.post !== undefined) {
         // it did think not: kindly, it shows you why, the whole shape of it
@@ -633,7 +666,14 @@ export function mount(root, life) {
       return;
     }
 
-    setBusy(true);
+    // The last post of a place holds the map until it has been heard; any
+    // other is listened to with the map yours again (`ours`, below).
+    const last = found.length + 1 === place.posts.length;
+    if (last) setBusy(true);
+    else setHearing(true);
+    const ours = last ? 0 : hearing;
+    const gone = () => life.over || (ours && hearing !== ours); // (something was done meanwhile: it left off)
+    openedByHand += 1;
     cells[cell] = 'letter';
     byHand.delete(cell);
     found.push(cell);
@@ -667,11 +707,12 @@ export function mount(root, life) {
         const fresh = cells[other] === 'empty';
         if (fresh) cells[other] = 'cross';
         paint(other, fresh ? 'fx-cross' : null, at, true);
-        life.setTimeout(() => { if (busy) pal.look(tile(other)); }, at);
+        life.setTimeout(() => { if (!gone() && (busy || hearing)) pal.look(tile(other)); }, at);
         delays.push(at);
         at += 150;
       }
       life.setTimeout(() => {
+        if (gone()) return;
         pal.mood('curious');
         if (!wondered) pal.sing(WONDER, 0.5, { breath: 0 });
         wondered = true;
@@ -697,17 +738,19 @@ export function mount(root, life) {
 
     // And what was inside it. Every time, this could be the one: it can
     // hardly bear it. Then it holds still to listen.
-    await wait(Math.max(900, Math.min(at + 250, 1700)));
     const mail = mailIn(index, found.length - 1, place.posts.length, hasDot()); // (Dot is only there to be found once)
+    await wait(Math.max(900, Math.min(at + 250, 1700)));
+    if (gone()) return;
     if (mail.dot) {
       await findDot(cell);
     } else {
       pal.mood('holding').look(tile(cell));
       await wait(420);
+      if (gone()) return;
       pal.mood('listening');
       say('Penny listens to what was inside');
       await playMail(life, mail, () => ring(cell, mail.friend));
-      if (life.over) return;
+      if (gone()) return;
       if (mail.friend) {
         // That is part of the sound. Penny knows it at once, and it goes
         // through Penny like light; Penny hums it back.
@@ -737,12 +780,14 @@ export function mount(root, life) {
         hum(LET_GO, 0.3, 'not it');
         say('Someone else’s post');
         await wait(420);
+        if (gone()) return;
         pal.mood('glad').look(tile(cell)).gesture(done ? 'jump' : 'hop');
         pal.sing(done ? TRILL : YES, 0.8); // (not waited for: the map is yours again at once)
       }
     }
-    if (life.over) return;
-    setBusy(false);
+    if (gone()) return;
+    if (last) setBusy(false);
+    else setHearing(false);
     if (done) {
       board.classList.add('won');
       portal.hidden = false;
@@ -762,8 +807,10 @@ export function mount(root, life) {
     if (cells[cell] === 'letter' || cells[cell] === to) return false;
     if (cells[cell] === 'cross' && !byHand.has(cell)) return false; // a cross the rules or a guess put there stays
     cells[cell] = to;
-    if (to === 'cross') byHand.add(cell);
-    else byHand.delete(cell);
+    if (to === 'cross') {
+      byHand.add(cell);
+      crossedHere += 1;
+    } else byHand.delete(cell);
     paint(cell, to === 'cross' ? 'fx-cross' : 'fx-clear');
     sfx(to === 'cross' ? 'cross' : 'clear');
     return true;
@@ -895,7 +942,7 @@ export function mount(root, life) {
     }, 900);
   }
   life.setInterval(() => {
-    if (busy || touching !== null || document.visibilityState !== 'visible') return;
+    if (busy || hearing || touching !== null || document.visibilityState !== 'visible') return;
     alone += 1;
     if (done) {
       // the way on is open, above: it stands under it and looks from it to you
@@ -960,6 +1007,85 @@ export function mount(root, life) {
     }
   }, 1000);
 
+  // --- Shown how ---------------------------------------------------------------------------
+  // Whoever is caught waiting is shown what the hand can do next, by a
+  // fingertip of light that does it on the map (penny/tip.js), and Penny
+  // looks where it goes. It does it the way a finger would, and changes
+  // nothing: a cross it leaves is only passing.
+  //
+  //   A square to open (the first place's one square; later, a square Penny
+  //   has sealed): two quick presses on it, so a double tap is seen as one
+  //   gesture and not two taps.
+  //   The last place, where a cross is what helps: a press that leaves a
+  //   cross, on a square that the cross would be right for; the next time,
+  //   a slide that leaves a cross on each square it crosses.
+  //   The way on, once it is open: a press on the portal.
+  //
+  // It comes after the time Penny would wait before looking for itself, and
+  // sooner where the hand has just shown it does not know: taps one at a
+  // time on the first square, one tap on a sealed square, a guess where a
+  // cross would have done. Once a few posts have been opened by hand it no
+  // longer shows the double tap, unless asked so by that one tap.
+  let openedByHand = 0; // posts opened, on this walk
+  let crossedHere = 0; // crosses made by a finger, in this place
+  let pressed = false; // the cross shown last was a press: next time, a slide
+  function passing(cell) {
+    const button = tile(cell);
+    if (!button || cells[cell] !== 'empty') return;
+    const mark = document.createElement('i');
+    mark.className = 'passing';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '×';
+    button.append(mark);
+    life.setTimeout(() => mark.remove(), 1600);
+  }
+  // What there is to show now, if anything.
+  let asked2 = false; // one tap where two were wanted: show the two, however many were opened
+  function howNow() {
+    if (done) return null;
+    const sure = sureOnes().filter((cell) => cells[cell] !== 'letter');
+    if (index === 0) return cells[0] === 'letter' ? null : { open: 0 };
+    if (sure.length && (openedByHand < 4 || asked2)) return { open: sure[0] };
+    if (!place.marks || crossedHere || sure.length) return null;
+    // a cross it could see the reason for, best one that leaves something certain
+    const could = squares.map((square, cell) => (square.is === 'room' && cells[cell] === 'empty' ? cell : -1)).filter((cell) => cell >= 0);
+    if (!could.length) return null;
+    const settles = (cell) => read(place, found, [...misses, ...good, cell]).some((square) => square.is === 'sure');
+    const best = could.find(settles) ?? could[0];
+    const n = place.n;
+    const pair = could.find((cell) => cell % n < n - 1 && could.includes(cell + 1));
+    if (!pressed || pair === undefined) return { cross: best };
+    return { slide: [pair, pair + 1] };
+  }
+  const shownHow = beckon(life, {
+    after: 2500,
+    every: 9000,
+    times: 3,
+    when: () => !busy && !hearing && touching === null && !main.classList.contains('through') && howNow() !== null,
+    act: async (tip) => {
+      const how = howNow();
+      if (!how) return false;
+      if (how.open !== undefined) {
+        asked2 = false;
+        pal.look(tile(how.open));
+        return tip.tap(tile(how.open), 2, () => flash(tile(how.open), 'fx-knock'));
+      }
+      if (how.cross !== undefined) {
+        pressed = true;
+        pal.look(tile(how.cross));
+        return tip.tap(tile(how.cross), 1, () => passing(how.cross));
+      }
+      pressed = false;
+      pal.look(tile(how.slide[0]));
+      return tip.slide(how.slide.map(tile), (button) => {
+        passing(Number(button.dataset.cell));
+        pal.look(button);
+      });
+    },
+  });
+  // And the way on, open: a press on the portal, as Penny stands under it.
+  beckon(life, { after: 2500, every: 8000, when: () => done && !busy && !portal.hidden && touching === null && !main.classList.contains('through'), act: (tip) => tip.tap(portal) });
+
   // --- Touches ------------------------------------------------------------------------------
   const cellAt = (x, y) => {
     const button = document.elementFromPoint(x, y)?.closest?.('.cell');
@@ -977,6 +1103,7 @@ export function mount(root, life) {
 
   function tapped(cell, at) {
     if (done || busy) return;
+    leaveOff();
     touched();
     stirs = Math.min(stirs, 2);
     const again = cell === lastTap.cell && (ajar === cell || at - lastTap.at < twice());
@@ -1035,7 +1162,7 @@ export function mount(root, life) {
     const cell = cellAt(event.clientX, event.clientY);
     if (touching === null) {
       // a pointer with nothing pressed: resting on a square a moment asks about it, silently
-      if (event.pointerType !== 'mouse' || cell === hovering) return;
+      if (event.pointerType !== 'mouse' || cell === hovering || hearing) return;
       hovering = cell;
       clearTimeout(listening);
       if (cell === null) return;
@@ -1080,6 +1207,10 @@ export function mount(root, life) {
     const to = cells[cell] === 'cross' ? 'empty' : 'cross';
     if (mark(cell, to)) {
       if (to === 'cross' && (positive.has(cell) || squares[cell].is === 'sure')) pal.mood('holding').look(tile(cell)); // over a post it knows of: it cannot breathe
+      if (to === 'cross' && squares[cell].is === 'sure') {
+        asked2 = true; // one tap where two were wanted: shown the two
+        shownHow.poke(2000);
+      }
       judge([cell], to);
     } else if (squares[cell].is === 'out') {
       no(squares[cell], true);
@@ -1127,7 +1258,7 @@ export function mount(root, life) {
   // A tap on Penny itself. If the rules have made something certain, its
   // eyes go to it. Otherwise it tries to hear for itself, and cannot.
   pal.onTap(() => {
-    if (busy) return;
+    if (busy || hearing) return;
     pal.gesture('hop');
     if (done) {
       alone = 1;
