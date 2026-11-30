@@ -1,0 +1,87 @@
+/* Passing notes (penny/pass.js): a round table seen from above, six round it,
+   and a folded note in every pair of hands. Soft: the table is a warm pool of
+   lamplight on the page's own paper, and nothing moves but a note passed and
+   a face lit by its own. */
+.screen-pass main.pass {
+  position: relative; padding: 0; overflow: clip;
+  background: radial-gradient(90% 60% at 50% 42%, color-mix(in srgb, #f8d95a 10%, var(--paper)) 0%, var(--paper) 70%);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.pass .penny-back { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); z-index: 3; }
+
+/* The ring the six sit on: between the way back at the top and Penny at the foot. */
+.pass .pass-ring {
+  position: absolute;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.75rem);
+  bottom: calc(var(--pal-w) * 0.5 + env(safe-area-inset-bottom, 0px) + 0.5rem);
+  left: max(0.75rem, env(safe-area-inset-left)); right: max(0.75rem, env(safe-area-inset-right));
+  --seat: 4.5rem;
+  container-type: size;
+}
+.pass .pass-table {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(58cqw, 50cqh); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, #c9925e 30%, var(--paper)), color-mix(in srgb, #c9925e 18%, var(--paper)));
+  box-shadow: 0 0.6rem 2rem color-mix(in srgb, var(--ink) 12%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* A seat: at its angle round an ellipse a little inside the ring. */
+.pass .pass-seat {
+  position: absolute; width: var(--seat); height: var(--seat); margin: calc(var(--seat) / -2) 0 0 calc(var(--seat) / -2);
+  left: calc(50% + cos(var(--a)) * (50% - var(--seat) / 2));
+  top: calc(50% + sin(var(--a)) * (50% - var(--seat) / 2));
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer;
+}
+.pass .pass-seat.you { cursor: default; }
+/* your place at the foot of the table: a soft round of the page's red, where your note is held */
+.pass .pass-seat.you::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: color-mix(in srgb, #c8442e 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #c8442e 16%, transparent); }
+.pass .pass-seat:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pass .pass-face { width: 100%; height: 100%; overflow: visible; }
+.pass .pass-face .body { fill: color-mix(in srgb, var(--colour) 78%, var(--paper)); }
+.pass .pass-face .halo { fill: var(--colour); opacity: 0; transition: opacity 1.2s ease; }
+.pass .pass-face .waiting { fill: #22303c; transform-box: view-box; translate: 0 1px; }
+.pass .pass-face .glad { fill: none; stroke: #22303c; stroke-width: 1.6; stroke-linecap: round; opacity: 0; }
+.pass .pass-face .cheek { fill: #f3a08f; stroke: none; opacity: 0.7; }
+.pass .pass-seat.open .halo { opacity: 0.3; }
+.pass .pass-seat.open .waiting { opacity: 0; }
+.pass .pass-seat.open .glad { opacity: 1; }
+
+/* The note, held in front: folded, sealed in the colour of whom it is for (a heart, if it is yours). */
+.pass .pass-note {
+  position: absolute; left: 50%; top: 72%; width: 2.4rem; translate: -50% -50%;
+  pointer-events: none; filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--ink) 18%, transparent));
+}
+.pass .you .pass-note { top: 50%; width: 3.1rem; }
+.pass .pass-paper { display: block; width: 100%; height: auto; overflow: visible; }
+.pass .pass-paper rect { fill: #fbf7ee; stroke: #22303c; stroke-opacity: 0.35; stroke-width: 1; }
+.pass .pass-paper path { fill: none; stroke: #22303c; stroke-opacity: 0.35; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.pass .pass-paper .seal { fill: var(--seal); stroke: none; }
+.pass .pass-paper .heart { fill: #fbf7ee; stroke: none; opacity: 0; }
+.pass .pass-note.mine .seal { fill: #c8442e; }
+.pass .pass-note.mine .folded .heart { opacity: 1; }
+.pass .pass-paper .unfolded { display: none; }
+.pass .pass-paper .unfolded .heart { fill: #c8442e; opacity: 1; }
+.pass .open .pass-paper .folded { display: none; }
+.pass .open .pass-paper .unfolded { display: inline; }
+
+/* Lit by its own note: a slow glow out and back. */
+.pass .pass-seat.lit .pass-face { animation: pass-lit 1.4s ease-in-out; }
+@keyframes pass-lit { 40% { scale: 1.08; filter: drop-shadow(0 0 0.6rem var(--colour)); } }
+.pass .pass-seat.nod .pass-face { animation: pass-nod 700ms ease-in-out; }
+@keyframes pass-nod { 35% { translate: 0 3px; } 70% { translate: 0 -1px; } }
+.pass .you.open .pass-note { animation: pass-home 1.6s ease-in-out; }
+@keyframes pass-home { 40% { scale: 1.15; filter: drop-shadow(0 0 0.8rem #f8d95a); } }
+
+/* Once everything is opened: the way to deal again, in the middle of the table. */
+.pass .pass-again {
+  position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -50%;
+  width: 3rem; height: 3rem; border-radius: 50%; padding: 0; border: 0; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--paper) 55%, transparent); color: var(--ink); cursor: pointer;
+  animation: pass-come 900ms ease both;
+}
+.pass .pass-again svg { width: 1.3rem; height: 1.3rem; }
+@keyframes pass-come { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pass .pass-seat .pass-face, .pass .you .pass-note, .pass .pass-again { animation: none !important; }
+}

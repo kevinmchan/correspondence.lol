@@ -3144,6 +3144,60 @@ async function main() {
       assert.equal(await page.locator('#play').getAttribute('href'), '/?slow');
     }),
 
+    // Passing notes (penny/pass.js): from the lobby, a note passed for a note, your own given away, and every note opened.
+    ...[{ how: 'by touch', options: {} }, { how: 'with less motion asked for, by keyboard', options: { reducedMotion: 'reduce' } }].map(({ how, options }) =>
+      check(`passing notes, ${how}: nothing moves until a note is passed for a note; yours comes back, has to be given away, and opens last`, { storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' }, ...options }, async (page, h) => {
+        await page.goto(`${origin}/`);
+        await page.locator('#menu-pass').click();
+        await page.waitForSelector('.pass .pass-seat');
+        assert.equal(await page.title(), 'Passing notes · correspondence.lol');
+        const mine = () => page.locator('.pass-seat.you .pass-note').getAttribute('data-to').then(Number);
+        const opened = () => page.locator('.pass-seat.open').count();
+        const idle = () => page.waitForFunction(() => !document.querySelector('.pass').classList.contains('passing'));
+        const give = async (seat) => {
+          const it = page.locator(`.pass-seat[data-seat="${seat}"]`);
+          if (options.reducedMotion) { await it.focus(); await page.keyboard.press('Enter'); } else await it.click();
+          await idle();
+        };
+        assert.equal(await opened(), 0, 'nobody starts with their own');
+        assert.equal((await h.pal()).height !== 'gone', true, 'Penny is at the edge');
+        // a note for someone, given to someone else: they take it, and you have theirs; nothing is opened. (Given to the
+        // one whose note the first one holds, who is in the same round as you: a note given into the other round would
+        // join the two, and yours would then come back only at the end.)
+        const first = await mine();
+        const other = Number(await page.locator(`.pass-seat[data-seat="${first}"] .pass-note`).getAttribute('data-to'));
+        assert.notEqual(other, 0, 'you, and two or three others, in your round');
+        const theirs = Number(await page.locator(`.pass-seat[data-seat="${other}"] .pass-note`).getAttribute('data-to'));
+        await give(other);
+        assert.equal(await mine(), theirs, 'theirs came back for yours');
+        assert.equal(Number(await page.locator(`.pass-seat[data-seat="${other}"] .pass-note`).getAttribute('data-to')), first);
+        // each note to whom it is for, until your own comes back while others still wait
+        let gaveOwn = false;
+        for (let passes = 0; !(await page.locator('.pass.done').count()); passes++) {
+          assert.ok(passes < 12, 'it ends');
+          const to = await mine();
+          if (to === 0) {
+            assert.ok(await opened() < 5, 'your own came back with others still waiting');
+            gaveOwn = true;
+            await give(await page.locator('.pass-seat:not(.you):not(.open)').first().getAttribute('data-seat'));
+          } else {
+            await give(to);
+            assert.ok(await page.locator(`.pass-seat[data-seat="${to}"].open`).count(), 'a note given to whom it is for is opened');
+          }
+        }
+        assert.ok(gaveOwn, 'your own note had to be given away');
+        await page.waitForSelector('.pass-seat.you.open');
+        assert.equal(await opened(), 6, 'every note opened, yours too');
+        assert.match(await page.locator('#pass-said').textContent(), /Yours too/);
+        // an opened note is kept
+        await give(1);
+        assert.equal(await mine(), 0);
+        // and the table can be dealt again
+        await page.locator('#pass-again').click();
+        assert.equal(await opened(), 0);
+        assert.equal(await page.locator('#pass-again').isHidden(), true);
+      })),
+
     check('the night: the picture, far dimmer, comes to life a light at a time; nothing is added to it, and Penny is not in it', {}, async (page, h) => {
       await page.goto(`${origin}/?sky`);
       await page.waitForSelector('.sky-view');

@@ -13,7 +13,7 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
-| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
+| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), passing notes at `/?pass` (`pass.js`, with its rules in `passing.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
 | `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `hint.js` the reasoning, `difficulty.js` the rating of a board, `boards.js` the boards loaded from the server, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
@@ -639,6 +639,29 @@ opens in the corner and leads on to the walk. It opens for slowness and never
 for speed, and it does not hurry anybody through; left alone once it is there,
 a fingertip of light taps it, small as it is in its corner. What was drawn is not kept
 when the scene is left.
+
+### Passing notes
+
+A mini game of passing notes (`/?pass`, `penny/pass.js`, its rules in
+`penny/passing.js`), on the lobby's menu. A round table seen from above, and
+six round it: you at the foot, five others. Everyone holds a folded note,
+sealed in the colour of whom it is for, and nobody holds their own. Nobody's
+hands are free, so a note is only passed for a note: a tap on someone sends
+yours to them as theirs comes to you. A note that reaches whom it is for is
+opened and kept, and whoever opens it lights up and hums a note of its own.
+
+The notes are dealt in two rounds that do not meet. Following your round
+brings your own note back to you (sealed with a heart) while others still
+wait, and the only way on is to give it away. It comes home at the end: the
+table hums its five notes back, one by one, and yours opens. A wrong pass is
+never a loss: it only changes who is in which round.
+
+Nothing is timed or counted. Penny watches from the edge: glad at each note
+opened, unsure when yours goes, thrilled when it comes back. Whoever is
+caught waiting is shown a tap on whom their note is for, by the fingertip of
+light ("Shown how"). With reduced motion the notes change hands without
+flying. `?seed=n` deals the same table every time, for the checks. Where it
+sits in the story, if anywhere, is not decided.
 
 ## The home page
 

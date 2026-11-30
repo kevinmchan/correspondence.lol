@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="/penny/hello.css">
   <link rel="stylesheet" href="/penny/office.css">
   <link rel="stylesheet" href="/penny/slow.css">
+  <link rel="stylesheet" href="/penny/pass.css">
   <link rel="stylesheet" href="/room/room.css">
   <link rel="stylesheet" href="/penny/sky.css">
   <link rel="stylesheet" href="/penny/tags.css">
@@ -60,7 +61,7 @@
     // loads nothing, so it never plays then.) An address that opens a room, a
     // game or one of the other screens skips it, and so does anyone who has
     // asked their device for less motion.
-    if ((location.pathname !== '/' && location.pathname !== '/index.html') || /[?&](open|join|penny|hello|walk|office|slow|sky)\b/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ((location.pathname !== '/' && location.pathname !== '/index.html') || /[?&](open|join|penny|hello|walk|office|slow|sky|pass)\b/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('no-splash');
     }
   </script>
@@ -191,6 +192,10 @@
           <a href="/reels/marcus/" id="menu-reels" class="menu-button" style="--tile: #c9b8f0">
             <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 9.2v5.6l4.5-2.8z"/></svg></span>
             <span class="words"><strong>Reels</strong></span>
+          </a>
+          <a href="/?pass" id="menu-pass" class="menu-button" style="--tile: #f8d95a">
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12.5" rx="2"/><path d="M3.8 7 12 13l8.2-6"/></svg></span>
+            <span class="words"><strong>Passing notes</strong></span>
           </a>
         </nav>
         </div>
@@ -950,6 +955,19 @@
       <canvas class="slow-pass" aria-hidden="true"></canvas>
       <i class="slow-tip" aria-hidden="true"></i>
       <button type="button" id="slow-portal" class="portal" aria-label="On, to the map" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#envelope"/></svg></button>
+    </main>
+  </template>
+
+  <template id="screen-pass">
+    <!-- Passing notes: a note given is a note got. No words: see penny/pass.js. -->
+    <main class="pass">
+      <a href="/" class="penny-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
+      <p class="sr-only">Five others sit round a table with you, each holding a folded note for someone else. Tap someone to pass them your note, and they pass you theirs. A note that reaches whom it is for is opened.</p>
+      <div class="pass-ring">
+        <div class="pass-table" aria-hidden="true"></div>
+        <button type="button" id="pass-again" class="pass-again" aria-label="Pass notes again" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4"/></svg></button>
+      </div>
+      <p id="pass-said" class="sr-only" role="status"></p>
     </main>
   </template>
 

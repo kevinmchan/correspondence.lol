@@ -245,6 +245,7 @@ async function states() {
     { name: 'home, the feed with nothing waiting but Marcus Pell\'s reel', screen: 'home', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'feed', ...HALF_A_BAR }, server: rooms([]), ready: '.feed-reel' },
     { name: 'home, the feed once Marcus Pell\'s reel has been watched: all clear', screen: 'home', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'feed', ...HALF_A_BAR, 'reel:marcus:watched:v1': true }, server: rooms([]), ready: '#feed-empty:not([hidden])' },
     { name: 'home, the lobby, with Reels on the menu where Museum was', screen: 'home', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' }, server: rooms([]), ready: '#menu-reels' },
+    { name: 'home, the lobby, with passing notes on the menu, its foot scrolled to', screen: 'home', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' }, server: rooms([]), ready: '#menu-pass', then: (page) => page.locator('#menu-pass').scrollIntoViewIfNeeded() },
     // (with room above and below the play button, the first thing waiting on you is still on the first screen, unscrolled)
     { name: 'home, play with room round it, and the first thing waiting', screen: 'home', at: '/', storage: ACCOUNT, server: rooms(GAMES), ready: '.feed-item',
       then: async (page) => {
@@ -512,6 +513,30 @@ async function states() {
       then: (page) => page.locator('#taste-behind-open').click(), settle: 'dialog#taste-behind[open] #lab-carried-row:not([hidden])', whole: ['#taste-behind-close'] },
     // The night, which is on no menu: it is a tag, hidden in the app (penny/tags.js). All of it is one picture, and the only thing to press is the way back.
     { name: 'the night', screen: 'sky', at: '/?sky', ready: '.sky-view', settle: '.sky[data-alive]', whole: ['.penny-back'] },
+    // Passing notes: the table as it is dealt, the six round it all on the screen and clear of Penny; then with your own
+    // note back while others wait; then every note opened, and the way to deal again in the middle of the table.
+    ...(() => {
+      const SEATED = ['.penny-back', ...[0, 1, 2, 3, 4, 5].map((seat) => `.pass-seat[data-seat="${seat}"]`)];
+      const idle = (page) => page.waitForFunction(() => !document.querySelector('.pass').classList.contains('passing'));
+      const mine = (page) => page.locator('.pass-seat.you .pass-note').getAttribute('data-to');
+      // each note to whom it is for, until yours is back (and, `all`, on to the end)
+      const round = async (page, all) => {
+        for (let i = 0; i < 12 && !(await page.locator('.pass.done').count()); i++) {
+          let to = await mine(page);
+          if (to === '0') {
+            if (!all) return;
+            to = await page.locator('.pass-seat:not(.you):not(.open)').first().getAttribute('data-seat');
+          }
+          await page.locator(`.pass-seat[data-seat="${to}"]`).click();
+          await idle(page);
+        }
+      };
+      return [
+        { name: 'passing notes, as the table is dealt', screen: 'pass', at: '/?pass&seed=5', ready: '.pass-seat', whole: SEATED },
+        { name: 'passing notes, your own note back while others wait', screen: 'pass', at: '/?pass&seed=5', ready: '.pass-seat', then: (page) => round(page, false), settle: '.pass-seat.you .pass-note.mine', whole: SEATED },
+        { name: 'passing notes, every note opened', screen: 'pass', at: '/?pass&seed=5', ready: '.pass-seat', then: (page) => round(page, true), settle: '#pass-again:not([hidden])', wait: 6000, whole: [...SEATED, '#pass-again'] },
+      ];
+    })(),
     { name: 'Marcus Pell\'s reel, before its first line', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', whole: ['.penny-back', '#reel-play', '#reel-more'] },
     { name: 'Marcus Pell\'s reel, opened from a link to it, as its preview in a message leads to it', screen: 'reel', at: '/reels/marcus/', ready: '#reel-play', whole: ['#reel-play'],
       then: async (page) => {
