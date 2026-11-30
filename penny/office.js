@@ -8,8 +8,8 @@
 // map, a long way off, and Penny knows it is meant for it. It answers, and
 // waits, as it always has. And then, for the first time, it turns away from
 // the map and looks at whoever is watching. One square of the map lights. That
-// square is the way on: for now, home, where the scene is found (it is out of
-// the story until it is ready: penny/penny.js); in the story, scene two.
+// square is the way on, to scene two (penny/slow.js). Both are out of the
+// story until they are ready (penny/penny.js), and found from the stamp.
 //
 // The scene is a handful of screens, and each of them is a loop: it plays,
 // and plays again, for as long as it is left up. No two turns of a loop are
@@ -444,7 +444,7 @@ export function mount(root, life) {
   const LEFT = Symbol('left');
   let at = 0;
   let run = 0;
-  const leave = () => go('/', { quiet: true }); // home: out of the story for now, it leads back to where it was found (penny/penny.js)
+  const leave = () => go('/?slow', { quiet: true }); // on to scene two, which is out of the story with it for now (penny/penny.js)
   async function show(index) {
     run += 1;
     const mine = run;

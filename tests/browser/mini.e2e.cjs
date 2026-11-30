@@ -404,14 +404,14 @@ async function states() {
     // (and early on, for a blink, something breaks through the screen: the glimpse, held to be looked at)
     { name: 'the introduction, at first, the glimpse', screen: 'hello', at: '/?hello&glimpse=hold', ready: '.hello.glimpse', whole: ['.office-door', '#hello-penny'] },
     // The profile sheet, part way through the story: the way to start it over at its foot; and the question asked before.
-    { name: 'the profile, with the story begun: start it over', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'slow' }, ready: '#me-edit',
+    { name: 'the profile, with the story begun: start it over', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'walk' }, ready: '#me-edit',
       small: [['^input$', 'a switch is drawn 46 by 27, but it sits in a label that is the whole row of its setting, and a touch anywhere on the row turns it', 27],
         ['^button "([^\\x00-\\x7F]+|Coral|Marigold|Leaf|Teal|Sky|Indigo|Orchid|Clay)"$', 'the faces and the colours to choose from, eight to a row across the sheet: 33 each on a mini (the sheet had no test screen before this one; making them 44 is a change of the sheet\'s own, not this one\'s)', 33]],
       then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#me-edit').click(); await page.waitForSelector('dialog.profile[open]'); await page.evaluate(() => { const d = document.querySelector('dialog.profile'); d.scrollTop = d.scrollHeight; }); }, settle: '#story-again' },
-    { name: 'the profile, starting the story over: asked first', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'slow' }, ready: '#me-edit',
+    { name: 'the profile, starting the story over: asked first', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'walk' }, ready: '#me-edit',
       then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#me-edit').click(); await page.locator('#story-again').click(); }, settle: 'dialog.ask[open]' },
     // How the story is reached (README): play part way through it goes on with it; the portal goes back to the beginning.
-    { name: 'home, part way through the story: play goes on with it', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'slow' }, ready: '#play[href="/?slow"]:not([hidden])' },
+    { name: 'home, part way through the story: play goes on with it', screen: 'home', at: '/', storage: { ...ACCOUNT, 'penny:story:v1': 'walk' }, ready: '#play[href="/?walk"]:not([hidden])' },
     { name: 'the introduction, come to through the portal on the home page', screen: 'hello', at: '/', ready: '#portal',
       then: async (page) => { await page.waitForFunction(() => !document.querySelector('#splash')); await page.locator('#portal').click({ force: true }); }, settle: '#hello-penny:not([hidden])', whole: ['.office-door', '#hello-penny'] },
     { name: 'the introduction, behind the mailbox', screen: 'hello', at: '/?hello&at=street', ready: '.hello-far .h-penny', whole: ['.office-door'] },
@@ -421,6 +421,21 @@ async function states() {
     { name: 'the film, scene one', screen: 'office', at: '/?office', ready: '.office-stage', whole: ['.office-door'] },
     { name: 'the introduction, the portal left open, shown how: a fingertip of light taps it', screen: 'hello', at: '/?hello&at=portal', ready: '#hello-portal:not([hidden]):not(:disabled)', wait: 15000, settle: '.penny-tip.on', whole: ['.office-door', '#hello-portal'] },
     { name: 'the film, scene two', screen: 'slow', at: '/?slow', ready: '.slow-keep', whole: ['.office-door'] },
+    // (out of the story for now, with scene one, and found from the stamp: once a little has been drawn slowly, its portal opens, and leads home)
+    { name: 'the film, scene two, drawn in: its portal home open', screen: 'slow', at: '/?slow', ready: '.slow-keep',
+      then: async (page) => {
+        const { width, height } = page.viewportSize();
+        await page.mouse.move(width * 0.3, height * 0.7);
+        await page.mouse.down();
+        // (round and round, slowly, until it is enough: how much that is depends on the size of the phone)
+        for (let i = 0; i < 1200; i++) {
+          if (i % 40 === 0 && await page.locator('#slow-portal:not([hidden])').count()) break;
+          const r = 30 + (i % 240) * 0.3;
+          await page.mouse.move(width * 0.4 + Math.cos(i / 20) * r, height * 0.55 + Math.sin(i / 20) * r);
+          await new Promise((done) => setTimeout(done, 12));
+        }
+        await page.mouse.up();
+      }, wait: 20000, settle: '#slow-portal:not([hidden])', whole: ['.office-door', '#slow-portal'] },
     { name: 'the music maker, empty', screen: 'jam', at: '/jam/', ready: '.jam-board .pad', small: [PADS] },
     // (a beat that has just arrived by a link: it is on the board, the note under the board says so, and play is lit until it is played)
     { name: 'the music maker, a shared beat just arrived', screen: 'jam', at: `/jam/?b=${beats[0].code}`, ready: '.jam-board .pad.on', settle: '#jam-play.lit', small: [PADS] },

@@ -55,17 +55,20 @@ export const setDot = () => save(DOT_KEY, true);
 // beginning; play goes on from here (home.js), and once the first places have
 // been walked, play is a board of your own.
 const STORY_KEY = 'penny:story:v1';
-// Scene one, the Dead Letter Office (/?office), is out of it for now: it is not
-// ready, and is reached from the stamp in the home page's corner (the owner, 27
+// The film's two scenes, the Dead Letter Office (/?office) and what slow hands
+// make (/?slow), are out of it for now: they are not ready, and are reached,
+// one after the other, from the stamp in the home page's corner (the owner, 27
 // November 2026: "remove office from the story flow. I don't think it's ready.
-// Make it accessible from somewhere else"). The introduction's portal leads
-// straight to scene two, and anybody left in the office goes on from there.
-export const STORY = ['hello', 'slow', 'walk'];
-const STORY_AT = { hello: '/?hello', slow: '/?slow', walk: '/?walk' };
+// Make it accessible from somewhere else"; and, 30 November 2026, scene two
+// with it). The introduction's portal leads straight to the walk, and anybody
+// left in either scene goes on from there.
+export const STORY = ['hello', 'walk'];
+const STORY_AT = { hello: '/?hello', walk: '/?walk' };
+const OUT = ['office', 'slow']; // (scenes once in the story, and out of it for now)
 export const BEGINNING = STORY_AT.hello;
 // (somebody part of the way along the walk before this was kept is on the walk)
 export const storyReached = () => {
-  const kept = load(STORY_KEY) === 'office' ? 'slow' : load(STORY_KEY); // (left in the office when it was in the story: on from the scene after it)
+  const kept = OUT.includes(load(STORY_KEY)) ? 'walk' : load(STORY_KEY); // (left in a scene when it was in the story: on from the scene after them)
   return STORY.includes(kept) ? kept : placeReached() > 0 ? 'walk' : null;
 };
 export function reach(scene) {
