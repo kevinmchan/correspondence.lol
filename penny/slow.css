@@ -11,8 +11,9 @@ html:has(.screen-slow), html:has(.screen-slow) body { overscroll-behavior: none;
 .slow canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .slow .slow-keep { mix-blend-mode: screen; }
 .slow .office-stage .p-penny { translate: 46px 262px; }
-/* the way on, once a little has been made: up in the corner, and in no hurry */
-.slow .portal { position: absolute; z-index: 2; top: max(0.75rem, env(safe-area-inset-top)); right: max(0.75rem, env(safe-area-inset-right)); width: 2.75rem; }
+/* the way home (out of the story for now; in it, the way on), once a little has been made: up in the corner, and in no hurry */
+/* (a little in from the notch and the edge: as it breathes it grows by a pixel or so, and must not touch either) */
+.slow .portal { position: absolute; z-index: 2; top: calc(max(0.75rem, env(safe-area-inset-top)) + 0.25rem); right: calc(max(0.75rem, env(safe-area-inset-right)) + 0.25rem); width: 2.75rem; }
 /* the fingertip of light that shows how */
 .slow .slow-tip {
   position: absolute; left: -0.6rem; top: -0.6rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; pointer-events: none;

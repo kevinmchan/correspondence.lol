@@ -425,7 +425,7 @@ async function main() {
       assert.equal((await turned(3, 0, 2000)).lit, false); // (lit 3.4 s into this turn: not to be asked after)
       assert.equal((await turned(3, 1)).lit, true, 'the square lit');
       await swipe(600, 300);
-      await page.waitForURL((url) => url.pathname === '/' && url.search === '', { timeout: 5000 }); // on: home, where it was found (it is out of the story for now)
+      await page.waitForURL(/\?slow/, { timeout: 5000 }); // on: scene two (the two are out of the story together for now)
     }),
 
     check('scene two: what is drawn fast is gone, what is drawn slowly stays, and then there is a way on, which is shown when left alone', {}, async (page, h) => {
@@ -497,7 +497,7 @@ async function main() {
       const [onPortal] = await h.rings(1, 10000);
       assert.ok(await h.over(onPortal, '#slow-portal'), 'on the portal');
       await page.locator('#slow-portal').click({ force: true }); // (it breathes: it is never quite still)
-      await page.waitForURL(/\?walk/, { timeout: 5000 });
+      await page.waitForURL((url) => url.pathname === '/' && url.search === '', { timeout: 5000 }); // home: out of the story for now
     }),
 
     check('home, first visit: Penny alone, not a word, and the way through the portal', {}, async (page, { pal, words }) => {
@@ -545,32 +545,25 @@ async function main() {
       // still the beginning, if that is as far as it got
       await home();
       assert.equal(await playGoes(), '/?hello');
-      // through the introduction's portal to scene two (scene one is out of the story for now), and left there: play goes on from scene two
+      // through the introduction's portal to the walk (the film's two scenes are out of the story for now), and left there: play goes on from the walk
       await page.goto(`${origin}/?hello&at=portal`);
       await page.waitForSelector('#hello-portal:not([hidden]):not(:disabled)', { timeout: 15000 });
       await page.locator('#hello-portal').click({ force: true });
-      await page.waitForURL(/\?slow/);
-      await page.waitForSelector('.slow-keep');
-      await home();
-      assert.equal(await playGoes(), '/?slow', 'play goes on from where the story was left');
-      // the portal, though, is always the beginning
-      assert.equal(await page.locator('#portal').getAttribute('href'), '/?hello');
-      // and from scene two, and from the walk: on from there
-      await page.goto(`${origin}/?slow`);
-      await page.waitForSelector('.slow-keep');
-      await home();
-      assert.equal(await playGoes(), '/?slow');
-      await page.locator('#play').click();
-      await page.waitForURL(/\?slow/);
-      await page.goto(`${origin}/?walk`);
+      await page.waitForURL(/\?walk/);
       await page.waitForSelector('#walk-board .cell');
       await home();
-      assert.equal(await playGoes(), '/?walk');
-      // a scene seen again from the beginning does not take play back with it
-      await page.goto(`${origin}/?office`);
-      await page.waitForSelector('.office-stage');
-      await home();
-      assert.equal(await playGoes(), '/?walk', 'seeing an earlier scene again does not lose the place');
+      assert.equal(await playGoes(), '/?walk', 'play goes on from where the story was left');
+      // the portal, though, is always the beginning
+      assert.equal(await page.locator('#portal').getAttribute('href'), '/?hello');
+      await page.locator('#play').click();
+      await page.waitForURL(/\?walk/);
+      // an earlier screen seen again does not take play back with it, nor do the scenes out of the story
+      for (const [at, ready] of [['/?hello', '#hello-penny:not([hidden])'], ['/?office', '.office-stage'], ['/?slow', '.slow-keep']]) {
+        await page.goto(`${origin}${at}`);
+        await page.waitForSelector(ready);
+        await home();
+        assert.equal(await playGoes(), '/?walk', `seeing ${at} again lost the place`);
+      }
       // left part of the way along the walk: the walk again, at the place that had been reached
       await store({ 'penny:place:v1': 2 });
       await home();
@@ -858,7 +851,7 @@ async function main() {
       assert.equal(await page.locator('#hello-portal').isDisabled(), false);
       assert.deepEqual(await h.words('main.hello'), []);
       await page.locator('#hello-portal').click({ force: true }); // (it breathes: it is never quite still)
-      await page.waitForURL(/\?slow/); // (scene two: scene one is out of the story for now)
+      await page.waitForURL(/\?walk/); // (the walk: the film's two scenes are out of the story for now)
     }),
 
     check('the introduction, at first: Penny alone, going through one feeling after another, its face, its eyes and its paper with each, until it is touched; one feeling can be held; and by keyboard, Penny can be pressed', {}, async (page) => {
@@ -965,7 +958,7 @@ async function main() {
       for (let n = 0; n < 4 && await page.evaluate(() => document.activeElement.id) !== 'hello-portal'; n++) await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'hello-portal', 'the portal can be reached by keyboard');
       await page.keyboard.press('Enter');
-      await page.waitForURL(/\?slow/); // (scene two: scene one is out of the story for now)
+      await page.waitForURL(/\?walk/); // (the walk: the film's two scenes are out of the story for now)
     }),
 
     check('back, pressed while the next screen is still on its way, goes back: the screen that is up is the one the address names', {}, async (page) => {
@@ -3127,7 +3120,7 @@ async function main() {
       assert.deepEqual(await at(), first, 'he does not walk');
     }),
 
-    check('scene one is out of the story for now: it is found from the stamp in the home page\'s corner, it is not where play goes on from, and it leads back home', { storage: ACCOUNT }, async (page) => {
+    check('the film\'s two scenes are out of the story for now: found from the stamp in the home page\'s corner, one after the other, they are not where play goes on from, and they lead back home', { storage: ACCOUNT }, async (page) => {
       await page.goto(`${origin}/`);
       await page.waitForSelector('#play:not([hidden])');
       assert.equal(await page.locator('#building').getAttribute('href'), '/?office');
@@ -3137,11 +3130,18 @@ async function main() {
       await page.goto(`${origin}/`);
       await page.waitForSelector('#play:not([hidden])');
       assert.equal(await page.locator('#play').getAttribute('href'), '/?hello', 'seeing it does not move the story on');
-      // somebody left in the office when it was in the story goes on from the scene after it
-      await page.evaluate(() => localStorage.setItem('penny:story:v1', JSON.stringify('office')));
+      await page.goto(`${origin}/?slow`);
+      await page.waitForSelector('.slow-keep');
       await page.goto(`${origin}/`);
       await page.waitForSelector('#play:not([hidden])');
-      assert.equal(await page.locator('#play').getAttribute('href'), '/?slow');
+      assert.equal(await page.locator('#play').getAttribute('href'), '/?hello', 'nor does seeing scene two');
+      // somebody left in either scene when it was in the story goes on from the scene after them
+      for (const scene of ['office', 'slow']) {
+        await page.evaluate((kept) => localStorage.setItem('penny:story:v1', JSON.stringify(kept)), scene);
+        await page.goto(`${origin}/`);
+        await page.waitForSelector('#play:not([hidden])');
+        assert.equal(await page.locator('#play').getAttribute('href'), '/?walk', `left in ${scene}`);
+      }
     }),
 
     check('the night: the picture, far dimmer, comes to life a light at a time; nothing is added to it, and Penny is not in it', {}, async (page, h) => {

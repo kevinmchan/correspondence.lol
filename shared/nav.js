@@ -1,6 +1,6 @@
 // The app's one page, and the moves between its screens.
 //
-// The screens: the introduction to Penny (/?hello), scene one of the film (/?office) and scene two (/?slow), home (/), opening and joining a room (/?open, /?join), the map walked with Penny (/?walk), the night sky (/?sky), Marcus Pell's reel (/reels/marcus/), a room
+// The screens: the introduction to Penny (/?hello), scene one of the film (/?office) and scene two (/?slow), out of the story for now, home (/), opening and joining a room (/?open, /?join), the map walked with Penny (/?walk), the night sky (/?sky), Marcus Pell's reel (/reels/marcus/), a room
 // (/room/?id=…), a game (/postmarks/…) the music maker (/jam/) and its radio (/jam/?taste). Each is a template in the page and a module with a
 // mount(root, life) function. Going from one to another swaps what is on the
 // page without loading a new one, so the music keeps playing, and the two

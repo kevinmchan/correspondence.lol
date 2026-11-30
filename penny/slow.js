@@ -16,14 +16,16 @@
 // The clock on the wall goes at the speed of your hand. Penny watches the
 // finger: it winces at a rush, and warms to anything slow, humming a note for
 // it now and then. Nothing is counted and nothing is asked for. Once a little
-// has been made, a portal opens, which leads on to the map (penny/walk.js);
-// it does not hurry anybody through it.
+// has been made, a portal opens; it does not hurry anybody through it. In the
+// story it led on to the map (penny/walk.js); out of the story for now, with
+// scene one, and found from the stamp in the home page's corner, it leads
+// back home (penny/penny.js).
 //
 // Whoever is caught waiting is shown, as in scene one: a fingertip of light
 // crosses the room, slowly, and what it leaves behind is what there is to make.
 
 import { go } from '/shared/nav.js';
-import { A4, A5, C5, D5, E5, G4, G5, createVoice, reach } from './penny.js';
+import { A4, A5, C5, D5, E5, G4, G5, createVoice } from './penny.js';
 import { beckon } from './tip.js';
 
 const COLOURS = ['#f08a76', '#f8d95a', '#7cc46a', '#2aa198', '#9ad3f7', '#736dd0', '#f3b3e6'];
@@ -33,7 +35,6 @@ const ENOUGH = 700; // how much has to have been made, slowly, before the way on
 
 export function mount(root, life) {
   document.title = 'correspondence.lol';
-  reach('slow'); // (where play goes on from: penny/penny.js)
   const main = root.querySelector('.slow');
   const stage = root.querySelector('.office-stage');
   const portal = root.querySelector('#slow-portal');
@@ -315,7 +316,7 @@ export function mount(root, life) {
     keyLift = life.setTimeout(lift, 2600); // left alone a while, a flower has had time to open
   });
 
-  portal.addEventListener('click', () => go('/?walk', { quiet: true }));
+  portal.addEventListener('click', () => go('/', { quiet: true })); // home: out of the story for now (penny/penny.js)
   // Once it is there and the hand has stopped a while, a fingertip of light
   // taps it, small as it is up in its corner (penny/tip.js).
   beckon(life, { after: 3500, every: 9000, when: () => !portal.hidden && pen.id === null, act: (tip) => tip.tap(portal) });

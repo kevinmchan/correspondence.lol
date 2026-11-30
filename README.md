@@ -46,7 +46,7 @@ its light comes round Penny's edges, because Penny is in the way. Penny
 starts, jumps back, and there it is; looks at it, and at you, and jumps in.
 The portal stays open, and you are expected to follow; nothing hurries you.
 Left alone a moment, a fingertip of light taps it ("Shown how", below). It
-leads to scene two (scene one is out of the story for now: below).
+leads to the walk (the film's two scenes are out of the story for now: below).
 
 **Its tempo** (the owner, 27 November 2026: a little quicker, above all on
 the way up the street; `PACE` in `penny/hello.js`). Every pause in the scene
@@ -73,11 +73,11 @@ looked at (`/?hello&glimpse=hold`).
 
 **How the story is reached** (the owner, 26 November 2026). Two ways, and they
 differ on purpose. The portal on the home page always goes back to the
-beginning: the introduction, then scene two of the film, then the first places, in order.
+beginning: the introduction, then the first places, in order.
 Play goes on from where you are: the first time, that is the beginning too;
-after that, the furthest scene reached (the introduction, scene two or the
-walk, at the place it had got to; somebody left in scene one when it was in
-the story goes on from scene two). Once the first places have been
+after that, the furthest scene reached (the introduction or the walk, at the
+place it had got to; somebody left in scene one or scene two when they were in
+the story goes on from the walk). Once the first places have been
 walked, play is a board of your own, and the story is the portal's. How far
 the story has got is kept on the device (`penny/penny.js`: `reach()`,
 `playAt()`); seeing an earlier scene again does not lose the place. A tap on
@@ -123,14 +123,17 @@ Its face has four kinds of eyes (open, happy arches, closed, heavy-lidded) and
 five mouths (a smile, a grin, an o, a wobble and a frown); sad, it also sits
 lower and wider, and its seal all but goes out.
 
-The app is meant to become a film that is played. Its first scene, the Dead
-Letter Office (`/?office`, `penny/office.js`), is still being worked out, and
-is **out of the story for now** (the owner, 27 November 2026: "remove office
-from the story flow. I don't think it's ready. Make it accessible from
-somewhere else"): the introduction's portal leads straight to scene two, play
-never goes on from scene one, and it is found from the stamp in the top left
-corner of the home page, the sleepy cone that says "under construction",
-which is now a link to it. Its lit square, at its end, leads back home.
+The app is meant to become a film that is played. Its two scenes, the Dead
+Letter Office (`/?office`, `penny/office.js`) and what slow hands make
+(`/?slow`, `penny/slow.js`), are still being worked out, and are **out of the
+story for now** (the owner, 27 November 2026: "remove office from the story
+flow. I don't think it's ready. Make it accessible from somewhere else"; and,
+30 November 2026, scene two with it): the introduction's portal leads
+straight to the walk, play never goes on from either scene, and they are
+found from the stamp in the top left corner of the home page, the sleepy cone
+that says "under construction", which is a link to them. Scene one's lit
+square, at its end, leads on to scene two, and scene two's portal leads back
+home.
 The app opens on the home page, never in the film: the film is reached through
 the introduction, by the portal or by play, and a door in its corner leads
 back.
@@ -583,7 +586,7 @@ from its beginning, the introduction (`/?hello`), and the film follows it.
 The story is gone through by swiping up. The scene is a handful of screens,
 and none of them moves on by itself: a swipe up turns to the next at once (the
 up arrow and a wheel do the same), and a swipe up from the last, once one
-square of the map is lit, goes on to scene two.
+square of the map is lit, goes on to scene two (both out of the story for now: above).
 
 Each screen is a loop. It plays, and plays again, for as long as it is left
 up, and no two turns of it are quite alike: the small differences are the
@@ -635,7 +638,8 @@ walk (with shift, at a rush).
 Whoever is caught waiting is shown, as in scene one: Penny looks out, and a
 fingertip of light crosses the room slowly, leaving what a slow hand leaves.
 That fades; it was only to show. Once a little has been made slowly, a portal
-opens in the corner and leads on to the walk. It opens for slowness and never
+opens in the corner; in the story it led on to the walk, and out of it for
+now it leads back home. It opens for slowness and never
 for speed, and it does not hurry anybody through; left alone once it is there,
 a fingertip of light taps it, small as it is in its corner. What was drawn is not kept
 when the scene is left.
