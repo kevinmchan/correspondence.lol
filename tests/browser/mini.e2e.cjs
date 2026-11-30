@@ -234,6 +234,11 @@ async function states() {
   return [
     { name: 'home, somebody new', screen: 'home', at: '/', ready: '#welcome-new' },
     { name: 'home, the lobby', screen: 'home', at: '/', storage: { ...ACCOUNT, 'home:tab:v1': 'lobby' }, ready: '#menu' },
+    // Still being built, said as the app is opened: a card in the middle of the screen, once its glitch has passed; light and dark.
+    { name: 'home, as the app is opened: still being built', screen: 'home', at: '/', notice: true, storage: ACCOUNT, ready: 'dialog#notice[open]',
+      then: () => sleep(1100), settle: 'dialog#notice[open]' },
+    { name: 'home, as the app is opened: still being built, in the dark', screen: 'home', at: '/', notice: true, storage: { ...ACCOUNT, 'correspondence:theme:v1': 'dark' }, ready: 'dialog#notice[open]',
+      then: () => sleep(1100), settle: 'dialog#notice[open]' },
     // Still being built: a stamp in the top left corner with a sleepy cone on it, opposite the face, and clear of it and of the title.
     { name: 'home, under construction, the cone in its corner, in the dark', screen: 'home', at: '/', storage: { ...ACCOUNT, 'correspondence:theme:v1': 'dark' }, ready: '#menu, .feed-item, #feed-empty',
       then: coneClear },
@@ -582,7 +587,7 @@ async function states() {
 
 // One state on one phone: what is wrong with it, as a list of sentences. Empty is right.
 async function look(browser, origin, phoneName, state) {
-  const { context, page, phone, errors } = await open(browser, phoneName, { storage: state.storage ?? {}, server: state.server });
+  const { context, page, phone, errors } = await open(browser, phoneName, { storage: state.storage ?? {}, server: state.server, notice: state.notice });
   const wrong = [];
   try {
     if (state.init) await page.addInitScript(state.init); // (what the phone has that this browser has not)

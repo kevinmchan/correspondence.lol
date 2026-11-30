@@ -73,6 +73,38 @@
     (npm run shell), so every address opens directly.
   -->
   <div id="splash" aria-hidden="true"><canvas></canvas></div>
+  <!-- Still being built: said each time the app is opened, and through the app's glitch (notice.js). -->
+  <dialog id="notice" class="notice" aria-labelledby="notice-title" aria-describedby="notice-lines">
+    <form method="dialog" class="notice-card">
+      <svg class="notice-cone" viewBox="22 12 76 96" aria-hidden="true">
+        <g class="cone">
+          <path class="cone-body" d="M38 98 L54 30 Q60 21 66 30 L82 98 Z"/>
+          <path class="cone-stripes" d="M46.5 74 H73.5 M43 88 H77"/>
+          <path class="cone-eyes" d="M51 56 q3 2.8 6 0 M63 56 q3 2.8 6 0"/>
+          <path class="cone-cheeks" d="M50 63 h0.01 M70 63 h0.01"/>
+          <rect class="cone-foot" x="30" y="97" width="60" height="7" rx="3.5"/>
+        </g>
+      </svg>
+      <h2 id="notice-title">Under heavy construction</h2>
+      <div id="notice-lines">
+        <p>Beware of confusing screens, stories and play.</p>
+        <p>Thank you for playing, and for every idea, note and kind word you share :)</p>
+      </div>
+      <button type="submit" class="go" autofocus>Okay</button>
+      <div class="notice-static" aria-hidden="true"></div>
+    </form>
+    <svg class="notice-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="notice-tear" x="-5%" y="0" width="110%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence class="tear-noise" type="fractalNoise" baseFrequency="0 0.05" numOctaves="1" seed="3" result="noise"/>
+        <feComponentTransfer in="noise" result="bands"><feFuncR type="discrete" tableValues="0.5 0.5 0.15 0.5 0.85 0.5 0.5 0.3"/><feFuncG type="linear" slope="0" intercept="0.5"/></feComponentTransfer>
+        <feDisplacementMap class="tear-shift" in="SourceGraphic" in2="bands" scale="24" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+        <feColorMatrix in="torn" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+        <feOffset class="tear-split" in="red" dx="4" result="red-off"/>
+        <feColorMatrix in="torn" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="rest"/>
+        <feComposite in="red-off" in2="rest" operator="arithmetic" k2="1" k3="1"/>
+      </filter>
+    </svg>
+  </dialog>
   <div id="screens"></div>
 
   <template id="screen-home">
@@ -1035,6 +1067,7 @@
   <script src="/version.js"></script>
   <script src="/app.js"></script>
   <script src="/splash.js"></script>
+  <script src="/notice.js"></script>
   <script type="module" src="/shared/nav.js"></script>
 </body>
 </html>

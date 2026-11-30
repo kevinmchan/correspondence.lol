@@ -135,6 +135,24 @@ The app opens on the home page, never in the film: the film is reached through
 the introduction, by the portal or by play, and a door in its corner leads
 back.
 
+**The notice** (the owner, 30 November 2026: "Every time you open up the app,
+there is a pop up that warns this app is under heavy construction … Say thanks
+for contributing to the project by playing and sharing ideas, feedback,
+encouragement or other note … make it have the brand's glitch effect";
+`notice.js`, `#notice` in `index.html`, `.notice` in `styles.css`). Each time
+the app is opened on the home page, once the splash has drawn back, a card
+with the sleepy cone on it says "Under heavy construction", a line warning of
+confusing screens, stories and play, and a line of thanks, with one button,
+Okay (a press on the dim around it, or Escape, lets it go too). It arrives
+through the app's glitch, the introduction's glimpse in small (its own filter,
+`#notice-tear`, and bands of static): two pushes, the second harder, then
+still; it only darkens, and with less motion asked for each push is one still
+frame. "Opened" is once a launch: it is kept in `sessionStorage`, so a new tab
+or the app started again from the Home Screen says it, and a reload does not.
+A link into a room or a scene goes straight there without it. The browser
+suites start each page as if it had been said already; a check that is about
+it asks for it (`notice: true`).
+
 ## Phones
 
 The interface is designed for an iPhone Pro (393 by 852 installed to the Home

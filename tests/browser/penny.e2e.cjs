@@ -77,7 +77,7 @@ async function main() {
   const turn = () => (running < AT_ONCE ? (running += 1, Promise.resolve()) : new Promise((go) => waiting.push(go)));
   const done = () => { const next = waiting.shift(); if (next) next(); else running -= 1; };
 
-  async function check(name, { storage = {}, viewport = PHONE, ...options }, run) {
+  async function check(name, { storage = {}, viewport = PHONE, notice = false, ...options }, run) {
     if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return null; // ONLY=regex runs the checks it names
     if (SHARD && asked++ % SHARD.of !== SHARD.is - 1) return null; // SHARD=1/2 runs every other check: its half of them
     await turn();
@@ -85,11 +85,12 @@ async function main() {
     const context = await browser.newContext({ viewport, ...options });
     await context.route(/supabase\.co/, (route) => route.abort());
     await quietSocket(context); // (and its live socket is answered here, not by the service)
-    await context.addInitScript((store) => {
+    await context.addInitScript(({ store, notice }) => {
       if (sessionStorage.getItem('e2e:seeded')) return; // once a window: a reload must keep what the app has saved
       sessionStorage.setItem('e2e:seeded', '1');
+      if (!notice) sessionStorage.setItem('correspondence:notice:v1', 'seen'); // (still being built: said already, this launch; notice: true to be told)
       for (const [key, value] of Object.entries(store)) localStorage.setItem(key, JSON.stringify(value));
-    }, storage);
+    }, { store: storage, notice });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -359,6 +360,58 @@ async function main() {
       await page.waitForSelector('.office-stage');
       await page.locator('.office-door').click({ force: true });
       await page.waitForSelector('.home-map');
+    }),
+
+    check('still being built: as the app is opened, a card says so once the splash has cleared, arriving through the glitch; Okay lets it go, a reload keeps it gone, a new launch says it again', { notice: true }, async (page) => {
+      // the page notes each frame of the glitch as it is drawn (notice.js sets the class)
+      await page.addInitScript(() => {
+        window.__tears = 0;
+        new MutationObserver(() => { if (document.querySelector('#notice.tearing')) window.__tears += 1; }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+      });
+      await page.goto(origin);
+      await page.waitForSelector('dialog#notice[open]', { timeout: 10000 });
+      assert.equal(await page.evaluate(() => Boolean(document.querySelector('#splash'))), false, 'it comes after the splash');
+      assert.equal(await page.getByRole('dialog', { name: 'Under heavy construction' }).count(), 1, 'a dialog, named');
+      await page.waitForFunction(() => window.__tears > 0, null, { timeout: 3000 });
+      await page.waitForFunction(() => !document.querySelector('#notice.tearing'), null, { timeout: 3000 });
+      await sleep(400);
+      assert.equal(await page.evaluate(() => document.querySelector('#notice .notice-static').children.length), 0, 'and then it is still');
+      await page.getByRole('button', { name: 'Okay' }).click();
+      await page.waitForFunction(() => !document.querySelector('#notice'));
+      assert.equal(await page.evaluate(() => Boolean(document.querySelector(':modal'))), false, 'the page beneath can be pressed again');
+      await page.reload();
+      await page.waitForSelector('.home-map');
+      await sleep(2600);
+      assert.equal(await page.locator('#notice').count(), 0, 'a reload is not a new launch');
+      const again = await page.context().newPage(); // (a new tab: sessionStorage starts empty)
+      await again.goto(origin);
+      await again.waitForSelector('dialog#notice[open]', { timeout: 10000 });
+      await again.keyboard.press('Escape');
+      await again.waitForFunction(() => !document.querySelector('#notice'));
+    }),
+
+    check('still being built, with less motion asked for: said at once, each push of the glitch one still frame; not said where a link goes into a room or a scene', { notice: true, reducedMotion: 'reduce' }, async (page) => {
+      await page.addInitScript(() => {
+        window.__frames = 0;
+        let was = '';
+        new MutationObserver(() => {
+          const now = document.querySelector('#notice.tearing') ? document.querySelector('#notice .notice-static').innerHTML : '';
+          if (now && now !== was) window.__frames += 1;
+          was = now;
+        }).observe(document, { subtree: true, attributes: true, childList: true });
+      });
+      await page.goto(origin);
+      await page.waitForSelector('dialog#notice[open]', { timeout: 5000 });
+      await page.waitForFunction(() => window.__frames > 0 && !document.querySelector('#notice.tearing'), null, { timeout: 3000 });
+      await sleep(700);
+      assert.equal(await page.evaluate(() => window.__frames), 2, 'two pushes, one frame each');
+      for (const at of ['/?hello', '/room/?id=11111111-1111-4111-8111-111111111111']) {
+        const other = await page.context().newPage();
+        await other.goto(`${origin}${at}`);
+        await sleep(1500);
+        assert.equal(await other.locator('dialog#notice[open]').count(), 0, `nothing said at ${at}`);
+        await other.close();
+      }
     }),
 
     check('scene one: every screen loops, no two turns alike; a swipe up goes on; Penny shows how to whoever waits on the first', {}, async (page) => {

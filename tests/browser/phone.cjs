@@ -104,7 +104,8 @@ async function radioPlayed(enough, { seed = 6, most = 400, taste = 1, restart = 
 //   server(name, args): what the server answers to a call of its function `name`;
 //     undefined is no answer at all, as when offline (which is the default)
 //   reducedMotion: 'reduce' for somebody who has asked for less of it
-async function open(browser, name, { storage = {}, server = () => undefined, reducedMotion = 'no-preference' } = {}) {
+//   notice: true to be told, as the app is opened, that it is still being built (notice.js); otherwise it was said already
+async function open(browser, name, { storage = {}, server = () => undefined, reducedMotion = 'no-preference', notice = false } = {}) {
   const phone = PHONES[name];
   if (!phone) throw new Error(`No such phone: ${name}. There are: ${Object.keys(PHONES).join(', ')}`);
   const context = await browser.newContext({ viewport: { width: phone.width, height: phone.height }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: IPHONE, reducedMotion });
@@ -119,12 +120,13 @@ async function open(browser, name, { storage = {}, server = () => undefined, red
     return answer === undefined ? route.abort() : route.fulfill({ json: answer, headers: cors });
   });
   await quietSocket(context); // (the live socket is answered here, not by the service)
-  await context.addInitScript(({ store, installed }) => {
+  await context.addInitScript(({ store, installed, notice }) => {
     if (installed) Object.defineProperty(navigator, 'standalone', { get: () => true }); // opened from the Home Screen: nothing offers to install it
     if (sessionStorage.getItem('phone:seeded')) return; // once a window: a reload must keep what the app has saved
     sessionStorage.setItem('phone:seeded', '1');
+    if (!notice) sessionStorage.setItem('correspondence:notice:v1', 'seen'); // (still being built: said already, this launch)
     for (const [key, value] of Object.entries(store)) localStorage.setItem(key, JSON.stringify(value));
-  }, { store: storage, installed: phone.installed });
+  }, { store: storage, installed: phone.installed, notice });
   const page = await context.newPage();
   if (phone.insets) {
     const devtools = await context.newCDPSession(page);
