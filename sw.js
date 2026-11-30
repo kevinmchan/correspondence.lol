@@ -22,6 +22,8 @@ const PRECACHE = [
   '/penny/pass.js',
   '/penny/pass.css',
   '/penny/passing.js',
+  '/penny/plea.js',
+  '/penny/plea.css',
   '/penny/sky.js',
   '/penny/sky.css',
   '/penny/reel.js',

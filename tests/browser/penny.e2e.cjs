@@ -3198,6 +3198,138 @@ async function main() {
         assert.equal(await page.locator('#pass-again').isHidden(), true);
       })),
 
+    // Somebody sent a link to passing notes, new to the app, on an iPhone in Safari: how to play is shown and not told;
+    // once the game is over Marcus Pell asks for it to be kept; a no is kept for the visit; each visit back without it,
+    // he comes further in; kept, and opened from the Home Screen, he asks for the bell; allowed, he asks no more.
+    check('passing notes, from a link, new to the app: shown how without words; Marcus Pell asks, further in each visit; a no is kept; installed, the bell, and then nothing', {
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', isMobile: true, hasTouch: true,
+    }, async (page) => {
+      const context = page.context();
+      // (installed, from the Home Screen, once the test says so; and the bell as an iPhone has it, not yet asked about)
+      await context.addInitScript(() => {
+        if (localStorage.getItem('e2e:installed')) Object.defineProperty(navigator, 'standalone', { get: () => true });
+        let allowed = localStorage.getItem('e2e:allowed') ? 'granted' : 'default';
+        try {
+          Object.defineProperty(Notification, 'permission', { get: () => allowed });
+          Notification.requestPermission = async () => { allowed = 'granted'; localStorage.setItem('e2e:allowed', '1'); return allowed; };
+        } catch { /* no bell here */ }
+      });
+      const errors = [];
+      // Every visit is a new tab: the device's storage is kept, the visit's is not.
+      const visit = async () => {
+        const tab = await context.newPage();
+        tab.on('pageerror', (error) => errors.push(error.message));
+        await tab.goto(`${origin}/?pass`);
+        await tab.waitForSelector('.pass .pass-seat');
+        return tab;
+      };
+      const idle = (tab) => tab.waitForFunction(() => !document.querySelector('.pass').classList.contains('passing'));
+      const play = async (tab) => {
+        for (let i = 0; i < 12 && !(await tab.locator('.pass.done').count()); i++) {
+          await idle(tab);
+          let to = await tab.locator('.pass-seat.you .pass-note').getAttribute('data-to');
+          if (to === '0') to = await tab.locator('.pass-seat:not(.you):not(.open)').first().getAttribute('data-seat');
+          await tab.locator(`.pass-seat[data-seat="${to}"]`).click();
+        }
+        await tab.waitForSelector('#pass-again:not([hidden])');
+      };
+      // The words that can be seen (what is for screen readers only is not): few, and short.
+      const words = (tab, within = 'main') => tab.evaluate((where) => [...document.querySelectorAll(`${where} :is(p, button, a, span, strong)`)]
+        .filter((el) => el.checkVisibility() && !el.closest('.sr-only') && el.getBoundingClientRect().width > 2)
+        .filter((el) => ![...el.children].some((child) => child.textContent.trim()))
+        .map((el) => el.textContent.trim()).filter(Boolean), within);
+      const asks = (tab) => tab.evaluate(() => {
+        const plea = document.querySelector('.plea');
+        return plea && { at: Number(/plea-(\d)/.exec(plea.className)[1]), ask: plea.classList.contains('plea-bell') ? 'bell' : 'install' };
+      });
+
+      // 1. The link: the game at once, and on it no words at all
+      const first = await visit();
+      assert.equal(await first.title(), 'Passing notes · correspondence.lol');
+      assert.deepEqual(await words(first), [], 'the table says nothing in words');
+      assert.equal(await asks(first), null, 'nobody is in the way of a first game');
+      // 2. Left alone, it is shown how: a fingertip of light taps whom the note in your hands is for
+      const mine = await first.locator('.pass-seat.you .pass-note').getAttribute('data-to');
+      await first.waitForSelector('.penny-tip.on', { timeout: 9000 });
+      const tip = await first.locator('.penny-tip').boundingBox();
+      await first.waitForFunction((seat) => {
+        const t = document.querySelector('.penny-tip').getBoundingClientRect();
+        const s = document.querySelector(`.pass-seat[data-seat="${seat}"]`).getBoundingClientRect();
+        return Math.hypot(t.x + t.width / 2 - (s.x + s.width / 2), t.y + t.height / 2 - (s.y + s.height / 2)) < 12;
+      }, mine, { timeout: 4000 });
+      assert.ok(tip, 'the fingertip is on the screen');
+      // 3. Played through; then Marcus, from the edge, asks for it to be kept: in a few short words, with two answers
+      await play(first);
+      await first.waitForSelector('.plea.in', { timeout: 6000 });
+      assert.deepEqual(await asks(first), { at: 1, ask: 'install' });
+      await first.waitForTimeout(3000); // (his lines fall one at a time)
+      const said = await words(first, '.plea');
+      assert.ok(said.length <= 4 && said.every((line) => line.split(/\s+/).length <= 5), `he says little: ${JSON.stringify(said)}`);
+      assert.ok(said.includes('Nah') && said.includes('Keep it'));
+      // 4. A no: he signs off, and goes; the rest of the visit is left alone
+      await first.locator('.plea-no').click();
+      await first.waitForSelector('.plea .bye');
+      assert.equal(await first.locator('.plea .bye').textContent(), 'sending only love fam');
+      await first.waitForSelector('.plea', { state: 'detached', timeout: 5000 });
+      await first.locator('#pass-again').click();
+      await play(first);
+      await first.waitForTimeout(2600);
+      assert.equal(await asks(first), null, 'a no is kept for the visit');
+      await first.reload();
+      await first.waitForSelector('.pass .pass-seat');
+      await first.waitForTimeout(1500);
+      assert.equal(await asks(first), null, 'and kept on coming back to the page in the same visit');
+      await first.close();
+
+      // 5. The next visit, still not kept: once the game is over, he leans in further, lit
+      const second = await visit();
+      await play(second);
+      await second.waitForSelector('.plea.in', { timeout: 6000 });
+      assert.deepEqual(await asks(second), { at: 2, ask: 'install' });
+      await second.locator('.plea-no').click();
+      await second.close();
+
+      // 6. The visit after: he is at the table before the game, and the table waits behind him until he is waved off
+      const third = await visit();
+      await third.waitForSelector('.plea.in', { timeout: 4000 });
+      assert.deepEqual(await asks(third), { at: 3, ask: 'install' });
+      assert.equal(await third.locator('.pass-ring').evaluate((ring) => ring.inert), true, 'the table waits');
+      assert.equal(await third.locator('.penny-back').evaluate((back) => back.inert || back.closest('[inert]') !== null), false, 'the way back never does');
+      await third.locator('.plea-no').click();
+      await third.waitForSelector('.plea', { state: 'detached', timeout: 5000 });
+      assert.equal(await third.locator('.pass-ring').evaluate((ring) => ring.inert), false);
+      await play(third);
+      await third.close();
+
+      // 7. And after that, the whole ladder: an intervention. This time, kept: the steps to the Home Screen are shown
+      const fourth = await visit();
+      await fourth.waitForSelector('.plea.in', { timeout: 4000 });
+      assert.deepEqual(await asks(fourth), { at: 4, ask: 'install' });
+      const back = await fourth.locator('.penny-back').boundingBox();
+      assert.ok(await fourth.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('.penny-back') !== null, [back.x + back.width / 2, back.y + back.height / 2]), 'the way back is not behind him');
+      await fourth.locator('.plea-yes').click();
+      await fourth.waitForSelector('dialog.install[open]');
+      assert.equal(await fourth.locator('.plea .bye').textContent(), 'love that for you.');
+      assert.equal(await fourth.evaluate(() => localStorage.getItem('plea:marcus:v1')), null, 'kept: he starts again from the edge');
+      await fourth.evaluate(() => localStorage.setItem('e2e:installed', '1'));
+      await fourth.close();
+
+      // 8. Opened from the Home Screen: once the game is over he asks for the bell, from the edge; allowed, he asks no more
+      const fifth = await visit();
+      await play(fifth);
+      await fifth.waitForSelector('.plea.in', { timeout: 6000 });
+      assert.deepEqual(await asks(fifth), { at: 1, ask: 'bell' });
+      await fifth.locator('.plea-yes').click();
+      await fifth.waitForSelector('.plea .bye');
+      assert.equal(await fifth.locator('.plea .bye').textContent(), 'love that for you.');
+      await fifth.close();
+      const sixth = await visit();
+      await play(sixth);
+      await sixth.waitForTimeout(2600);
+      assert.equal(await asks(sixth), null, 'done: nothing more is asked');
+      assert.deepEqual(errors, [], 'errors on the page');
+    }),
+
     check('the night: the picture, far dimmer, comes to life a light at a time; nothing is added to it, and Penny is not in it', {}, async (page, h) => {
       await page.goto(`${origin}/?sky`);
       await page.waitForSelector('.sky-view');

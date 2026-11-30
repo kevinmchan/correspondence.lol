@@ -535,6 +535,22 @@ async function states() {
         { name: 'passing notes, as the table is dealt', screen: 'pass', at: '/?pass&seed=5', ready: '.pass-seat', whole: SEATED },
         { name: 'passing notes, your own note back while others wait', screen: 'pass', at: '/?pass&seed=5', ready: '.pass-seat', then: (page) => round(page, false), settle: '.pass-seat.you .pass-note.mine', whole: SEATED },
         { name: 'passing notes, every note opened', screen: 'pass', at: '/?pass&seed=5', ready: '.pass-seat', then: (page) => round(page, true), settle: '#pass-again:not([hidden])', wait: 6000, whole: [...SEATED, '#pass-again'] },
+        // Marcus Pell asks, further in each visit it went undone (penny/plea.js): in Safari, to be kept on the Home Screen;
+        // installed, for the bell (which an iPhone asks about: this browser has said no already, so it is told it has not).
+        // His lines fall one at a time, so each waits for the last.
+        ...[1, 2, 3, 4].map((at) => ({
+          name: `passing notes, Marcus Pell asks, visit ${at}${['', ': once the game is over, from the edge', ': leaning in, lit', ': before the game, in the way', ': the whole ladder, an intervention'][at]}`,
+          screen: 'pass', at: '/?pass&seed=5', storage: { 'plea:marcus:v1': { visits: at - 1 } }, ready: '.pass-seat',
+          init: () => { try { Object.defineProperty(Notification, 'permission', { get: () => 'default' }); } catch { /* no bell here */ } },
+          then: async (page) => {
+            if (at < 3) await round(page, true);
+            await page.waitForSelector('.plea.in', { timeout: 15000 });
+            await page.waitForFunction(() => document.querySelector('.plea').getAnimations({ subtree: true }).every((one) => one.effect?.getTiming().iterations === Infinity || one.playState === 'finished'), null, { timeout: 15000 });
+            await sleep(1000); // (and in, past its slide)
+          },
+          settle: `.plea-${at}.in .plea-said p:last-child`, wait: 15000,
+          whole: ['.penny-back', '.plea-yes', '.plea-no', ...(at < 3 ? ['#pass-again'] : [])],
+        })),
       ];
     })(),
     { name: 'Marcus Pell\'s reel, before its first line', screen: 'reel', at: '/reels/marcus/', ready: '.reel-cam', whole: ['.penny-back', '#reel-play', '#reel-more'] },

@@ -663,6 +663,29 @@ light ("Shown how"). With reduced motion the notes change hands without
 flying. `?seed=n` deals the same table every time, for the checks. Where it
 sits in the story, if anywhere, is not decided.
 
+**Marcus Pell asks** (`penny/plea.js`, `penny/plea.css`; the owner, 30 November
+2026, and the story doc). Marcus asks you to let the app leave you alone: first
+for it to be kept on the Home Screen (where an iPhone can ping), then, opened
+from there, for the bell, since a ping is how you stop checking. One plea a
+visit, never in the middle of a game, and a no is kept for the rest of the
+visit. How far in he comes is counted in visits that went by without it being
+done, on the device (`plea:marcus:v1`):
+
+| Visit | Where he is | When |
+| --- | --- | --- |
+| 1 | Peeking in from the right edge, small | Once the game is over |
+| 2 | Leaning in further, his ring light on | Once the game is over |
+| 3 | In front of the table, which waits behind him until he is waved off | Before the game |
+| 4 and on | The whole ladder across the screen: an intervention | Before the game |
+
+He says a few short lines, a line at a time, and offers two answers: a yellow
+one (Keep it, or Ping me) and a plain one (Nah, Not now, Let me play, I'm
+fine). The way back is never behind him, and Escape is a no. Penny ducks out of
+the way of what he offers. Said yes to, he starts again from the edge for the
+next ask; with both done (or the bell refused by the browser for good) he asks
+nothing more. A note on the bell: notifications are still only sent about
+rooms (Notifications, below).
+
 ## The home page
 
 With an account, the home page has two tabs, drawn as two chunky tiles: the

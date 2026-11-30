@@ -24,6 +24,7 @@ import { ASK, LET_GO, TRILL, YES, hasDot } from './penny.js';
 import { D5, E5, G5, A5, C6 } from './notes.js';
 import { YOU, SEATS, canPass, deal, isDone, next, pass } from './passing.js';
 import { beckon } from './tip.js';
+import { level, plead } from './plea.js';
 
 // The five others: their colours, the names screen readers know them by, and the note each hums.
 const OTHERS = [
@@ -185,6 +186,12 @@ export function mount(root, life) {
     pal.mood('thrilled').sing(TRILL, 0.9);
     pal.hearts(3);
     said.textContent = 'Every note is opened. Yours too.';
+    // Marcus Pell, on a first or second visit it went undone, asks once the game is over (penny/plea.js)
+    if (pleading > 0 && pleading < 3) {
+      const at = pleading;
+      pleading = 0;
+      life.setTimeout(() => plead(life, { main, at, pal }), still ? 200 : 1800);
+    }
   }
 
   const again = (element, name) => {
@@ -205,6 +212,17 @@ export function mount(root, life) {
   }
   againButton.addEventListener('click', () => { start(); seats[next(table)]?.element.focus(); });
   start();
+
+  // ...and on a third visit or later, he is in the way before it begins.
+  let pleading = level();
+  if (pleading >= 3) {
+    busy = true;
+    life.setTimeout(async () => {
+      await plead(life, { main, at: pleading, pal });
+      pleading = 0;
+      busy = false;
+    }, still ? 100 : 900);
+  }
 
   // Whoever is caught waiting is shown a note passed: a tap on whom yours is for.
   beckon(life, {
