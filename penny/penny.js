@@ -82,7 +82,9 @@ export const playAt = () => (hasWalked() ? '/postmarks/' : STORY_AT[storyReached
 // the device is forgotten: how far the story has got, the first places walked,
 // Dot found, the pieces of the sound heard, the night found in the game, the
 // radio shown and its story told, the first game's how-to; and energy, with
-// what it brought (the meadow, worn or not, and the thanks on the second bar).
+// what it brought (the meadow, worn or not, and the thanks on the second bar);
+// and the ladder of solo play, so the boards begin at level 0 again (the
+// owner, 3 December 2026).
 // What was made stays: games, rooms, beats, what the radio has learnt of your
 // taste, and settings.
 const STORY_KEYS = [
@@ -90,6 +92,7 @@ const STORY_KEYS = [
   'correspondence:energy:v1', 'correspondence:meadow:v1', 'correspondence:thanks:v1', // (the owner: "reset the energy too")
   WATCHED_KEY, // (Marcus Pell's reel, watched: with the energy gone, it is to be found again)
   FOLLOW_KEY, // (and Marcus followed: he is met again before he is in the world)
+  'postmarks:ladder:v1', // (the level solo boards are drawn at: they start easy again, postmarks/difficulty.js)
 ];
 export const storyBegun = () => STORY_KEYS.some((key) => load(key) != null);
 export const forgetStory = () => STORY_KEYS.forEach((key) => save(key, null));
