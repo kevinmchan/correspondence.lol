@@ -1527,7 +1527,9 @@ async function main() {
       await page.waitForSelector('.jam-board .pad');
       await page.locator('#jam-mic').click();
       await page.waitForSelector('dialog#jam-drawer[open]');
-      await sleep(500); // (the drawer has come up)
+      // the drawer has come up: asked of the page, not waited for (its rise starts at the first frame drawn, which on a
+      // busy machine is late, and the button measured on the way up has moved by the time the error is there)
+      await page.locator('dialog#jam-drawer').evaluate((drawer) => Promise.all(drawer.getAnimations({ subtree: true }).map((rise) => rise.finished)));
       const [record, error] = [page.locator('#jam-record'), page.locator('#jam-mic-error')];
       assert.equal(await error.isVisible(), false, 'nothing is wrong yet');
       const above = await record.boundingBox();
