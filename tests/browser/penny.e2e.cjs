@@ -1034,6 +1034,34 @@ async function main() {
       assert.equal(await page.locator('#story-again').isVisible(), false);
     }),
 
+    check('the splash takes a tap only while it hides the page: once the page shows through, a tap on what is under it is the page\'s', { storage: ACCOUNT }, async (page) => {
+      // (The page watches itself, a frame at a time: the half second this is about is too short to be caught from out here.)
+      await page.addInitScript(() => {
+        const seen = { hidden: null, through: null };
+        window.__splash = seen;
+        const watch = () => {
+          const splash = document.getElementById('splash');
+          const button = document.querySelector('#screens #me-edit');
+          const box = button?.getBoundingClientRect();
+          if (splash && box?.width) {
+            const under = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            if (splash.style.pointerEvents !== 'none') seen.hidden = splash.contains(under);
+            else if (!seen.through) {
+              seen.through = { button: button.contains(under), splash: document.body.contains(splash) };
+              under.click();
+            }
+          }
+          if (splash || !document.body) requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+      });
+      await page.goto(origin);
+      await page.waitForSelector('dialog.profile[open]');
+      const seen = await page.evaluate(() => window.__splash);
+      assert.equal(seen.hidden, true, 'while it hides the page, a tap over the button is the splash\'s');
+      assert.deepEqual(seen.through, { button: true, splash: true }, 'with the splash still up and the page showing through, a tap over the button is the button\'s');
+    }),
+
     check('after the walk: a tap on Penny at rest plays the story from its beginning, and the asking is counted for the whole visit', { storage: { 'penny:walked:v1': true, 'penny:dot:v1': true, 'penny:sound:v1': 3 } }, async (page, h) => {
       await page.goto(origin);
       await h.until('pleading', 12000); // once, soon after arriving
