@@ -1062,6 +1062,40 @@ async function main() {
       assert.deepEqual(seen.through, { button: true, splash: true }, 'with the splash still up and the page showing through, a tap over the button is the button\'s');
     }),
 
+    check('the probe is only there when asked for: by the address, or by five taps on the version, which keeps it until five more; and it writes where the time of a tap went', { storage: ACCOUNT, hasTouch: true }, async (page) => {
+      const readout = () => page.evaluate(() => document.querySelector('#probe')?.textContent ?? null);
+      const fiveTaps = async () => {
+        await page.waitForFunction(() => !document.querySelector('#splash'));
+        await Promise.all([page.waitForEvent('load'), page.evaluate(() => { for (let i = 0; i < 5; i += 1) document.querySelector('#version').click(); })]);
+        await page.waitForSelector('#me-edit');
+      };
+      // not there unless asked for
+      await page.goto(origin);
+      await page.waitForSelector('#me-edit');
+      assert.equal(await readout(), null, 'the probe is there without being asked for');
+      // asked for by the address: a tap is written out, with what the sound engine did and when the page next drew
+      await page.goto(`${origin}/?probe`);
+      await page.waitForFunction(() => !document.querySelector('#splash'));
+      await page.locator('#me-edit').tap();
+      await page.waitForSelector('dialog.profile[open]');
+      await page.waitForFunction(() => /drawn \+\d+ms/.test(document.querySelector('#probe')?.textContent ?? ''));
+      const said = await readout();
+      for (const part of [/tap \d+ on #me-edit/, /pointerdown \+0ms/, /click \+\d+ms/, /sound made: \d+ms/, /handled in \d+ms/, /stood still \d+ms at most/]) assert.match(said, part);
+      assert.equal(await page.evaluate(() => Boolean(document.querySelector('#probe').closest('dialog[open]'))), true, 'with a dialog open, the readout is inside it, where it can be seen');
+      // and it is not kept by having been asked for in the address
+      await page.goto(origin);
+      await page.waitForSelector('#me-edit');
+      assert.equal(await readout(), null, 'the probe was kept from the address');
+      // five taps on the version keep it on, across a fresh start; five more turn it off
+      await fiveTaps();
+      assert.notEqual(await readout(), null, 'five taps on the version did not turn the probe on');
+      await page.reload();
+      await page.waitForSelector('#me-edit');
+      assert.notEqual(await readout(), null, 'the probe was not kept');
+      await fiveTaps();
+      assert.equal(await readout(), null, 'five more taps did not turn the probe off');
+    }),
+
     check('after the walk: a tap on Penny at rest plays the story from its beginning, and the asking is counted for the whole visit', { storage: { 'penny:walked:v1': true, 'penny:dot:v1': true, 'penny:sound:v1': 3 } }, async (page, h) => {
       await page.goto(origin);
       await h.until('pleading', 12000); // once, soon after arriving

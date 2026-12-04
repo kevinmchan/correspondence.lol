@@ -1,3 +1,27 @@
+// --- The probe ---------------------------------------------------------------
+// Where the time of a tap goes, written on the screen (probe.js). Asked for by
+// the word "probe" in the address, or by five quick taps on the version at the
+// foot of the home page, which keeps it on for this device until five more
+// turn it off. It is written into the page here, before anything else is
+// loaded, so that it is the first to hear of a tap.
+(function () {
+  var KEY = 'correspondence:probe:v1';
+  var kept = false;
+  try { kept = localStorage.getItem(KEY) === '1'; } catch (e) { /* not kept */ }
+  if (kept || /[?&]probe\b/.test(location.search)) document.write('<script src="/probe.js"><\/script>');
+  var taps = [];
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest || !event.target.closest('#version')) return;
+    var now = Date.now();
+    taps = taps.filter(function (at) { return now - at < 3000; }).concat(now);
+    if (taps.length < 5) return;
+    try {
+      if (kept) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, '1');
+    } catch (e) { return; }
+    location.replace('/');
+  });
+})();
 
 // --- Service worker -------------------------------------------------------
 if ('serviceWorker' in navigator) {
