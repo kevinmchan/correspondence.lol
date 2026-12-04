@@ -8,6 +8,7 @@ const PRECACHE = [
   '/',
   '/styles.css',
   '/app.js',
+  '/probe.js',
   '/version.js',
   '/home.js',
   '/rooms.js',
