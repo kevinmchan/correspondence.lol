@@ -3110,6 +3110,9 @@ async function main() {
       // it glints for whoever has stopped: nothing has been pressed for a few seconds now
       await page.waitForSelector('.tag-hidden.glint', { timeout: 14000 });
       // found. Going through it is a tumble: the picture comes up out of where the mark was
+      // (The night's script is slow to come, as on a phone's first visit: the picture waits for the screen that fell
+      // away to be gone, and is not lifted off the two of them. It was once counted on to have gone by then.)
+      await page.context().route('**/penny/sky.js', async (route) => { await sleep(900); await route.continue(); }); // (the context's, not the page's: by now the page's requests go through the service worker)
       await page.mouse.click((first.mark.left + first.mark.right) / 2, (first.mark.top + first.mark.bottom) / 2);
       await page.waitForSelector('.tag-rise', { timeout: 2000 });
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('tumbling')), true);
