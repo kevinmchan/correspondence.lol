@@ -1096,6 +1096,57 @@ async function main() {
       assert.equal(await readout(), null, 'five more taps did not turn the probe off');
     }),
 
+    // (On an iPhone, waking the sound engine holds the page for a second. Here an engine that sleeps until it is asked
+    // to wake stands in for it, and says when it was asked: inside one of a tap's events, or after them; and whether
+    // the page had answered the tap by then. `onlyInATap`: a browser that will not wake it except inside a tap.)
+    ...[false, true].map((onlyInATap) => check(`the sound engine is woken after a tap has been answered, not before${onlyInATap ? '; and where a browser will only wake it inside a tap, inside the next one, once the page has heard it' : ''}`, { storage: ACCOUNT, hasTouch: true }, async (page) => {
+      await page.addInitScript((strict) => {
+        const asked = [];
+        window.__wakes = asked;
+        const Real = window.AudioContext;
+        const resume = Real.prototype.resume;
+        window.AudioContext = function Sleepy() {
+          const made = new Real();
+          let awake = false;
+          Object.defineProperty(made, 'state', { get: () => (awake ? 'running' : 'suspended') });
+          made.resume = function wake() {
+            const inside = window.event?.type ?? null;
+            asked.push({ inside, answered: Boolean(document.querySelector('dialog.profile[open]')) });
+            if (strict && !inside) return Promise.resolve();
+            awake = true;
+            return resume.call(made).then(() => { made.dispatchEvent(new Event('statechange')); });
+          };
+          return made;
+        };
+        window.AudioContext.prototype = Real.prototype;
+      }, onlyInATap);
+      const shut = async () => { await page.evaluate(() => document.querySelector('dialog.profile[open]')?.close()); await sleep(300); };
+      await page.goto(origin);
+      await page.waitForFunction(() => !document.querySelector('#splash'));
+      await page.locator('#me-edit').tap();
+      await page.waitForSelector('dialog.profile[open]');
+      await page.waitForFunction(() => window.__wakes.length > 0);
+      let wakes = await page.evaluate(() => window.__wakes);
+      assert.deepEqual(wakes, [{ inside: null, answered: true }], 'it was asked to wake once, after the tap, with the sheet already open');
+      if (!onlyInATap) {
+        // awake: nothing more is asked of it
+        await shut();
+        await page.locator('#me-edit').tap();
+        await page.waitForSelector('dialog.profile[open]');
+        await sleep(400);
+        assert.equal(await page.evaluate(() => window.__wakes.length), 1, 'it was asked to wake again, though awake');
+        return;
+      }
+      // still asleep a while later: from now on it is woken inside the tap, and still only once the tap has been answered
+      await shut();
+      await sleep(2100);
+      await page.locator('#me-edit').tap();
+      await page.waitForSelector('dialog.profile[open]');
+      await sleep(400);
+      wakes = await page.evaluate(() => window.__wakes);
+      assert.deepEqual(wakes.slice(1), [{ inside: 'click', answered: true }], 'it was woken inside the click, after the sheet was opened, and at no other time');
+    })),
+
     check('after the walk: a tap on Penny at rest plays the story from its beginning, and the asking is counted for the whole visit', { storage: { 'penny:walked:v1': true, 'penny:dot:v1': true, 'penny:sound:v1': 3 } }, async (page, h) => {
       await page.goto(origin);
       await h.until('pleading', 12000); // once, soon after arriving

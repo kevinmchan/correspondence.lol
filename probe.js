@@ -69,6 +69,7 @@
       var took = now() - from;
       var self = this;
       wakes += 1;
+      if (took > 30) say('asking the sound to wake held the page ' + ms(took) + ', from +' + ms(from - began));
       if (took > worstWake) worstWake = took;
       var mine = taps;
       answer.then(function () {

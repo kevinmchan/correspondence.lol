@@ -24,19 +24,62 @@ let band = null; // music, with its echo
 let mix = null; // where everything meets on its way out
 let held = false; // the background music is standing aside (the music maker is playing)
 
-// Start the engine, or wake it. Safari on iPhone only lets this happen at the
-// end of a tap (touchend, click), not the start, and puts the engine back to
-// sleep ("suspended" or "interrupted") whenever the app goes to the background
-// or a call comes in: so every touch tries again.
-function unlock() {
+// Start the engine, or wake it. Safari on iPhone only lets it be woken by a
+// tap, and puts it back to sleep ("suspended" or "interrupted") whenever the
+// app goes to the background or a call comes in: so every tap tries again.
+//
+// Waking it is slow there: the page stands still for about a second while the
+// phone starts its sound (1.1s, timed on an iPhone with probe.js, 4 December
+// 2026). That used to be asked for as the finger came up, before the tap had
+// been given to whatever was pressed: the first tap after opening the app,
+// and after coming back to it, took a second to do anything, and a tap on a
+// link was sometimes dropped by the phone altogether. So the engine is now
+// woken a moment after the tap, once the page has answered it and drawn. A
+// browser carries the leave a tap gives across so short a wait. If one turns
+// out not to (the engine is still asleep at a later tap), it is woken within
+// the tap from then on, as before, but only once the page has heard the tap.
+const WAKE_AFTER = 120; // ms after the end of a tap
+let wakeTimer = null;
+let wakeTried = 0; // when a wake after the tap was last asked for and has not yet worked
+let wakeWithin = false; // this browser only wakes it inside the tap itself
+let wakeProved = false; // a wake after the tap has worked here
+const pending = []; // sounds asked for while it was asleep: { name, rest, asked }
+const wake = () => {
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+};
+function unlock(event) {
   if (ctx) {
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    if (ctx.state === 'running') {
+      wakeTried = 0;
+      return;
+    }
+    // (only the end of a tap, or a key, can wake it: asking at the start of one is time spent for nothing)
+    if (!['touchend', 'click', 'keydown'].includes(event?.type)) return;
+    if (!wakeProved && wakeTried && performance.now() - wakeTried > 2000) wakeWithin = true; // asked after a tap, and still asleep
+    if (wakeWithin) {
+      // after everything else that hears this event, which here is the last to be told of it (the window, on the way back up)
+      if (event.type === 'click' || event.type === 'keydown') wake();
+      return;
+    }
+    if (wakeTimer !== null) return;
+    wakeTimer = setTimeout(() => {
+      wakeTimer = null;
+      if (!ctx || ctx.state === 'running') return;
+      wakeTried ||= performance.now();
+      wake();
+    }, WAKE_AFTER);
     return;
   }
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return;
-  ctx = new AudioContext();
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  ctx = new AudioContext(); // (made at the first touch, which is quick: it is the waking that is slow)
+  ctx.addEventListener('statechange', () => {
+    if (ctx.state !== 'running') return;
+    if (wakeTried) wakeProved = true;
+    wakeTried = 0;
+    // whatever was asked for while it was waking, if the moment has not passed
+    for (const { name, rest, asked } of pending.splice(0)) if (performance.now() - asked < 400) SOUNDS[name](rest);
+  });
   // a gentle compressor keeps stacked notes from clipping
   const squash = ctx.createDynamicsCompressor();
   mix = squash;
@@ -54,11 +97,14 @@ function unlock() {
   band.connect(echo).connect(tail).connect(echo);
   tail.connect(squash);
   startMusic();
+  unlock(event); // and, if this is the end of a tap, wake it
 }
 
-for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown']) {
+for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'keydown']) {
   window.addEventListener(type, unlock, { capture: true, passive: true });
 }
+// (a click is heard last of all, after whatever was pressed has answered it)
+window.addEventListener('click', unlock, { passive: true });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
 });
@@ -289,12 +335,11 @@ export function play(name, options = {}) {
   } else if (ctx.state === 'running') {
     SOUNDS[name](rest);
   } else {
-    // still waking up (the very first tap, or just back from the background):
-    // play as soon as it is, unless that takes so long the moment has passed
-    const asked = performance.now();
-    ctx.resume().then(() => {
-      if (ctx.state === 'running' && performance.now() - asked < 400) SOUNDS[name](rest);
-    }).catch(() => {});
+    // still asleep, or waking (the very first tap, or just back from the
+    // background): played as soon as it is awake, unless that takes so long
+    // the moment has passed. (It is not woken from here: see unlock().)
+    pending.push({ name, rest, asked: performance.now() });
+    if (pending.length > 8) pending.shift();
   }
 }
 
