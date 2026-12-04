@@ -23,6 +23,27 @@
   });
 })();
 
+// --- A head start -----------------------------------------------------------
+// The app's scripts bring each other in, one asking for the next: the home
+// page's were seven deep, and each step waited on a trip to the server, with
+// the opening animation held on plain red until the last of them was back.
+// Here they are all asked for at once, as soon as the page is read. (The lists
+// are held to what the scripts really bring in by tests/shell.test.js.)
+(function () {
+  // what every screen needs: shared/nav.js, and all it brings in
+  var EVERY = ['/shared/nav.js', '/postmarks/sound.js', '/shared/profile.js', '/shared/screen.js', '/penny/tags.js', '/shared/api.js', '/shared/handoff.js', '/shared/identity.js',
+    '/penny/penny.js', '/shared/ask.js', '/penny/stars.js', '/shared/config.js', '/penny/marcus.js', '/penny/notes.js', '/shared/place.js'];
+  // and what the home page needs besides
+  var HOME = ['/home.js', '/shared/feed.js', '/shared/account.js', '/shared/energy.js', '/shared/meadow.js', '/penny/pal.js', '/penny/mail.js', '/penny/places.js'];
+  var home = (location.pathname === '/' || location.pathname === '/index.html') && !/[?&](open|join|hello|office|penny|slow|walk|sky)\b/.test(location.search);
+  EVERY.concat(home ? HOME : []).forEach(function (url) {
+    var link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = url;
+    document.head.appendChild(link);
+  });
+})();
+
 // --- Service worker -------------------------------------------------------
 if ('serviceWorker' in navigator) {
   // A new version of the service worker takes over quietly. The page is not

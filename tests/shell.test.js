@@ -136,3 +136,31 @@ test('everything the app loads is kept for offline, and everything kept is there
   assert.ok(loaded.size > 50, 'what is loaded was found');
   assert.deepEqual([...loaded].filter((url) => !kept.includes(url)).sort(), [], 'loaded, and not kept for offline');
 });
+
+// The home page's scripts are asked for all at once as the page is read
+// (app.js, "A head start"), instead of each waiting to be asked for by the one
+// before: seven trips to the server, one after another, with the opening held
+// on red until the last. That only holds while the lists there are what the
+// scripts really bring in: a script left off is fetched late, as before, and
+// one that is no longer brought in is fetched for nothing.
+test('the scripts asked for at once are the ones the home page brings in', () => {
+  const app = read('app.js');
+  const listed = (name) => [...app.match(new RegExp(`var ${name} = \\[([\\s\\S]*?)\\];`))[1].matchAll(/'([^']+)'/g)].map(([, url]) => url);
+  // what a script brings in as it is read (not what it asks for later, with import())
+  const broughtIn = (from, but = []) => {
+    const found = [];
+    const follow = (url) => {
+      if (found.includes(url) || but.includes(url)) return;
+      found.push(url);
+      const script = read(url.slice(1));
+      for (const [, to] of script.matchAll(/^\s*(?:import|export)\b[^'"`;()]*?['"]([./][^'"]+)['"]/gm)) follow(new URL(to, `https://app${url}`).pathname);
+    };
+    follow(from);
+    return found.sort();
+  };
+  const every = broughtIn('/shared/nav.js');
+  assert.ok(every.length > 10, 'what is brought in was found');
+  assert.deepEqual(listed('EVERY').sort(), every, 'EVERY in app.js is not what shared/nav.js brings in');
+  assert.deepEqual(listed('HOME').sort(), broughtIn('/home.js', every), 'HOME in app.js is not what home.js brings in besides');
+});
+

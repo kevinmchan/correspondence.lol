@@ -56,11 +56,13 @@
     ctx.closePath();
   }
 
+  var began = null; // the first frame: the red is up
   var started = null;
   var hurry = null; // set by a tap: when, and how far along it was
   var through = false; // taps go to the page beneath
 
   function frame(now) {
+    if (began === null) began = now;
     if (!mark) {
       mark = document.querySelector('#screens .mark');
       if (!mark) {
@@ -70,7 +72,10 @@
       }
       root.style.background = 'transparent'; // the canvas takes over from the plain red
     }
-    if (started === null) started = now;
+    // The beat of plain red is counted from when the red went up, not from
+    // when the page arrived under it: on a slow connection it has been held
+    // long enough already, and the move begins at once.
+    if (started === null) started = Math.max(now - HOLD, Math.min(now, began));
     var p = clamp((now - started - HOLD) / MOVE);
     if (hurry) p = clamp(hurry.from + (1 - hurry.from) * (now - hurry.at) / 260);
     var e = ease(p);
