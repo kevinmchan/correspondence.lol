@@ -8,7 +8,8 @@
 // motion, about a second and a half.
 //
 // Drawn on a canvas so the shapes stay sharp at any scale. Plays each time the
-// page is loaded on the home screen; a tap finishes it at once. Whether it plays at all is decided in the
+// page is loaded on the home screen; a tap finishes it at once, until the page
+// shows through, and from then a tap is the page's. Whether it plays at all is decided in the
 // page's head (see index.html).
 (function () {
   var root = document.getElementById('splash');
@@ -57,6 +58,7 @@
 
   var started = null;
   var hurry = null; // set by a tap: when, and how far along it was
+  var through = false; // taps go to the page beneath
 
   function frame(now) {
     if (!mark) {
@@ -90,7 +92,16 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     // the page comes up through the paper as the tile draws clear of the edges
-    ctx.globalAlpha = 1 - ease(clamp((p - 0.5) / 0.42));
+    var veil = 1 - ease(clamp((p - 0.5) / 0.42));
+    // Once the page is more there than not, it is the page's to press: a tap
+    // goes through to whatever is under it. (Until then a tap is the splash's
+    // own, and hurries it. The page once looked ready for half a second while
+    // every tap on it was still taken here, and lost.)
+    if (veil < 0.5 && !through) {
+      through = true;
+      root.style.pointerEvents = 'none';
+    }
+    ctx.globalAlpha = veil;
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = 1;
