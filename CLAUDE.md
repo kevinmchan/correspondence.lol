@@ -66,6 +66,12 @@ are made.
   suite for the mini. A fix to a check or to a rule of the app goes in on its
   passing runs alone (the owner's choice, 25 November 2026). Run it before
   opening one: `node tests/pr-control.cjs --base origin/main`.
+- A change to a page or a stylesheet that changes nothing that is seen (what a
+  page loads, or when) needs no new test screen (the owner's choice, 4 December
+  2026). Say so in the description, on a line of its own, with why:
+  `No visible change: <the reason, in a sentence>`. It is for that and nothing
+  else: if a person could see the difference on any screen, in any state, it
+  is a visible change, and gets its test screen.
 - An exception is the owner's to give, never yours. If a change really has no
   test screen to add, or a run cannot pass, stop and ask the owner. Do not put
   the `test-exception` label on a pull request yourself, and do not write an
