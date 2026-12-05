@@ -42,6 +42,44 @@ async function marcus(page) {
   }, { W, H });
 }
 
+// Lord Pine's reel: him in his room, just told, covering himself.
+async function pine(page) {
+  await page.evaluate(async ({ W, H }) => {
+    const { body } = await import('/penny/pine.js');
+    document.head.innerHTML = '<meta charset="utf-8">';
+    document.body.innerHTML = `
+      <div class="frame">
+        <svg viewBox="0 0 1200 630" width="${W}" height="${H}">
+          <rect width="1200" height="630" fill="#efeae1"/>
+          <rect x="-40" y="60" width="620" height="420" rx="12" fill="#22252a"/><rect x="-28" y="72" width="596" height="396" rx="5" fill="#262a30"/>
+          <rect y="560" width="1200" height="70" fill="#f8f5ef"/>
+          <g class="him" transform="translate(360 560) scale(1.72)">${body()}</g>
+        </svg>
+        <p class="said">He’s currently naked</p>
+        <span class="play"><svg viewBox="0 0 24 24"><path d="M7 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L8.5 4.74a1 1 0 0 0-1.5.86z"/></svg></span>
+      </div>`;
+    const him = document.querySelector('.him');
+    him.querySelector('.pine-censor').style.display = '';
+    const greens = ['#5c7d63', '#6a8c70', '#4f6c55', '#7d9c84', '#48624d', '#8aa78f'];
+    him.querySelectorAll('.pine-censor rect').forEach((tile, i) => tile.setAttribute('fill', greens[(i * 5 + Math.floor(i / 6) * 2 + (i % 4)) % greens.length]));
+    him.querySelector('.arm-l').style.transform = 'rotate(-135deg)';
+    him.querySelector('.arm-r').style.transform = 'rotate(135deg)';
+    him.querySelectorAll('.cheek').forEach((cheek) => cheek.setAttribute('opacity', 0.9));
+    him.querySelectorAll('.brow').forEach((brow) => { brow.style.transform = 'translateY(-4px)'; });
+    const style = document.createElement('style');
+    style.textContent = `
+      html, body { margin: 0; }
+      .frame { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; font-family: Inter, system-ui, sans-serif; }
+      .frame > svg { position: absolute; inset: 0; }
+      .said { position: absolute; right: 90px; top: 200px; margin: 0; padding: 28px 40px; border-radius: 36px; background: rgb(255 253 248 / 0.95);
+        color: #22303c; font-size: 54px; font-weight: 600; line-height: 1.25; text-align: center; box-shadow: 0 14px 40px rgb(20 28 36 / 0.22); }
+      .play { position: absolute; right: 70px; bottom: 44px; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+        background: rgb(255 253 248 / 0.92); box-shadow: 0 8px 24px rgb(20 28 36 / 0.28); }
+      .play svg { width: 44px; height: 44px; fill: #22303c; }`;
+    document.head.append(style);
+  }, { W, H });
+}
+
 // The home page: the app's mark, its name, and its line, on its paper.
 async function home(page) {
   await page.evaluate(({ W, H }) => {
@@ -66,7 +104,9 @@ async function home(page) {
   const { origin, close } = await serve();
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   // (a JPEG for the picture of his room: WhatsApp shows no picture over about 300 KB, and as a PNG it is 450)
-  for (const [draw, file] of [[marcus, 'reels/marcus/preview.jpg'], [home, 'icons/preview.png']]) {
+  const only = process.argv[2]; // (one of them, by the name of its file: `node reels/frame.cjs pine`)
+  for (const [draw, file] of [[marcus, 'reels/marcus/preview.jpg'], [pine, 'reels/pine/preview.jpg'], [home, 'icons/preview.png']]) {
+    if (only && !file.includes(only)) continue;
     await page.goto(`${origin}/?frame`);
     await page.waitForLoadState('networkidle');
     await draw(page);

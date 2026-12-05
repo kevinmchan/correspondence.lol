@@ -20,6 +20,13 @@ export const REELS = [
     description: 'Real talk about who gets to climb 🪜',
     image: '/reels/marcus/preview.jpg', // a frame of it: "it sure does pay to have ⚡️." (made by reels/frame.cjs)
   },
+  {
+    id: 'pine',
+    path: '/reels/pine/',
+    title: 'lord.pine',
+    description: 'There’s major controversy about his lineage.',
+    image: '/reels/pine/preview.jpg', // a frame of it: "He’s currently naked"
+  },
 ];
 
 // The block at the top of the page that says what a link to it shows, for one address.

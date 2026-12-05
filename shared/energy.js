@@ -48,6 +48,9 @@ export const bar = (state) => ({ fill: (state.earned % BAR) / BAR, fills: Math.f
 // the energy threshold"; the doc had it met "in the middle of an energy bar").
 export const REEL_AT = BAR / 2;
 export const reelFound = (state) => state.earned >= REEL_AT;
+// Lord Pine's (penny/dignitary.js) in the middle of the next bar, the same way.
+export const SECOND_REEL_AT = BAR + BAR / 2;
+export const secondReelFound = (state) => state.earned >= SECOND_REEL_AT;
 // The meadow: the reward for the first bar.
 export const meadowEarned = (state) => state.earned >= BAR;
 // The meadow's folk (shared/meadow.js, room/folk.js): the things of a room, alive. There are three stages, a bar

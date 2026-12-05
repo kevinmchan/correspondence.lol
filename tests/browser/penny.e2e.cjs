@@ -3095,7 +3095,7 @@ async function main() {
       assert.equal(await page.locator('.sky .penny-back').getAttribute('href'), '/', 'and from there the way back leads home');
     }),
 
-    check('Marcus Pell\'s reel: in the feed once half a bar of energy is earned, waiting like anything else; a line at a time, swiped up; the partnership said only once the sponsor is named; then the comment, then from the top; watched, it leaves the feed, and Reels on the menu still has it', { storage: { ...ACCOUNT, 'home:tab:v1': 'feed', 'correspondence:energy:v1': { earned: 34, spent: 0, boards: [] } } }, async (page) => {
+    check('Marcus Pell\'s reel: in the feed once half a bar of energy is earned, waiting like anything else; a line at a time, swiped up; the partnership said only once the sponsor is named; then the comment, and past its end the next reel; watched, it leaves the feed, and Reels on the menu still has it', { storage: { ...ACCOUNT, 'home:tab:v1': 'feed', 'correspondence:energy:v1': { earned: 34, spent: 0, boards: [] } } }, async (page) => {
       await page.goto(`${origin}/`);
       await page.waitForSelector('#panel-feed:not([hidden])');
       assert.equal(await page.locator('#feed-reels').isHidden(), true, 'not before half a bar');
@@ -3116,7 +3116,7 @@ async function main() {
       await page.waitForTimeout(470);
       const said = [];
       const paidAt = [];
-      for (let i = 0; i < 19; i += 1) {
+      for (let i = 0; i < 18; i += 1) {
         if (i === 0) {
           await page.locator('#reel-play').click();
           await page.waitForSelector('#reel-next:not([hidden])'); // (after the first line, how it goes on)
@@ -3134,7 +3134,10 @@ async function main() {
       assert.equal(said[16], 'don’t fall out of step');
       assert.equal(paidAt[0], 9, 'the partnership is said only once the sponsor is named');
       assert.equal(said[17], '', 'after the last line, the comment');
-      assert.equal(said[18], 'I opened up Wealthmart', 'and then from the top');
+      await page.keyboard.press('ArrowDown'); // (past its end is the next reel, as in any feed)
+      await page.waitForFunction(() => document.title.startsWith('lord.pine') && document.querySelectorAll('#screens .screen').length === 1);
+      assert.equal(new URL(page.url()).pathname, '/reels/pine/');
+      assert.equal(await page.locator('#reel-play').isVisible(), true, 'which begins with a tap on play, as any does');
       await page.locator('.reel .penny-back').click();
       await page.waitForSelector('.screen-home #feed-empty:not([hidden])');
       assert.equal(await page.locator('.feed-reel').count(), 0, 'watched to its end, it has left the feed');
@@ -3142,6 +3145,81 @@ async function main() {
       await page.locator('#tab-lobby').click();
       await page.locator('#menu-reels').click();
       await page.waitForSelector('.screen-reel .reel-cam');
+    }),
+
+    // Lord Pine's reel (penny/dignitary.js). The owner, 5 December 2026: "You can only use dialogue from the reference
+    // material. You can write any animated non-verbal scenes though." The reference material's dialogue is below, whole.
+    check('Lord Pine\'s reel: in the feed in the middle of the second bar; every word said is a word of the messages it was made from, in their order; a scene with no words is told to screen readers; nobody to follow; watched, it leaves the feed, and past its end is Marcus Pell\'s', { storage: { ...ACCOUNT, 'home:tab:v1': 'feed', 'reel:marcus:watched:v1': true, 'correspondence:energy:v1': { earned: 104, spent: 0, boards: [] } } }, async (page) => {
+      const MESSAGES = [
+        'Any update? 😜 I’m a little invested in that cute tree now',
+        'He’s currently naked which is unbefitting of the dignitary that he is, Lord Pine of Richmond',
+        'His closest allies just call him Pine though',
+        'There’s major controversy about his lineage. The talk of the town is that he’s actually of Spruce but no one would accept a Pine of Spruce and so there was some trickery involved. I don’t know - it’s a whole thing.',
+      ].join(' ');
+      await page.goto(`${origin}/`);
+      await page.waitForSelector('#feed-empty:not([hidden])');
+      assert.equal(await page.locator('.feed-reel').count(), 0, 'not before a bar and a half');
+      await page.evaluate(() => localStorage.setItem('correspondence:energy:v1', JSON.stringify({ earned: 105, spent: 0, boards: [] })));
+      await page.reload();
+      await page.waitForSelector('.feed-reel');
+      assert.equal(await page.locator('#feed-count').textContent(), '1', 'it is waiting on you, like anything else');
+      assert.match(await page.locator('.feed-reel').textContent(), /lord\.pine/);
+      await page.locator('.feed-reel').click();
+      await page.waitForSelector('.screen-reel .reel-cam');
+      await page.waitForFunction(() => document.querySelectorAll('#screens .screen').length === 1);
+      assert.equal(await page.title(), 'lord.pine · correspondence.lol');
+      assert.equal(await page.locator('#reel-follow').isHidden(), true, 'nobody to follow');
+      assert.equal(await page.locator('#reel-more').isHidden(), true, 'and no more to its caption');
+      const said = [];
+      const scenes = [];
+      for (let i = 0; i < 14; i += 1) {
+        if (i === 0) await page.locator('#reel-play').click();
+        else await page.keyboard.press('ArrowDown');
+        await page.waitForFunction((n) => document.querySelector('#reel-progress').style.transform.includes(`${n}`), String((i + 1) / 14).slice(0, 5));
+        const words = await page.locator('#reel-said').textContent();
+        if (words) said.push(words);
+        else {
+          scenes.push(i);
+          assert.equal(await page.locator('#reel-said').isHidden(), true, 'a scene shows no words');
+          assert.ok((await page.locator('#reel-seen').textContent()).length > 20, 'and is told to those who cannot see it');
+        }
+        assert.equal(await page.locator('#reel-paid').isHidden(), true, 'nobody paid for this one');
+        await page.waitForTimeout(470);
+      }
+      assert.equal(said.join(' '), MESSAGES, 'every word said, and nothing else');
+      assert.deepEqual(scenes, [5, 13], 'and two scenes with no words: the ribbon, and the end');
+      // (the caption and what a link to it shows are words of the messages too)
+      assert.ok(MESSAGES.includes(await page.locator('#reel-cap p').textContent()));
+      // past its end, round to the first
+      await page.keyboard.press('ArrowDown');
+      await page.waitForFunction(() => document.title.startsWith('marcus.pell') && document.querySelectorAll('#screens .screen').length === 1, null, { timeout: 5000 });
+      assert.equal(await page.locator('#reel-follow').isVisible(), true, 'past its end, Marcus Pell\'s, who can be followed');
+      await page.locator('.reel .penny-back').click();
+      await page.waitForSelector('.screen-home #feed-empty:not([hidden])');
+      assert.equal(await page.locator('.feed-reel').count(), 0, 'watched to its end, it has left the feed');
+    }),
+
+    check('Lord Pine\'s reel, the pictures: the candle is seen saying it; he is bare of squares until it is said, and covered from then on; with less motion asked for, the picture does not break up at the end', { reducedMotion: 'reduce' }, async (page) => {
+      await page.goto(`${origin}/reels/pine/`);
+      await page.waitForSelector('.reel-cam');
+      const shown = () => page.evaluate(() => ({
+        shot: [...document.querySelectorAll('.reel-cam .shot')].filter((one) => one.style.display !== 'none').map((one) => one.classList[1]),
+        censored: document.querySelector('.shot-room .pine-censor').style.display !== 'none',
+        broken: document.querySelector('.reel-glitch').style.display !== 'none',
+      }));
+      assert.deepEqual(await shown(), { shot: ['shot-room'], censored: false, broken: false }, 'before anything is said: his room, and nothing to hide');
+      await page.locator('#reel-play').click();
+      for (let i = 1; i <= 3; i += 1) { await page.waitForTimeout(470); await page.keyboard.press('ArrowDown'); }
+      await page.waitForFunction(() => document.querySelector('#reel-said').textContent.startsWith('which is unbefitting'));
+      await page.waitForFunction(() => document.querySelector('.shot-head').style.display !== 'none');
+      assert.deepEqual((await shown()).shot, ['shot-head'], 'one place at a time: the interview');
+      await page.waitForTimeout(470);
+      await page.keyboard.press('ArrowDown');
+      await page.waitForFunction(() => document.querySelector('.shot-room').style.display !== 'none' && document.querySelector('.shot-room .pine-censor').style.display !== 'none');
+      for (let i = 5; i <= 13; i += 1) { await page.waitForTimeout(470); await page.keyboard.press('ArrowDown'); }
+      await page.waitForFunction(() => document.querySelector('#reel-seen').textContent.includes('reflection'));
+      await page.waitForTimeout(3400); // (where the picture breaks up, for those who have not asked for less)
+      assert.equal((await shown()).broken, false);
     }),
 
     check('Marcus Pell\'s reel, shared: the share mark opens the phone\'s share sheet with the reel\'s address; with no share sheet, the address is copied and a short line says so', {}, async (page) => {

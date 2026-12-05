@@ -964,7 +964,8 @@
   </template>
 
   <template id="screen-reel">
-    <!-- A reel: Marcus Pell, an extension ladder, says something heartfelt, and then something else. Swipe up for each line: see penny/reel.js. -->
+    <!-- A reel: Marcus Pell, an extension ladder, says something heartfelt, and then something else. Swipe up for each line: see penny/reel.js.
+         It is written as his; another reel (Lord Pine's, penny/dignitary.js) makes it its own when it comes up. -->
     <main class="reel" tabindex="-1" aria-label="A reel from marcus.pell. Swipe up, or press the down arrow, for each line.">
       <svg class="reel-scene" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label="An aluminium extension ladder with a friendly face films himself in a tidy home office. A chart on the wall shows one line climbing away from another."></svg>
       <a href="/" class="penny-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5.5M11 6l-6 6 6 6"/></svg></a>
@@ -980,6 +981,8 @@
       <div class="reel-low">
         <button type="button" id="reel-next" class="reel-next" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>Swipe up</button>
         <p id="reel-said" class="reel-said" aria-live="polite"></p>
+        <!-- (a beat with no words in it: what is shown, for those who cannot see it) -->
+        <p id="reel-seen" class="sr-only" aria-live="polite"></p>
         <p id="reel-comment" class="reel-comment" hidden><i aria-hidden="true"></i><span>Go get that paper boiiiii!</span></p>
         <p class="reel-who"><span class="reel-avatar" aria-hidden="true">MP</span><strong>marcus.pell</strong><button type="button" id="reel-follow" class="reel-follow" aria-pressed="false"><span>Follow</span></button></p>
         <p id="reel-paid" class="reel-paid" hidden>Paid partnership with Penny’s Energy</p>

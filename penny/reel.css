@@ -112,6 +112,7 @@ html:has(.screen-reel), html:has(.screen-reel) body { overscroll-behavior: none;
   transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease;
 }
 .reel-follow[aria-pressed="true"] span { background: rgb(255 255 255 / 0.88); border-color: transparent; color: #2a3540; text-shadow: none; }
+.reel-follow[hidden], .reel-cap button[hidden] { display: none; } /* (a reel with nobody to follow, or no more to its caption) */
 .reel-follow:focus-visible { outline: none; }
 .reel-follow:focus-visible span { outline: 2px solid #fff; outline-offset: 2px; }
 .reel-paid { font-size: var(--text-fine); opacity: 0.9; margin-top: -0.25rem !important; }

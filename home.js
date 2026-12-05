@@ -8,8 +8,9 @@ import { avatar, openProfile, randomLook, savedLook } from '/shared/profile.js';
 import { roomLook } from '/shared/place.js';
 import { cachedProfile, fetchProfile, saveProfile, startAfresh } from '/shared/account.js';
 import { load, save } from '/shared/identity.js';
-import { BAR, ENERGY_KEY, held, read as readEnergy, reelFound } from '/shared/energy.js';
+import { BAR, ENERGY_KEY, held, read as readEnergy, reelFound, secondReelFound } from '/shared/energy.js';
 import { WATCHED_KEY as MARCUS_WATCHED, poster as marcusPoster } from '/penny/marcus.js';
+import { WATCHED_KEY as PINE_WATCHED, poster as pinePoster } from '/penny/pine.js';
 import { earned as meadowOwned, wear, wearing } from '/shared/meadow.js';
 import { ASK, BEGINNING, HELLO, PLEASE, SIGH, THIS_WAY, TRILL, hasDot, hasWalked, placeReached, playAt } from '/penny/penny.js';
 import { claim as callPal } from '/penny/pal.js';
@@ -174,18 +175,23 @@ export function mount(root, life) {
   });
 
   // Marcus Pell's reel waits in the feed like anything else, once half a bar of energy is earned, until it is watched.
-  const reelWaiting = () => reelFound(readEnergy(load(ENERGY_KEY))) && !load(MARCUS_WATCHED);
-  function reelItem() {
+  // Lord Pine's the same, in the middle of the next bar.
+  const REELS = [
+    { at: '/reels/marcus/', who: 'marcus.pell', line: 'Real talk about who gets to climb 🪜', poster: marcusPoster, found: reelFound, watched: MARCUS_WATCHED },
+    { at: '/reels/pine/', who: 'lord.pine', line: 'it’s a whole thing.', poster: pinePoster, found: secondReelFound, watched: PINE_WATCHED },
+  ];
+  const reelsWaiting = () => { const energy = readEnergy(load(ENERGY_KEY)); return REELS.filter((reel) => reel.found(energy) && !load(reel.watched)); };
+  function reelItem(reel) {
     const li = document.createElement('li');
-    li.innerHTML = `<a href="/reels/marcus/" class="feed-item feed-reel"><span class="poster" aria-hidden="true">${marcusPoster()}</span>`
-      + '<span class="words"><em>Reel</em><strong>marcus.pell</strong><span>Real talk about who gets to climb 🪜</span></span>'
+    li.innerHTML = `<a href="${reel.at}" class="feed-item feed-reel"><span class="poster" aria-hidden="true">${reel.poster()}</span>`
+      + `<span class="words"><em>Reel</em><strong>${reel.who}</strong><span>${reel.line}</span></span>`
       + '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6l11-6.8z" fill="currentColor"/></svg></span></a>';
     return li;
   }
 
   function showFeed() {
-    const reel = reelWaiting();
-    const waiting = items.length + (reel ? 1 : 0);
+    const reels = reelsWaiting();
+    const waiting = items.length + reels.length;
     tabs.count.hidden = waiting === 0;
     tabs.count.textContent = waiting > 9 ? '9+' : String(waiting);
     tabs.feed.setAttribute('aria-label', waiting ? `Feed, ${waiting} waiting` : 'Feed');
@@ -218,7 +224,7 @@ export function mount(root, life) {
       li.append(a);
       return li;
     }));
-    if (reel) feed.list.append(reelItem());
+    feed.list.append(...reels.map(reelItem));
     lightRooms();
     feed.empty.hidden = waiting > 0;
     feed.note.textContent = recentRooms().length === 0 ? 'Open or join a room in the lobby to play with friends.'

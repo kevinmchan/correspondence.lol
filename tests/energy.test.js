@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BAR, FOLK, LARGEST, POST, REEL_AT, SMALLEST, bar, earnedOn, folkOf, meadowEarned, finish, fresh, held, most, played, read, reelFound, spend } from '../shared/energy.js';
+import { BAR, FOLK, LARGEST, POST, REEL_AT, SECOND_REEL_AT, SMALLEST, bar, earnedOn, folkOf, meadowEarned, finish, fresh, held, most, played, read, reelFound, secondReelFound, spend } from '../shared/energy.js';
 import { MAX_SIZE, MIN_SIZE } from '../postmarks/game.js';
 
 const at = (size, seed, found, status = 'playing') => ({ size, seed, found, status });
@@ -98,6 +98,14 @@ test('Marcus Pell\'s reel is found in the feed once half a bar is earned, and st
   assert.equal(reelFound({ ...fresh(), earned: REEL_AT }), true, 'passing it is all it takes');
   assert.equal(reelFound(spend({ ...fresh(), earned: REEL_AT }, 10).state), true, 'spending does not take it away');
   assert.equal(reelFound({ ...fresh(), earned: BAR * 3 }), true, 'nor do later bars');
+});
+
+test('Lord Pine\'s reel is found in the middle of the second bar', () => {
+  assert.equal(SECOND_REEL_AT, BAR * 1.5);
+  assert.equal(secondReelFound({ ...fresh(), earned: REEL_AT }), false, 'not with the first');
+  assert.equal(secondReelFound({ ...fresh(), earned: SECOND_REEL_AT - 1 }), false, 'not before');
+  assert.equal(secondReelFound({ ...fresh(), earned: SECOND_REEL_AT }), true);
+  assert.equal(reelFound({ ...fresh(), earned: SECOND_REEL_AT }), true, 'and the first is found still');
 });
 
 test('the bar is everything earned, about five games for now, and its first fill is the meadow', () => {

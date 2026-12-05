@@ -1,3 +1,6 @@
+// The reels, and the first of them. This plays whichever reel the address names
+// (SHOWS, below): Marcus Pell's, written here, or Lord Pine's (penny/dignitary.js).
+//
 // A reel (/reels/marcus/): Marcus Pell, an aluminium extension ladder, films himself
 // in his home office and says something heartfelt, and then something else.
 // It is satire: a sincere post about the line between those whose money makes
@@ -12,7 +15,7 @@
 // be watched at any time from Reels on the home page's menu.
 //
 // Swipe up (scroll, or the arrow keys) for each line. The last line, then the
-// comment under it; then from the top again. The share mark on the rail opens
+// comment under it; then the next reel. The share mark on the rail opens
 // the phone's share sheet with the reel's address (/reels/marcus/), whose
 // preview in a message is a frame of it (reels/reels.js). Follow, beside his
 // name, puts him in the world: he wanders about behind the home page
@@ -30,6 +33,8 @@
 import { audio, holdMusic, isMusicOff, isMuted } from '/postmarks/sound.js';
 import { FOLLOW_KEY, WATCHED_KEY, body, mouthPath } from './marcus.js';
 import { load, save } from '/shared/identity.js';
+import { go as goTo } from '/shared/nav.js';
+import { PINE } from './dignitary.js';
 
 // --- His room: cold, tidy, lit for camera. The chart on the wall is his. ----------------------
 // (The picture is 360 by 640 and fills the phone, cut at the sides on a tall one: what matters is in the middle.)
@@ -92,8 +97,6 @@ const LINES = [
 ];
 // The comment under it, in somebody else's voice.
 const COMMENT = { text: 'Go get that paper boiiiii!', mood: { pitch: 1.1, rate: 1.15, contour: 'up', lastHold: 7, lastGlide: 0.55, vib: 55, vibRate: 6 }, them: true, before: (s) => s.notify(0) };
-const STEPS = LINES.length + 1;
-const PAID_FROM = LINES.findIndex((line) => line.paid);
 
 // --- How he says it ---------------------------------------------------------------------------
 // Vowels as two formants, and how open the mouth is for each.
@@ -153,7 +156,8 @@ function plan(text, mood) {
 }
 
 // The sound of it all, on the app's own engine. Made when the screen comes up; quiet when it goes.
-function soundsFor(life) {
+// A reel may bring voices of its own (`throats`) and sounds of its own (`score`, made from the same few tools).
+function soundsFor(life, show) {
   let made = null; // { ctx, out, echo, noise }
   const make = () => {
     const engine = audio();
@@ -339,7 +343,9 @@ function soundsFor(life) {
   const THROATS = {
     marcus: { wave: 'triangle', pitch: 0.86, formant: 0.95, q: 6, ping: 0.025, ring: true },
     them: { wave: 'sawtooth', pitch: 1.35, formant: 1.1, q: 6 },
+    ...show.throats,
   };
+  Object.assign(score, show.score?.({ tone, hiss, bell, effects, music }));
   let line = null; // the line being said, to quiet it if another is asked for first
   function speak(said, mood, who) {
     const planned = plan(said, mood);
@@ -407,22 +413,8 @@ function soundsFor(life) {
   return { score, speak, ready: () => Boolean(audio()) };
 }
 
-// --- The screen ------------------------------------------------------------------------------
-export function mount(root, life) {
-  document.title = 'marcus.pell · correspondence.lol';
-  const main = root.querySelector('.reel');
-  const scene = root.querySelector('.reel-scene');
-  const said = root.querySelector('#reel-said');
-  const next = root.querySelector('#reel-next');
-  const play = root.querySelector('#reel-play');
-  const comment = root.querySelector('#reel-comment');
-  const paid = root.querySelector('#reel-paid');
-  const progress = root.querySelector('#reel-progress');
-  const cap = root.querySelector('#reel-cap');
-  const more = root.querySelector('#reel-more');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sounds = soundsFor(life);
-
+// --- Marcus, alive: breathing, blinking, a nod with the words, a camera held in a hand ------------
+function marcusStage(scene, { still, life, sounds, speech }) {
   scene.insertAdjacentHTML('beforeend', `<g class="reel-cam">${ROOM}<g transform="translate(0 -64)">${body()}</g></g>`);
   const $ = (id) => scene.querySelector(`#${id}`);
   const cam = scene.querySelector('.reel-cam');
@@ -435,12 +427,112 @@ export function mount(root, life) {
   parts.browL.style.transformOrigin = 'right center';
   parts.browR.style.transformOrigin = 'left center';
 
+  const ease = (x) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
+  const t0 = performance.now();
+  let blinkAt = -9;
+  let nextBlink = 1.5;
+  let tellAt = -9;
+  let nextTell = 4;
+  function frame(now) {
+    if (life.over) return;
+    const said = speech();
+    const t = Math.max(0, (now - t0) / 1000);
+    // His mouth follows the syllables he is saying: open by the vowel, shut between them.
+    let open = 0;
+    let talking = false;
+    let sincere = 0;
+    let wink = 0;
+    if (said) {
+      const tau = now / 1000 - said.start;
+      talking = tau > -0.05 && tau < said.planned.end + 0.1;
+      const one = said.planned.syl.find((s) => tau >= s.at && tau < s.at + s.dur);
+      if (one) open = (VOWEL[one.v] || VOWEL.e)[2] * Math.sin(Math.PI * Math.min(1, ((tau - one.at) / one.dur) * 1.3)) ** 0.6;
+      if (said.line.sincere) sincere = ease((tau + 0.2) / 0.5);
+      if (said.line.wink) {
+        const w = tau - said.planned.end;
+        if (w > -0.15 && w < 0.75) wink = ease((w + 0.15) / 0.12) * (1 - ease((w - 0.6) / 0.15));
+      }
+    }
+    parts.mouth.setAttribute('d', mouthPath(open));
+    const lift = (3 + sincere * 5) * 0.4;
+    parts.browL.style.transform = `translateY(${-lift}px) rotate(${-4 - sincere * 6}deg)`;
+    parts.browR.style.transform = `translateY(${-lift}px) rotate(${4 + sincere * 6}deg)`;
+    const breath = Math.sin(t * 1.4) * 0.5 + 0.5;
+    parts.torso.style.transform = `translateY(${-breath * 2}px)`;
+    parts.head.style.transform = `translateY(${-breath * 2.6 + (open * 2.4 + Math.sin(t * 0.7) * 1.2) * 0.6}px) rotate(${Math.sin(t * 0.45) * 1.6}deg)`;
+    cam.style.transform = `translate(${Math.sin(t * 0.37) * 3}px, ${Math.sin(t * 0.51 + 1) * 2.4}px) rotate(${Math.sin(t * 0.29) * 0.5}deg) scale(1.03)`;
+    parts.arm.style.transform = `translate(${Math.sin(t * 0.37) * -2}px, ${Math.sin(t * 0.51 + 1) * -1.6}px)`;
+    // His tell, only in the quiet between lines: he looks down, and hauls his lower section up.
+    if (t > nextTell && !talking) {
+      tellAt = t;
+      nextTell = t + 6 + Math.random() * 5;
+      sounds.score.tell();
+    }
+    const k = t - tellAt;
+    const g = k < 0.25 ? ease(k / 0.25) : k < 0.9 ? 1 : 1 - ease((k - 0.9) / 0.25);
+    for (const pupil of parts.pupils) pupil.style.transform = `translate(0px, ${7 * g}px)`;
+    parts.base.style.transform = `translateY(${-58 * g}px)`;
+    if (t > nextBlink) {
+      blinkAt = t;
+      nextBlink = t + 2.2 + Math.random() * 3.4;
+    }
+    const b = t - blinkAt;
+    const shut = b < 0.07 ? b / 0.07 : b < 0.18 ? 1 - (b - 0.07) / 0.11 : 0;
+    parts.lids[0].style.transform = `scaleY(${Math.max(shut, wink)})`;
+    parts.lids[1].style.transform = `scaleY(${shut})`;
+    requestAnimationFrame(frame);
+  }
+  if (!still) requestAnimationFrame(frame);
+  else life.setInterval(() => { // drawn at rest; only his mouth moves, with what he says
+    const said = speech();
+    if (!said) return;
+    const tau = performance.now() / 1000 - said.start;
+    const one = said.planned.syl.find((s) => tau >= s.at && tau < s.at + s.dur);
+    parts.mouth.setAttribute('d', mouthPath(one ? 0.6 : 0));
+  }, 80);
+}
+
+// --- The reels --------------------------------------------------------------------------------
+// Each is what is said, in beats (`lines`; one with no words is a scene, held for `hold` seconds and told to screen
+// readers by `seen`), the comment under it if it has one, who is heard when a line does not say (`voice`), the keys it
+// keeps (`watched`, `follow`), and how its picture is drawn and kept alive (`stage`). Marcus's is the page as it is
+// written (index.html); another dresses the page as its own (`dress`). Past the end of one is the next, and round again.
+const MARCUS = {
+  id: 'marcus', path: '/reels/marcus/', handle: 'marcus.pell', line: 'Real talk about who gets to climb 🪜',
+  lines: LINES, comment: COMMENT, voice: 'marcus', watched: WATCHED_KEY, follow: FOLLOW_KEY, stage: marcusStage,
+};
+const SHOWS = [MARCUS, PINE];
+
+// --- The screen ------------------------------------------------------------------------------
+export function mount(root, life) {
+  const show = SHOWS.find((one) => location.pathname.startsWith(one.path)) ?? MARCUS;
+  const LINES = show.lines; // (this reel's, whichever it is)
+  const COMMENT = show.comment ?? null;
+  const STEPS = LINES.length + (COMMENT ? 1 : 0);
+  const PAID_FROM = LINES.findIndex((line) => line.paid);
+  document.title = `${show.handle} · correspondence.lol`;
+  const main = root.querySelector('.reel');
+  const scene = root.querySelector('.reel-scene');
+  const said = root.querySelector('#reel-said');
+  const seen = root.querySelector('#reel-seen');
+  const next = root.querySelector('#reel-next');
+  const play = root.querySelector('#reel-play');
+  const comment = root.querySelector('#reel-comment');
+  const paid = root.querySelector('#reel-paid');
+  const progress = root.querySelector('#reel-progress');
+  const cap = root.querySelector('#reel-cap');
+  const more = root.querySelector('#reel-more');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sounds = soundsFor(life, show);
+  show.dress?.(root);
+
   // The app's music stands aside while the reel has the floor.
   holdMusic(true);
   life.onEnd(() => holdMusic(false));
 
   let at = -1; // the line on screen (-1: none yet; LINES.length: the comment)
   let speech = null; // { start, planned, line }
+  show.stage(scene, { still, life, sounds, speech: () => speech, VOWEL });
 
   function say(index) {
     at = index;
@@ -449,10 +541,11 @@ export function mount(root, life) {
     const start = () => {
       if (life.over || at !== index) return;
       line.before?.(sounds.score);
-      const planned = sounds.speak(line.text, line.mood, line.them ? 'them' : 'marcus');
+      // (a scene has no words: nothing is said, and it is held for as long as it asks)
+      const planned = line.text ? sounds.speak(line.text, line.mood, line.who ?? (line.them ? 'them' : show.voice)) : { syl: [], end: line.hold ?? 2 };
       line.under?.(sounds.score, planned.end);
       line.after?.(sounds.score, planned.end);
-      speech = { start: performance.now() / 1000 + 0.04, planned, line };
+      speech = { start: performance.now() / 1000 + 0.04, planned, line, index };
     };
     // (the first touch wakes the sound engine a moment after it lands: the line waits for it, briefly)
     if (sounds.ready()) start();
@@ -468,17 +561,19 @@ export function mount(root, life) {
       void said.offsetWidth;
       said.classList.add('in');
     } else said.textContent = '';
-    comment.hidden = index !== LINES.length;
-    if (index === LINES.length) save(WATCHED_KEY, true); // watched to its end: it leaves the feed
-    paid.hidden = index < PAID_FROM;
+    seen.textContent = line.seen ?? '';
+    comment.hidden = !COMMENT || index !== LINES.length;
+    if (index === STEPS - 1) save(show.watched, true); // watched to its end: it leaves the feed
+    paid.hidden = PAID_FROM < 0 || index < PAID_FROM;
     // (the play button goes once it has begun; "Swipe up" is shown after the first line, to say how it goes on)
     for (const gone of [play, next]) if (document.activeElement === gone) main.focus({ preventScroll: true }); // (the focus does not go with it)
     play.hidden = true;
     next.hidden = index !== 0;
     progress.style.transform = `scaleX(${(index + 1) / STEPS})`;
   }
-  const advance = () => say(at + 1 >= STEPS ? 0 : at + 1);
-
+  // Past its end is the next reel, as in any feed; past the last, the first again.
+  const onward = SHOWS[(SHOWS.indexOf(show) + 1) % SHOWS.length];
+  const advance = () => (at + 1 >= STEPS ? goTo(onward.path, { replace: true }) : say(at + 1));
   // Swipe up, scroll, or a key, for the next line. Not quicker than a line can start.
   // It begins with a tap on the play button (or a key): a phone lets sound start only on a tap, and a swipe is not
   // one, so a reel begun by a swipe would be silent to its end. A swipe before then nudges the play button instead.
@@ -526,7 +621,7 @@ export function mount(root, life) {
   // is copied, and a short line beside the rail says so; where it cannot be copied either, the line is the address.
   const share = root.querySelector('#reel-share');
   const shared = root.querySelector('#reel-shared');
-  const address = `${location.origin}/reels/marcus/`; // (its own address, with its own preview: reels/reels.js)
+  const address = `${location.origin}${show.path}`; // (its own address, with its own preview: reels/reels.js)
   let sharedTimer = 0;
   const tell = (words) => {
     shared.textContent = words;
@@ -534,7 +629,7 @@ export function mount(root, life) {
     sharedTimer = life.setTimeout(() => { shared.textContent = ''; }, 4000);
   };
   share.addEventListener('click', async () => {
-    const what = { title: 'marcus.pell', text: 'Real talk about who gets to climb 🪜', url: address };
+    const what = { title: show.handle, text: show.line, url: address };
     if (navigator.share && (!navigator.canShare || navigator.canShare(what))) {
       try {
         await navigator.share(what);
@@ -552,13 +647,14 @@ export function mount(root, life) {
   // Follow: followed, he is in the world, wandering about behind the home page (penny/wander.js). Pressed again, he is not.
   const follow = root.querySelector('#reel-follow');
   const showFollow = () => {
-    const on = load(FOLLOW_KEY) === true;
+    const on = load(show.follow) === true;
     follow.setAttribute('aria-pressed', String(on));
     follow.firstElementChild.textContent = on ? 'Following' : 'Follow';
   };
-  showFollow();
+  if (show.follow) showFollow();
+  else follow.hidden = true; // (nobody to follow into the world yet)
   follow.addEventListener('click', () => {
-    save(FOLLOW_KEY, load(FOLLOW_KEY) === true ? null : true);
+    save(show.follow, load(show.follow) === true ? null : true);
     showFollow();
   });
 
@@ -572,69 +668,6 @@ export function mount(root, life) {
     more.textContent = open ? 'less' : 'more';
     more.setAttribute('aria-expanded', String(open));
   });
-
-  // --- Alive: breathing, blinking, a nod with the words, a camera held in a hand -----------------
-  const ease = (x) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x));
-  const t0 = performance.now();
-  let blinkAt = -9;
-  let nextBlink = 1.5;
-  let tellAt = -9;
-  let nextTell = 4;
-  function frame(now) {
-    if (life.over) return;
-    const t = Math.max(0, (now - t0) / 1000);
-    // His mouth follows the syllables he is saying: open by the vowel, shut between them.
-    let open = 0;
-    let talking = false;
-    let sincere = 0;
-    let wink = 0;
-    if (speech) {
-      const tau = now / 1000 - speech.start;
-      talking = tau > -0.05 && tau < speech.planned.end + 0.1;
-      const one = speech.planned.syl.find((s) => tau >= s.at && tau < s.at + s.dur);
-      if (one) open = (VOWEL[one.v] || VOWEL.e)[2] * Math.sin(Math.PI * Math.min(1, ((tau - one.at) / one.dur) * 1.3)) ** 0.6;
-      if (speech.line.sincere) sincere = ease((tau + 0.2) / 0.5);
-      if (speech.line.wink) {
-        const w = tau - speech.planned.end;
-        if (w > -0.15 && w < 0.75) wink = ease((w + 0.15) / 0.12) * (1 - ease((w - 0.6) / 0.15));
-      }
-    }
-    parts.mouth.setAttribute('d', mouthPath(open));
-    const lift = (3 + sincere * 5) * 0.4;
-    parts.browL.style.transform = `translateY(${-lift}px) rotate(${-4 - sincere * 6}deg)`;
-    parts.browR.style.transform = `translateY(${-lift}px) rotate(${4 + sincere * 6}deg)`;
-    const breath = Math.sin(t * 1.4) * 0.5 + 0.5;
-    parts.torso.style.transform = `translateY(${-breath * 2}px)`;
-    parts.head.style.transform = `translateY(${-breath * 2.6 + (open * 2.4 + Math.sin(t * 0.7) * 1.2) * 0.6}px) rotate(${Math.sin(t * 0.45) * 1.6}deg)`;
-    cam.style.transform = `translate(${Math.sin(t * 0.37) * 3}px, ${Math.sin(t * 0.51 + 1) * 2.4}px) rotate(${Math.sin(t * 0.29) * 0.5}deg) scale(1.03)`;
-    parts.arm.style.transform = `translate(${Math.sin(t * 0.37) * -2}px, ${Math.sin(t * 0.51 + 1) * -1.6}px)`;
-    // His tell, only in the quiet between lines: he looks down, and hauls his lower section up.
-    if (t > nextTell && !talking) {
-      tellAt = t;
-      nextTell = t + 6 + Math.random() * 5;
-      sounds.score.tell();
-    }
-    const k = t - tellAt;
-    const g = k < 0.25 ? ease(k / 0.25) : k < 0.9 ? 1 : 1 - ease((k - 0.9) / 0.25);
-    for (const pupil of parts.pupils) pupil.style.transform = `translate(0px, ${7 * g}px)`;
-    parts.base.style.transform = `translateY(${-58 * g}px)`;
-    if (t > nextBlink) {
-      blinkAt = t;
-      nextBlink = t + 2.2 + Math.random() * 3.4;
-    }
-    const b = t - blinkAt;
-    const shut = b < 0.07 ? b / 0.07 : b < 0.18 ? 1 - (b - 0.07) / 0.11 : 0;
-    parts.lids[0].style.transform = `scaleY(${Math.max(shut, wink)})`;
-    parts.lids[1].style.transform = `scaleY(${shut})`;
-    requestAnimationFrame(frame);
-  }
-  if (!still) requestAnimationFrame(frame);
-  else life.setInterval(() => { // drawn at rest; only his mouth moves, with what he says
-    if (!speech) return;
-    const tau = performance.now() / 1000 - speech.start;
-    const one = speech.planned.syl.find((s) => tau >= s.at && tau < s.at + s.dur);
-    parts.mouth.setAttribute('d', mouthPath(one ? 0.6 : 0));
-  }, 80);
 
   main.focus({ preventScroll: true });
 }

@@ -5,6 +5,7 @@
 // screen it is on (the home page, the map, its story) hums through here.
 
 import { FOLLOW_KEY, WATCHED_KEY } from './marcus.js';
+import { WATCHED_KEY as PINE_WATCHED } from './pine.js';
 import { audio, holdMusic, isMuted, noise } from '/postmarks/sound.js';
 import { load, save } from '/shared/identity.js';
 import { A4, A5, C5, C6, D5, E5, G4, G5 } from './notes.js';
@@ -91,6 +92,7 @@ const STORY_KEYS = [
   STORY_KEY, WALKED_KEY, PLACE_KEY, DOT_KEY, 'penny:sound:v1', 'tags:found:v1', 'radio:taught:v1', 'radio:story:v1', 'postmarks:howto-solo:v1',
   'correspondence:energy:v1', 'correspondence:meadow:v1', 'correspondence:thanks:v1', // (the owner: "reset the energy too")
   WATCHED_KEY, // (Marcus Pell's reel, watched: with the energy gone, it is to be found again)
+  PINE_WATCHED, // (and Lord Pine's)
   FOLLOW_KEY, // (and Marcus followed: he is met again before he is in the world)
   'postmarks:ladder:v1', // (the level solo boards are drawn at: they start easy again, postmarks/difficulty.js)
 ];

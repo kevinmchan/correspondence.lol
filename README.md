@@ -13,11 +13,11 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `home.js`, `styles.css`, `app.js` | Home page (open a room, your rooms) and shared styles |
-| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), Marcus Pell's reel at `/reels/marcus/` (`reel.js`, with Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`), and the tags hidden in the app (`tags.js`) |
+| `penny/` | Penny: the introduction at `/?hello` (`hello.js`), scene two of the film, where you draw, at `/?slow` (`slow.js`); its voice (`penny.js`), Penny at life size (`pal.js`), the first quarter of the adventure at `/?walk` (`walk.js`, `places.js`), the sounds in the posts (`mail.js`), scene one of the film at `/?office` (`office.js`), the night at `/?sky` (`sky.js`, with its rules in `stars.js` and its sounds in `chimes.js`), the reels, played by `reel.js`: Marcus Pell's at `/reels/marcus/` (Marcus himself in `marcus.js`, and in your rooms once followed in `wander.js`) and Lord Pine's at `/reels/pine/` (`dignitary.js`, with Pine himself in `pine.js`), and the tags hidden in the app (`tags.js`) |
 | `room/` | A room, drawn as a building on the map (`room.css`): members, invitation code, games, chat; and its other world, through a portal (`worlds.js`, `worlds.css`); the meadow it wears once earned (`meadow.css`), and the meadow's folk (`folk.js`, `folk.css`) and its people walking about (`roam.js`) |
 | `postmarks/` | Postmarks, a co-operative logic puzzle (`game.js` is the rules, `hint.js` the reasoning, `difficulty.js` the rating of a board, `boards.js` the boards loaded from the server, `ui.js` the page) |
 | `shared/` | Server calls (`api.js`, `config.js`), device identity (`identity.js`), profiles and avatars (`profile.js`), chat (`chat.js`), live updates (`live.js`), a room's colour, roof and the small boards on its table (`place.js`), energy (`energy.js`) and the meadow it earns (`meadow.js`) |
-| `reels/` | Each reel at an address of its own, so a link to it shows a frame of it: the list and what a link to each shows (`reels.js`), the copies of the page (`marcus/index.html`, written by `npm run shell` with `shell.js`), and the frames (`marcus/preview.jpg`, made by `frame.cjs`) |
+| `reels/` | Each reel at an address of its own, so a link to it shows a frame of it: the list and what a link to each shows (`reels.js`), the copies of the page (`marcus/index.html`, `pine/index.html`, written by `npm run shell` with `shell.js`), and the frames (`marcus/preview.jpg`, `pine/preview.jpg`, made by `frame.cjs`) |
 | `vendor/` | Third-party code committed as-is (the Supabase Realtime client) |
 | `supabase/migrations/` | Database schema (Supabase project `correspondence`) |
 | `tests/` | Tests for the game rules, the puzzle generator, the rating of a board, Penny's places and the night's rules (`npm test`, needs only Node); `tests/browser/` plays Penny's part of the app in a real browser (`npm run e2e`, needs Playwright and takes a couple of minutes) and puts every screen on an iPhone mini (`npm run e2e:mini`); `tests/pr-control.cjs` is the control on pull requests |
@@ -1274,7 +1274,7 @@ white. It is the same in the light and the dark. The words are the owner's, word
   on a tap, and a swipe is not one, so a reel begun by a swipe was silent to its end when opened from a link (the owner,
   27 November 2026). A swipe before then gently nudges the play button. After the first line, "Swipe up" (which can
   also be pressed) says how it goes on; then swipe up, scroll, or the arrow keys, for each line, not quicker than one
-  every 450 ms. After the last line comes the comment under it, then the top again.
+  every 450 ms. After the last line comes the comment under it, then the next reel.
   "Paid partnership with Penny's Energy" is shown only once the sponsor is named (the punchline: nothing gives it
   away before). His caption shows its first line; "more" opens the rest, with the `#ad` at the end of it.
 - *Following.* "Follow", beside his name, is a button (the owner, 27 November 2026: "add the ability to follow
@@ -1308,6 +1308,36 @@ white. It is the same in the light and the dark. The words are the owner's, word
   hand. His tell, in the quiet between lines and never noticed: he looks down and hauls his lower section up after
   him, with the slide and click of aluminium. With reduced motion he is drawn at rest and only his mouth moves.
 
+**Lord Pine's reel** (`/reels/pine/`, `penny/dignitary.js`, with his body in `penny/pine.js`; the owner, 5 December 2026).
+A second reel, made from a photograph of a small potted tree with a gold star on it, in front of a dark television, and
+three messages about him. The owner: "in the style of the office meets family guy meets big mouth meets
+correspondence. As a constraint. You can only use dialogue from the reference material. You can write any animated
+non-verbal scenes though."
+
+- *The words.* Every word said is a word of those messages, in their order, split only into beats (`LINES`); so are
+  its caption and what a link to it shows. A check holds it to that (`tests/browser/penny.e2e.cjs`, "every word said").
+  The question is asked from behind the camera; the candle from his sideboard answers it; he never speaks. Nobody in
+  the messages is named in the reel.
+- *The pictures.* Four places (`shot`), one in the picture at a time, and a camera that cuts between them and zooms
+  (`cam`): his room; the interview, the candle in front of a window with the blinds down; and two cutaways to somewhere
+  else, a ribbon being cut and the portraits of his line. Each beat says what is in the picture as it goes
+  (`pose(tau, end)`: where the camera is, where he looks, what he hides), and the picture eases toward it. From the
+  moment it is said that he is naked he is covered in squares that never sit still, and covers himself, wherever he is
+  seen. Two beats have no words: they are held for a while (`hold`), show no line, and are told to screen readers
+  (`seen`, in `#reel-seen`).
+- *The end.* The room dims, his reflection in the television wears the lights he does not, and for a blink the
+  picture breaks up and the reflection looks out: the dark at the edge, as in the introduction's glimpse. It is this
+  session's reading of "meets correspondence", not the owner's choice; with less motion asked for it does not happen.
+- *The same page.* The page is written as Marcus's; `dress` makes it Pine's (his name, his caption, no "more", no
+  "Follow": following him into the world is not decided). `reel.js` plays whichever reel the address names (`SHOWS`):
+  the swipes, the play button, sharing, the bar along the foot, the voices and the tools the sounds are made from are
+  shared; a reel brings its lines, its voices (`throats`), its sounds (`score`) and its picture (`stage`).
+- *Past the end of a reel is the next* (`onward`), as in any feed, and past the last the first again; each begins with
+  its own tap on play. Before there were two, a reel went round to its own top.
+- *Where it is found.* In the feed in the middle of the second bar (`SECOND_REEL_AT` in `shared/energy.js`), until it
+  is watched to its end; past the end of Marcus's, which Reels on the menu opens; and by its address. The threshold is
+  this session's reading of the story doc ("in the middle of an energy bar"), not yet the owner's choice.
+
 **Each reel at an address of its own, with a preview** (the owner, 27 November 2026: "Will other reels get their own
 preview with this link structure?"). A messaging app shows a link as a picture, a title and a line, which it reads
 from the page at that address; it does not run the app, and GitHub Pages ignores what follows a "?". So each reel has
@@ -1316,7 +1346,8 @@ top that says what a link to it shows (`<!-- preview: … -->`). The reels, and 
 `reels/reels.js`; `npm run shell` (`reels/shell.js`) writes each copy, as it writes the room's, the game's and the music
 maker's, and fills the home page's own block. Each picture is a frame of the reel, 1200 by 630 and under 300 KB
 (WhatsApp shows none bigger), drawn from the app's own drawings by `node reels/frame.cjs` and kept in the repository:
-Marcus's is him in his room, saying "it sure does pay to have ⚡️." (`reels/marcus/preview.jpg`); the home page's is the
+Marcus's is him in his room, saying "it sure does pay to have ⚡️." (`reels/marcus/preview.jpg`); Pine's is him, just
+told, "He’s currently naked" (`reels/pine/preview.jpg`; one alone with `node reels/frame.cjs pine`); the home page's is the
 app's mark, name and line (`icons/preview.png`). A new reel is an entry in the list, a frame, and `npm run shell`.
 (`/?reel`, its first address, is gone: the owner did not need it kept.) A messaging app keeps what it has read of a
 link for a while, so a changed picture may take time to show where the link was sent before.
