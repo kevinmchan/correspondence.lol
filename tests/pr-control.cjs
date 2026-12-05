@@ -11,8 +11,15 @@
 //      or a stylesheet of the app (a .html or .css file outside tests/). One
 //      that mends a check, a rule of a game or the words of the README has no
 //      new state to put on a phone, and goes in on its passing runs (the
-//      owner's choice, 25 November 2026). What it takes away still counts: a
-//      pull request may not leave fewer test screens than it found.
+//      owner's choice, 25 November 2026). Nor is it asked of one that changes
+//      a page or a stylesheet without changing anything that is seen (what a
+//      page loads, say, or the order it loads it in): there is no new state to
+//      put on a phone then either (the owner's choice, 4 December 2026). That
+//      is said in the description, on a line of its own, with why:
+//          No visible change: the reason, in a sentence
+//      It needs no label, and the result says it was said, and why. What a
+//      pull request takes away still counts: it may not leave fewer test
+//      screens than it found.
 //   2. PASSING RUNS. The three suites pass: the unit tests (npm test), Penny in
 //      a browser (npm run e2e) and the app on a mini (npm run e2e:mini). A
 //      browser that is missing is a failure here, not a skip.
@@ -73,6 +80,17 @@ function exceptionsIn(body) {
   return asked;
 }
 
+// What a description says of a change to a page or a stylesheet that changes
+// nothing that is seen: the reason, or null. A line of its own, and a reason
+// that is a sentence.
+function unseenIn(body) {
+  for (const line of String(body ?? '').split(/\r?\n/)) {
+    const found = line.match(/^\s*(?:[-*]\s*)?No visible change:\s*(.*?)\s*$/i);
+    if (found && found[1].length >= 20) return found[1];
+  }
+  return null;
+}
+
 // A file of the interface: a page or a stylesheet of the app.
 const isInterface = (file) => /\.(html|css)$/i.test(file) && !/^tests\//.test(file);
 
@@ -91,6 +109,8 @@ function verdict({ before, after, suites, body = '', labels = [], changed = null
   const lines = [];
   const exceptions = [];
   let passes = true;
+  const grew = after.length > before.length && added.length > 0;
+  const faces = changed === null ? null : changed.filter(isInterface);
 
   const excused = (rule, what) => {
     if (asked[rule] && labelled) {
@@ -102,13 +122,15 @@ function verdict({ before, after, suites, body = '', labels = [], changed = null
     lines.push(`NOT MET: ${what}`);
     if (asked[rule]) lines.push(`  An exception is asked for in the description ("${asked[rule]}") but the pull request does not have the label "${LABEL}", which is the owner's to give.`);
     else if (labelled) lines.push(`  The pull request has the label "${LABEL}" but its description has no line "Exception (${RULES[rule]}): <why, in a sentence>".`);
+    else if (rule === 'screens' && faces !== null && removed.length === 0) lines.push(`  If nothing that is seen is changed, say so in the description, on a line of its own: "No visible change: <why, in a sentence>". Otherwise, to go in without it takes an exception: the label "${LABEL}", given by the owner, and a line in the description: "Exception (${RULES[rule]}): <why, in a sentence>".`);
     else lines.push(`  To go in without it takes an exception: the label "${LABEL}", given by the owner, and a line in the description: "Exception (${RULES[rule]}): <why, in a sentence>".`);
   };
 
-  const grew = after.length > before.length && added.length > 0;
-  const faces = changed === null ? null : changed.filter(isInterface);
+  const unseen = unseenIn(body);
   if (faces !== null && faces.length === 0 && !grew && removed.length === 0) {
     lines.push(`NOT ASKED: new test screens. It changes no page or stylesheet of the app. There are ${after.length}, as before.`);
+  } else if (faces !== null && unseen && !grew && removed.length === 0) {
+    lines.push(`NOT ASKED: new test screens. It changes ${faces.join(', ')}, and says that nothing seen is changed: ${unseen} There are ${after.length}, as before.`);
   } else if (grew) {
     lines.push(`MET: new test screens. ${after.length} where there were ${before.length}. New: ${added.join('; ')}.`);
   } else {
@@ -198,4 +220,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { LABEL, RULES, exceptionsIn, verdict, isInterface, onlyWords };
+module.exports = { LABEL, RULES, exceptionsIn, unseenIn, verdict, isInterface, onlyWords };

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { LABEL, exceptionsIn, verdict, onlyWords } = require('./pr-control.cjs');
+const { LABEL, exceptionsIn, unseenIn, verdict, onlyWords } = require('./pr-control.cjs');
 const here = (file) => new URL(file, import.meta.url);
 
 // The suite for the iPhone mini lists its own test screens (no browser needed).
@@ -53,6 +53,23 @@ test('new test screens are asked only of a pull request that changes a page or a
   assert.equal(verdict({ before: ['a', 'b'], after: ['a'], suites: passing, changed: ['jam/taste.js'] }).passes, false, 'it may not take a test screen away');
   assert.equal(verdict({ before: ['a', 'b'], after: ['a', 'c'], suites: passing, changed: ['jam/taste.js'] }).passes, false, 'nor swap one');
   assert.equal(verdict({ ...same, suites: failing, changed: ['jam/taste.js'] }).passes, false, 'and its runs still have to pass');
+});
+
+test('nor of one that changes a page or a stylesheet and nothing that is seen, when its description says so, and why', () => {
+  const body = 'Faster to open.\n\nNo visible change: only what the page asks for in its head, and when, is changed.';
+  assert.equal(unseenIn(body), 'only what the page asks for in its head, and when, is changed.');
+  const same = { before: ['a', 'b'], after: ['a', 'b'], suites: passing, changed: ['index.html', 'app.js'] };
+  const result = verdict({ ...same, body });
+  assert.equal(result.passes, true, 'no label is needed');
+  assert.deepEqual(result.exceptions, [], 'and it is not an exception');
+  assert.match(result.lines.join('\n'), /NOT ASKED: new test screens\. It changes index\.html, and says that nothing seen is changed: only what the page asks for/, 'the result says it was said, and why');
+  assert.equal(verdict({ ...same }).passes, false, 'not said');
+  assert.match(verdict({ ...same }).lines.join('\n'), /No visible change: <why, in a sentence>/, 'and it is told how to say so');
+  assert.equal(verdict({ ...same, body: 'No visible change: none' }).passes, false, 'a reason that is not a sentence');
+  assert.equal(verdict({ ...same, body: 'There is, I think, No visible change: only what the page asks for is changed.' }).passes, false, 'not on a line of its own');
+  assert.equal(verdict({ ...same, body, suites: failing }).passes, false, 'its runs still have to pass');
+  assert.equal(verdict({ ...same, body, after: ['a'] }).passes, false, 'and it may not take a test screen away');
+  assert.equal(verdict({ ...same, body, changed: null }).passes, false, 'what it changes is not known: asked');
 });
 
 test('without a new test screen it does not pass: renaming one, or swapping one for another, is not adding one', () => {

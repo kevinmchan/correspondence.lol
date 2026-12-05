@@ -207,8 +207,12 @@ every pull request by `.github/workflows/pr-control.yml`):
    not adding one.
    This is asked only of a pull request that changes the interface (a `.html`
    or `.css` file outside `tests/`): a fix to a check or to a rule of the app
-   has no new state to put on a phone, and goes in on its passing runs. No
-   pull request may leave fewer test screens than it found.
+   has no new state to put on a phone, and goes in on its passing runs. Nor
+   is it asked of one that changes a page or a stylesheet without changing
+   anything that is seen (what a page loads, or when): that is said in the
+   description, on a line of its own, with the reason in a sentence, and needs
+   no label: `No visible change: …`. The result of the check says it was said,
+   and why. No pull request may leave fewer test screens than it found.
 2. **Passing runs.** `npm test`, `npm run e2e` and `npm run e2e:mini` all
    pass. A browser that is missing is a failure there, not a skip.
 

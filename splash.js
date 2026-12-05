@@ -18,10 +18,25 @@
     root.remove();
     return;
   }
-  // the home screen is put on the page a moment after this starts: until its
-  // mark is there to pull back to, the screen simply stays red
+  // The home screen is put on the page a moment after this starts: until its
+  // mark is there to pull back to, the screen simply stays red, for as long as
+  // that takes. (It once gave up after 240 frames, which took the pull-back
+  // from whoever had waited longest for it, on a slow connection, and showed
+  // them a blank page instead.) What it must never do is stay up over a screen
+  // it cannot pull back to: so it goes at once if a screen arrives without a
+  // mark (shared/nav.js says when each one does).
   var mark = null;
-  var waited = 0;
+  var gone = false;
+  function leave() {
+    gone = true;
+    root.remove();
+    window.removeEventListener('resize', size);
+    window.removeEventListener('screen', arrived);
+  }
+  function arrived(event) {
+    if (!mark && !(event.detail && event.detail.root && event.detail.root.querySelector('.mark'))) leave();
+  }
+  window.addEventListener('screen', arrived);
 
   var canvas = root.querySelector('canvas');
   var ctx = canvas.getContext('2d');
@@ -56,21 +71,26 @@
     ctx.closePath();
   }
 
+  var began = null; // the first frame: the red is up
   var started = null;
   var hurry = null; // set by a tap: when, and how far along it was
   var through = false; // taps go to the page beneath
 
   function frame(now) {
+    if (gone) return;
+    if (began === null) began = now;
     if (!mark) {
       mark = document.querySelector('#screens .mark');
       if (!mark) {
-        if (++waited > 240) { root.remove(); return; } // it never came: get out of the way
         requestAnimationFrame(frame);
         return;
       }
       root.style.background = 'transparent'; // the canvas takes over from the plain red
     }
-    if (started === null) started = now;
+    // The beat of plain red is counted from when the red went up, not from
+    // when the page arrived under it: on a slow connection it has been held
+    // long enough already, and the move begins at once.
+    if (started === null) started = Math.max(now - HOLD, Math.min(now, began));
     var p = clamp((now - started - HOLD) / MOVE);
     if (hurry) p = clamp(hurry.from + (1 - hurry.from) * (now - hurry.at) / 260);
     var e = ease(p);
@@ -131,8 +151,7 @@
 
     if (p >= 1) {
       // it now lies exactly over the page's own mark: take it away
-      root.remove();
-      window.removeEventListener('resize', size);
+      leave();
       return;
     }
     requestAnimationFrame(frame);

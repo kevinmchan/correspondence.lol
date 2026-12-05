@@ -1096,6 +1096,43 @@ async function main() {
       assert.equal(await readout(), null, 'five more taps did not turn the probe off');
     }),
 
+    check('the splash waits for the home page however long it takes, and pulls back to it when it comes', { storage: ACCOUNT }, async (page) => {
+      // (the home page's script, five seconds late: longer than the splash once waited before giving up)
+      await page.route('**/home.js', async (route) => { await sleep(5000); await route.continue(); });
+      await page.addInitScript(() => {
+        const seen = { waiting: false, pulledBack: false };
+        window.__splash = seen;
+        const watch = () => {
+          const splash = document.getElementById('splash');
+          const mark = document.querySelector('#screens .mark');
+          if (splash && !mark) seen.waiting = true;
+          if (splash && mark && splash.style.background === 'transparent') seen.pulledBack = true; // (the drawing has taken over from the plain red)
+          if (splash || !document.body) requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+      });
+      await page.goto(origin);
+      await page.waitForSelector('#screens .mark', { state: 'attached', timeout: 15000 });
+      assert.equal(await page.evaluate(() => Boolean(document.getElementById('splash'))), true, 'the splash had gone before the home page came');
+      await page.waitForFunction(() => !document.getElementById('splash'));
+      assert.deepEqual(await page.evaluate(() => window.__splash), { waiting: true, pulledBack: true });
+    }),
+
+    check('the splash does not stay up over a screen it cannot pull back to: it goes as that screen arrives', { storage: ACCOUNT }, async (page) => {
+      // (The app has no such screen at the home address today: one is announced here, as shared/nav.js announces each,
+      // while the home page is still on its way.)
+      await page.route('**/home.js', async (route) => { await sleep(3000); await route.continue(); });
+      await page.goto(origin);
+      await page.waitForSelector('#splash canvas', { state: 'attached' });
+      await sleep(300);
+      assert.equal(await page.evaluate(() => Boolean(document.getElementById('splash')) && !document.querySelector('#screens .mark')), true, 'the splash is not waiting');
+      const left = await page.evaluate(() => {
+        window.dispatchEvent(new CustomEvent('screen', { detail: { name: 'other', root: document.createElement('div') } }));
+        return !document.getElementById('splash');
+      });
+      assert.equal(left, true, 'the splash was still up once a screen with no mark had arrived');
+    }),
+
     // (On an iPhone, waking the sound engine holds the page for a second. Here an engine that sleeps until it is asked
     // to wake stands in for it, and says when it was asked: inside one of a tap's events, or after them; and whether
     // the page had answered the tap by then. `onlyInATap`: a browser that will not wake it except inside a tap.)
@@ -1524,6 +1561,10 @@ async function main() {
       await page.waitForSelector('.jam-board .pad');
       await page.waitForFunction(() => document.querySelector('.layer .name')?.textContent === 'Bells', null, { timeout: 8000 });
       await open();
+      // (The layer reads "Bells" at the very start too, before the device's own sounds have been read: with the page's
+      // scripts there sooner, that moment was sometimes the one caught, and the drawer opened on the sound not yet
+      // gone. What is waited for is the drawer itself, as it is for the sound that arrives, above.)
+      await page.waitForFunction(() => document.querySelectorAll('.jam-sounds .rename').length === 1, null, { timeout: 8000 });
       assert.deepEqual(await names(), ['Elsewhere']);
       // deleted here: the server is told
       await page.locator('.jam-sounds button[aria-label="Delete Elsewhere"]').click();
@@ -1614,7 +1655,7 @@ async function main() {
       await page.locator('#jam-save').click();
       await page.locator('.jam-saved button[aria-label^="Share"]').first().click();
       await page.waitForFunction(() => document.querySelector('#jam-note')?.textContent.includes('Link copied'));
-      const link = await page.evaluate(() => navigator.clipboard.readText());
+      const link = await copiedBy(page); // (what this page copied: the machine's one clipboard had a radio's data on it once, copied by another check at the same moment)
       assert.match(link, /\/jam\/\?b=[A-Za-z0-9_-]{76}&s=a{19}1&o=--1-----$/);
       assert.deepEqual(shares.get('aaaaaaaaaaaaaaaaaaa1').map((one) => one.slot), [4, 5, 6]);
       // somebody else opens it (this browser, with nothing of the sharer's on it): the beat, and its sounds on the deck and in the drawer
@@ -3069,6 +3110,9 @@ async function main() {
       // it glints for whoever has stopped: nothing has been pressed for a few seconds now
       await page.waitForSelector('.tag-hidden.glint', { timeout: 14000 });
       // found. Going through it is a tumble: the picture comes up out of where the mark was
+      // (The night's script is slow to come, as on a phone's first visit: the picture waits for the screen that fell
+      // away to be gone, and is not lifted off the two of them. It was once counted on to have gone by then.)
+      await page.context().route('**/penny/sky.js', async (route) => { await sleep(900); await route.continue(); }); // (the context's, not the page's: by now the page's requests go through the service worker)
       await page.mouse.click((first.mark.left + first.mark.right) / 2, (first.mark.top + first.mark.bottom) / 2);
       await page.waitForSelector('.tag-rise', { timeout: 2000 });
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('tumbling')), true);

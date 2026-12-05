@@ -152,10 +152,29 @@ function tumble(from) {
       veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: quiet ? 1 : 360, fill: 'forwards' }).finished.catch(() => {}).then(() => veil.remove());
     });
   };
+  // The screen that fell away, gone: shared/nav.js takes it off the page a
+  // tumble's length after the night arrives, and the night arrives when its
+  // script has, which on a phone's first visit is not at once. That used to be
+  // counted on instead of waited for (120ms after the picture was upright),
+  // and with the night half a second late the picture was lifted off two
+  // screens, not one.
+  const fallen = () => new Promise((done) => {
+    const stage = document.getElementById('screens');
+    const alone = () => !stage || stage.querySelectorAll(':scope > .screen').length <= 1;
+    if (alone()) return done();
+    const watch = new MutationObserver(() => {
+      if (!alone()) return;
+      watch.disconnect();
+      done();
+    });
+    watch.observe(stage, { childList: true });
+  });
   const arrived = (event) => {
     if (event.detail?.name !== 'sky') return;
     window.removeEventListener('screen', arrived);
-    grown.finished.catch(() => {}).then(() => setTimeout(lift, quiet ? 0 : 120)); // (once it is upright, and the screen that fell away has gone)
+    // once it is upright, and a beat after; and once the screen that fell away has gone, however long that takes
+    const upright = grown.finished.catch(() => {}).then(() => new Promise((done) => setTimeout(done, quiet ? 0 : 120)));
+    Promise.all([upright, fallen()]).then(lift);
   };
   window.addEventListener('screen', arrived);
   setTimeout(() => {
