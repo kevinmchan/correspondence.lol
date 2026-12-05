@@ -20,7 +20,7 @@ the story between them as pauses: see [the story](https://claude.ai/artifact/Duc
 | `reels/` | Each reel at an address of its own, so a link to it shows a frame of it: the list and what a link to each shows (`reels.js`), the copies of the page (`marcus/index.html`, written by `npm run shell` with `shell.js`), and the frames (`marcus/preview.jpg`, made by `frame.cjs`) |
 | `vendor/` | Third-party code committed as-is (the Supabase Realtime client) |
 | `supabase/migrations/` | Database schema (Supabase project `correspondence`) |
-| `tests/` | Tests for the game rules, the puzzle generator, the rating of a board, Penny's places and the night's rules (`npm test`, needs only Node); `tests/browser/` plays Penny's part of the app in a real browser (`npm run e2e`, needs Playwright and takes a couple of minutes) and puts every screen on an iPhone mini (`npm run e2e:mini`); `tests/pr-control.cjs` is the control on pull requests |
+| `tests/` | Tests for the game rules, the puzzle generator, the rating of a board, the lessons, Penny's places and the night's rules (`npm test`, needs only Node); `tests/browser/` plays Penny's part of the app in a real browser (`npm run e2e`, needs Playwright and takes a couple of minutes) and puts every screen on an iPhone mini (`npm run e2e:mini`); `tests/pr-control.cjs` is the control on pull requests |
 | `.github/workflows/` | What GitHub runs on every pull request: the control (`pr-control.yml`) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Install metadata, offline caching, app icons |
 | `CNAME`, `.nojekyll` | GitHub Pages custom domain / serve files as-is |
@@ -830,6 +830,35 @@ Radio gives a loop (`jam/form.js`) is for listening, not for composing.
 What it still does not have, next to the game's music: more than eight steps,
 notes of different lengths, any way to choose the chords, and a deck that
 is saved with each beat.
+
+## Lessons
+
+`/jam/?learn` (`jam/learn.js`; the owner, 5 December 2026), reached by the
+cap at the top of the music maker: music and its theory, learnt by making it,
+a challenge at a time. The story is left out of it for now, and nobody
+teaches. A lesson is one row of the music maker's board, eight steps across,
+played by one drum. Listen plays what there is to make, twice round, with a
+light going along the row in time; then the tiles are yours, and what is put
+down plays round and round. Nothing is named beforehand: when the row is the
+lesson's own, its name is written, with a line or two saying what it is, and
+the beats are counted under its notes. Those lines are written for a reader
+of about ten (the owner: "roughly a grade 5 writing level"): short sentences,
+plain words, and a check holds them to it (`tests/lessons.test.js`).
+
+What there is to make, and when it has been made, is in `jam/lessons.js`
+(`judge()`), apart from the screen. A row that is nearly right gets one short
+line under it: the right shape begun on the wrong step, or more notes than
+there are in it. Anything else is left alone, to be listened to again. The
+loop is the music maker's own, played bare: without the chord it holds under
+each bar (`bare`, in `jam/engine.js`).
+
+There is one lesson, the smallest there could be:
+
+| Lesson | To make | Then said |
+| --- | --- | --- |
+| 1. Pulse | A kick on each of the four beats | "The pulse is the steady beat of a song. It is the part you tap your foot to." |
+
+Nothing is kept of a lesson done: it can be made again whenever it is opened.
 
 ## Liv Radio
 

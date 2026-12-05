@@ -759,6 +759,7 @@ export function mount(root, life) {
     standAgain(); // (the list may have grown under Penny)
   }
   $('jam-lab').addEventListener('click', () => go('/jam/?taste')); // the radio (jam/taste.js)
+  $('jam-learn').addEventListener('click', () => go('/jam/?learn')); // the lessons (jam/learn.js)
   el.save.addEventListener('click', () => {
     const beat = now();
     if (isEmpty(beat)) return;

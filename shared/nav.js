@@ -1,7 +1,7 @@
 // The app's one page, and the moves between its screens.
 //
 // The screens: the introduction to Penny (/?hello), scene one of the film (/?office) and scene two (/?slow), out of the story for now, home (/), opening and joining a room (/?open, /?join), the map walked with Penny (/?walk), the night sky (/?sky), Marcus Pell's reel (/reels/marcus/), a room
-// (/room/?id=…), a game (/postmarks/…) the music maker (/jam/) and its radio (/jam/?taste). Each is a template in the page and a module with a
+// (/room/?id=…), a game (/postmarks/…) the music maker (/jam/), its radio (/jam/?taste) and its lessons (/jam/?learn). Each is a template in the page and a module with a
 // mount(root, life) function. Going from one to another swaps what is on the
 // page without loading a new one, so the music keeps playing, and the two
 // screens can be on stage together for a moment: the one being left slides
@@ -33,6 +33,7 @@ const SCREENS = [
   { name: 'room', depth: 1, match: (path) => path.startsWith('/room'), load: () => import('/room/room.js') },
   { name: 'game', depth: 2, match: (path) => path.startsWith('/postmarks'), load: () => import('/postmarks/ui.js') },
   { name: 'taste', depth: 2, match: (path, url) => path.startsWith('/jam') && url.searchParams.has('taste'), load: () => import('/jam/taste.js') },
+  { name: 'learn', depth: 2, match: (path, url) => path.startsWith('/jam') && url.searchParams.has('learn'), load: () => import('/jam/learn.js') },
   { name: 'jam', depth: 1, match: (path) => path.startsWith('/jam'), load: () => import('/jam/jam.js') },
 ];
 const screenFor = (url) => SCREENS.find((screen) => screen.match(url.pathname, url)) ?? SCREENS.find((screen) => screen.name === 'home');
