@@ -994,7 +994,21 @@ async function main() {
       // while the sound so far is being played back, the portal waits
       await sleep(800);
       await page.locator('#walk-trail').click();
-      await page.locator('#walk-portal').click({ force: true });
+      // (The portal is pressed by the page itself, the moment the page says the sound is being played back. It was a
+      // second tap sent from here, a second message; this failed once on GitHub's machine (#162) and not in fourteen
+      // runs elsewhere, and what fits is that tap arriving with the sound, 2.6 s of it, already over, when the portal
+      // opens as it should. That was not seen, so the other way of failing is told apart: a playback that never
+      // starts is said in its own words.)
+      const during = await page.evaluate(() => new Promise((done) => {
+        const began = performance.now();
+        (function look() {
+          const busy = document.querySelector('#walk-board').classList.contains('busy');
+          if (busy) document.querySelector('#walk-portal').click();
+          if (busy || performance.now() - began > 5000) done(busy);
+          else requestAnimationFrame(look);
+        })();
+      }));
+      assert.ok(during, 'a tap on the sound so far did not set it playing: the map never waited');
       await sleep(600);
       assert.ok(/\?walk/.test(page.url()), 'the portal does not open in the middle of the sound');
       await h.idle();
