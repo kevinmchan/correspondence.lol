@@ -1,6 +1,6 @@
 /* A lesson (jam/learn.js): one row of the music maker's board, something to hear, and room for its name. */
 
-.learn { --c: #2aa198; width: 100%; max-width: 30rem; display: flex; flex-direction: column; align-items: center; gap: clamp(0.75rem, 2.2vh, 1.2rem); padding-top: 0.6rem; } /* (closer on a short screen: two rows, and all of it seen at once inside Safari on a mini) */
+.learn { --c: #2aa198; width: 100%; max-width: 30rem; display: flex; flex-direction: column; align-items: center; gap: clamp(0.6rem, 1.9vh, 1.2rem); padding-top: clamp(0rem, 1vh, 0.6rem); } /* (closer on a short screen: two rows, and all of it seen at once inside Safari on a mini) */
 .learn-step { margin: 0; font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-medium); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
 
 /* What is asked; and, once it is made, its name and what it is. The room for the longer of the two is kept from the
@@ -27,17 +27,16 @@
 #learn-play.playing .pause { display: block; }
 
 /* The row: the drum's name over eight tiles (the music maker's own: jam.css), and under them the beats, counted once it is made. */
-.learn-bar, .learn-rows { width: 100%; display: flex; flex-direction: column; gap: 0.5rem; }
+.learn-bar, .learn-rows { width: 100%; display: flex; flex-direction: column; gap: clamp(0.3rem, 0.9vh, 0.5rem); }
 .learn-sound { margin: 0; text-align: left; font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--muted); }
 .learn-row, .learn-given, .learn-counts { display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(3px, 1.2vw, 6px); }
 .learn-row .pad { aspect-ratio: auto; height: clamp(3.4rem, 9vh, 4.6rem); border-radius: 0.7rem; }
 .learn-row .pad[aria-disabled="true"] { cursor: default; }
 /* What an earlier lesson left there, playing under this one: lower, quieter, and not to be pressed. */
-.learn-given { margin-bottom: 0.2rem; }
-.learn-given .pad { aspect-ratio: auto; height: 2.2rem; border-radius: 0.6rem; cursor: default; }
+.learn-given .pad { aspect-ratio: auto; height: clamp(1.3rem, 3.4vh, 2.2rem); border-radius: 0.6rem; cursor: default; }
 .learn-given .pad.on { background: color-mix(in srgb, var(--c) 55%, var(--paper)); box-shadow: inset 0 -0.16rem 0 rgb(0 0 0 / 0.1); }
 .learn-counts { min-height: 1.3rem; }
-.learn-counts span { font-family: var(--font-text); font-size: var(--text-small); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--muted); }
+.learn-counts span { font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--muted); }
 
 /* Under it all: the line for a row nearly right, and in its place, once the lesson is made, the way on. Room for the taller is kept. */
 .learn-after { min-height: 3.1rem; display: flex; align-items: flex-start; justify-content: center; }

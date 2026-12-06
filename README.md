@@ -852,12 +852,18 @@ there are in it. Anything else is left alone, to be listened to again. The
 loop is the music maker's own, played bare: without the chord it holds under
 each bar (`bare`, in `jam/engine.js`).
 
-There are two lessons, the first the smallest there could be:
+There are three lessons, the first the smallest there could be:
 
 | Lesson | To make | Over | Then said |
 | --- | --- | --- | --- |
 | 1. Pulse | A kick on each of the four beats | | "The pulse is the steady beat of a song. It is the part you tap your foot to." |
 | 2. Backbeat | A snare on beats two and four | The pulse | "The backbeat is a snare on beats 2 and 4. It makes you want to clap along." |
+| 3. Offbeat | A hat between the beats | The backbeat and the pulse | "The offbeat is the space between the beats. Count it: 1 and 2 and 3 and 4 and." |
+
+Which lesson it is is written at the top, beside the way back (it was over
+the lesson until the third, whose three rows need the room: all of a lesson
+is seen at once, inside Safari on a mini too, and on a short screen it draws
+closer together for that).
 
 **A lesson is made over the ones before it** (the owner having made the
 first, 6 December 2026). What they made is there already, on a row of its

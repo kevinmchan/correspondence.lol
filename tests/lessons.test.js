@@ -55,5 +55,17 @@ test('the lesson that opens: the one asked for by number, or else the first not 
   assert.equal(lessonFor('1', [first.id]), first, 'one made already can be asked for again');
   assert.equal(lessonFor('2', []), second);
   assert.equal(lessonFor('99', [first.id]), second, 'a number there is no lesson for');
+  assert.equal(lessonFor(null, [first.id, second.id]), LESSONS[2]);
   assert.equal(lessonFor('', LESSONS.map((lesson) => lesson.id)), first, 'all made: from the first again');
+});
+
+test('the offbeat is a hat between the beats, over the pulse and the backbeat', () => {
+  const offbeat = LESSONS.find((lesson) => lesson.id === 'offbeat');
+  assert.deepEqual(offbeat.steps, [1, 3, 5, 7]);
+  assert.deepEqual(offbeat.given, LESSONS.slice(0, 2).reverse().map((lesson) => ({ sound: lesson.sound, steps: lesson.steps })), 'the lessons before are there already');
+  assert.equal(judge(offbeat, [1, 3, 5, 7]), 'done');
+  assert.equal(judge(offbeat, [0, 2, 4, 6]), 'shifted', 'on the beats');
+  assert.match(nudgeFor(offbeat, 'shifted'), /between the kicks/);
+  assert.equal(judge(offbeat, [1, 3, 5]), 'on');
+  assert.equal(judge(offbeat, [0, 1, 2, 3, 4, 5, 6, 7]), 'many');
 });

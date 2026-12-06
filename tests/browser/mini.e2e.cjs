@@ -487,9 +487,13 @@ async function states() {
     { name: 'a lesson, begun between the beats', screen: 'learn', at: '/jam/?learn', ready: '.learn-row .pad', then: (page) => tiles(page, [1, 3, 5, 7]), settle: '#learn-nudge:not(:empty)', whole: LESSON, small: [PADS] },
     { name: 'a lesson, made: the pulse, named and counted', screen: 'learn', at: '/jam/?learn', ready: '.learn-row .pad', then: (page) => tiles(page, [0, 2, 4, 6]), settle: '.learn.done #learn-next:not([hidden])', whole: LESSON, small: [PADS] },
     // (made, there is a way on to the next: in the place of the line for a row nearly right. The second lesson is made over
-    // the first, which is there already on a row of its own under it; and made, it is the last there is, with no way on.)
+    // the first, which is there already on a row of its own under it.)
     { name: 'a lesson, the second: the backbeat to make, over the pulse', screen: 'learn', at: '/jam/?learn', storage: { 'jam:learned:v1': ['pulse'] }, ready: '.learn-given .pad.on', whole: LESSON, small: [PADS] },
-    { name: 'a lesson, the second, made: the backbeat, named and counted', screen: 'learn', at: '/jam/?learn=2', ready: '.learn-given .pad.on', then: (page) => tiles(page, [2, 6]), settle: '.learn.done #learn-means:not([hidden])', whole: LESSON, small: [PADS] },
+    { name: 'a lesson, the second, made: the backbeat, named and counted', screen: 'learn', at: '/jam/?learn=2', ready: '.learn-given .pad.on', then: (page) => tiles(page, [2, 6]), settle: '.learn.done #learn-next:not([hidden])', whole: LESSON, small: [PADS] },
+    // (the third: three rows, the two there already under the one to make, and all of it still seen at once; made, its
+    // beats are counted in words, "and", which are the widest thing there is under a tile)
+    { name: 'a lesson, the third: the offbeat to make, over the backbeat and the pulse', screen: 'learn', at: '/jam/?learn', storage: { 'jam:learned:v1': ['pulse', 'backbeat'] }, ready: '.learn-given + .learn-sound + .learn-given .pad.on', whole: LESSON, small: [PADS] },
+    { name: 'a lesson, the third, made: the offbeat, named and counted', screen: 'learn', at: '/jam/?learn=3', ready: '.learn-given .pad.on', then: (page) => tiles(page, [1, 3, 5, 7]), settle: '.learn.done #learn-means:not([hidden])', whole: LESSON, small: [PADS] },
     // Penny's Radio: a work in a gallery, played and read about. Its story is told once; these are its stills.
     // (told: nobody comes to show how, and nothing opens by itself.)
     { name: 'Penny’s Radio', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', whole: SET },

@@ -31,6 +31,16 @@ export const LESSONS = [
     means: 'The backbeat is a snare on beats 2 and 4. It makes you want to clap along.',
     counts: ['2', '4'],
   },
+  {
+    id: 'offbeat',
+    name: 'Offbeat',
+    sound: 'Hat',
+    steps: [1, 3, 5, 7],
+    given: [{ sound: 'Snare', steps: [2, 6] }, { sound: 'Kick', steps: [0, 2, 4, 6] }],
+    means: 'The offbeat is the space between the beats. Count it: 1 and 2 and 3 and 4 and.',
+    counts: ['and', 'and', 'and', 'and'],
+    nudges: { shifted: 'So close. Put them between the kicks.' },
+  },
 ];
 
 // Which lessons have been made is kept on the device (jam/learn.js), by their ids. The lesson to open: the one asked

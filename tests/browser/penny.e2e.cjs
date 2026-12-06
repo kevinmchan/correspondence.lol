@@ -1799,8 +1799,19 @@ async function main() {
       await page.waitForSelector('.learn.done');
       assert.equal(await page.locator('#learn-name').textContent(), 'Backbeat');
       assert.deepEqual(await page.locator('#learn-counts span').allTextContents(), ['', '', '2', '', '', '', '4', '']);
-      assert.equal(await page.locator('#learn-next').isVisible(), false, 'there is no lesson after the last');
       assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('jam:learned:v1'))), ['pulse', 'backbeat']);
+      // and the third, over both: the hats on the beats are nearly it, and between them are it; it is the last, with no way on
+      await page.locator('#learn-next').click();
+      await page.waitForFunction(() => document.querySelectorAll('.learn-given').length === 2 && document.querySelectorAll('#screens .screen').length === 1);
+      assert.equal(await page.locator('#learn-step').textContent(), 'Lesson 3');
+      assert.deepEqual(await page.locator('.learn-sound').allTextContents(), ['Hat', 'Snare', 'Kick'], 'the rows lie as the board has them');
+      for (const step of [0, 2, 4, 6]) await tile(step).click();
+      assert.match(await nudge(), /between the kicks/);
+      for (const step of [0, 2, 4, 6, 1, 3, 5, 7]) await tile(step).click();
+      await page.waitForSelector('.learn.done');
+      assert.equal(await page.locator('#learn-name').textContent(), 'Offbeat');
+      assert.deepEqual(await page.locator('#learn-counts span').allTextContents(), ['', 'and', '', 'and', '', 'and', '', 'and']);
+      assert.equal(await page.locator('#learn-next').isVisible(), false, 'there is no lesson after the last');
       // and back to the music maker, by the link at the top
       await page.locator('.screen-learn .topbar a').click();
       await page.waitForSelector('.jam-board .pad');
