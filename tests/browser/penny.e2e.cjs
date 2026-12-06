@@ -994,7 +994,21 @@ async function main() {
       // while the sound so far is being played back, the portal waits
       await sleep(800);
       await page.locator('#walk-trail').click();
-      await page.locator('#walk-portal').click({ force: true });
+      // (The portal is pressed by the page itself, the moment the page says the sound is being played back. It was a
+      // second tap sent from here, a second message; this failed once on GitHub's machine (#162) and not in fourteen
+      // runs elsewhere, and what fits is that tap arriving with the sound, 2.6 s of it, already over, when the portal
+      // opens as it should. That was not seen, so the other way of failing is told apart: a playback that never
+      // starts is said in its own words.)
+      const during = await page.evaluate(() => new Promise((done) => {
+        const began = performance.now();
+        (function look() {
+          const busy = document.querySelector('#walk-board').classList.contains('busy');
+          if (busy) document.querySelector('#walk-portal').click();
+          if (busy || performance.now() - began > 5000) done(busy);
+          else requestAnimationFrame(look);
+        })();
+      }));
+      assert.ok(during, 'a tap on the sound so far did not set it playing: the map never waited');
       await sleep(600);
       assert.ok(/\?walk/.test(page.url()), 'the portal does not open in the middle of the sound');
       await h.idle();
@@ -1736,6 +1750,43 @@ async function main() {
       await page.waitForSelector('.home-map');
       await sleep(1500);
       assert.equal(await last(), 0.3, 'home again: the background music comes back');
+    }),
+
+    check('a lesson: heard, then made; nothing is named until it is made, a row nearly right is told so, and once made it is named, counted and left alone', {}, async (page) => {
+      const tile = (step) => page.locator('.learn-row .pad').nth(step);
+      const nudge = () => page.locator('#learn-nudge').textContent();
+      await page.goto(`${origin}/jam/`);
+      await page.waitForSelector('#jam-learn');
+      await page.locator('#jam-learn').click(); // the cap at the top of the music maker
+      await page.waitForSelector('.learn-row .pad');
+      assert.equal(await page.locator('.learn-row .pad').count(), 8);
+      assert.equal(await page.locator('#learn-name').isVisible(), false, 'it is named before it is made');
+      assert.equal(await page.locator('#learn-play').isDisabled(), true, 'there is nothing of yours to play yet');
+      // Listen plays it twice round, and stops by itself
+      await page.locator('#learn-listen').click();
+      await page.waitForSelector('#learn-listen[aria-pressed="true"]');
+      await page.waitForSelector('#learn-listen[aria-pressed="false"]', { timeout: 9000 });
+      // the right shape, begun between the beats: said in a line, and the row plays
+      for (const step of [1, 3, 5, 7]) await tile(step).click();
+      assert.match(await nudge(), /first tile/);
+      assert.equal(await page.locator('#learn-play').getAttribute('aria-pressed'), 'true', 'a note put down sets the row going');
+      await tile(0).click();
+      assert.match(await nudge(), /Too many/);
+      for (const step of [1, 3, 5, 7]) await tile(step).click();
+      assert.equal(await nudge(), '', 'one note: nothing to say');
+      assert.equal(await page.locator('.learn.done').count(), 0);
+      // made
+      for (const step of [2, 4, 6]) await tile(step).click();
+      await page.waitForSelector('.learn.done');
+      assert.equal(await page.locator('#learn-name').textContent(), 'Pulse');
+      assert.match(await page.locator('#learn-means').textContent(), /steady beat/);
+      assert.equal(await page.locator('#learn-ask').isVisible(), false, 'what was asked gives way to its name');
+      assert.deepEqual(await page.locator('#learn-counts span').allTextContents(), ['1', '', '2', '', '3', '', '4', '']);
+      await tile(0).click({ force: true }); // (it says it cannot be pressed)
+      assert.equal(await page.locator('.learn-row .pad.on').count(), 4, 'a tap changed a row that was made');
+      // and back to the music maker, by the link at the top
+      await page.locator('.screen-learn .topbar a').click();
+      await page.waitForSelector('.jam-board .pad');
     }),
 
     check('the music maker: saved beats follow the account, to another device and back', {}, async (page) => {

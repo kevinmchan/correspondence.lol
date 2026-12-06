@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="/penny/walk.css">
   <link rel="stylesheet" href="/penny/pal.css">
   <link rel="stylesheet" href="/jam/taste.css">
+  <link rel="stylesheet" href="/jam/learn.css">
   <link rel="stylesheet" href="/penny/hello.css">
   <link rel="stylesheet" href="/penny/office.css">
   <link rel="stylesheet" href="/penny/slow.css">
@@ -568,6 +569,7 @@
       <a href="/">← correspondence.lol</a>
       <!-- Keeping a beat. (Passing one on is done from the list of those kept, under the board: each has its own button.) -->
       <div class="top-actions">
+        <button type="button" id="jam-learn" class="quiet round" aria-label="Lessons" title="Lessons"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 9.6L12 5l9.2 4.6L12 14.2z"/><path d="M6.8 11.8v4.1c1.5 1.4 3.2 2.1 5.2 2.1s3.7-.7 5.2-2.1v-4.1M21.2 9.6v4.6"/></svg></button>
         <button type="button" id="jam-lab" class="quiet round" aria-label="Liv Radio" title="Liv Radio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="11" rx="2.2"/><path d="M7 8.5l9-4.5"/><circle cx="8.5" cy="14" r="2.3"/><path d="M14 12.5h3.5M14 15.5h3.5"/></svg></button>
         <button type="button" id="jam-save" class="quiet round" aria-label="Save this beat" title="Save this beat"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5h11v15.5l-5.5-4-5.5 4z"/></svg></button>
       </div>
@@ -624,6 +626,41 @@
           <p id="jam-mic-error" class="message bad" role="alert"></p>
           <ul id="jam-sounds" class="jam-sounds"></ul>
         </dialog>
+      </div>
+    </main>
+  </template>
+
+  <template id="screen-learn">
+    <!-- A lesson: something heard and then made, on one row of the music maker's board (jam/learn.js; what is to be
+         made is in jam/lessons.js). Nothing is named until it is made: then the line that asks gives way to its name
+         and what it is, and the beats are counted under its notes. -->
+    <header class="topbar">
+      <a href="/jam/">← Liv Radio</a>
+    </header>
+
+    <main>
+      <h1 class="sr-only">A lesson</h1>
+      <div class="learn">
+        <p class="learn-step">Lesson 1</p>
+        <div class="learn-head" aria-live="polite">
+          <p id="learn-ask" class="learn-ask">Listen. Then make it.</p>
+          <h2 id="learn-name" hidden></h2>
+          <p id="learn-means" class="learn-means" hidden></p>
+        </div>
+        <button type="button" id="learn-listen" class="quiet" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.8v4.4h3.3l4.4 3.6V6.2L7.8 9.8z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+          <span>Listen</span>
+        </button>
+        <div class="learn-bar">
+          <p id="learn-sound" class="learn-sound"></p>
+          <div id="learn-row" class="learn-row" role="group" aria-label="One bar: eight steps"></div>
+          <div id="learn-counts" class="learn-counts" aria-hidden="true"></div>
+        </div>
+        <button type="button" id="learn-play" class="quiet" aria-label="Play yours" aria-pressed="false">
+          <svg class="go-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6l11-6.8z" fill="currentColor"/></svg>
+          <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg>
+        </button>
+        <p id="learn-nudge" class="learn-nudge" role="status"></p>
       </div>
     </main>
   </template>

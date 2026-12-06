@@ -81,14 +81,15 @@ const MIC = '<rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke
 export const DECK = [...LAYERS, ...['#e79ac6', '#9bc873', '#74b4e6', '#d2a679'].map((colour) => ({ name: 'Sound', colour, icon: MIC, base: 261.63, tuned: true, extra: true, play() {} }))];
 
 // --- The loop -----------------------------------------------------------------------
-// read(): what should be sounding now, { tempo, sets, long, voices } (sets:
+// read(): what should be sounding now, { tempo, sets, long, voices, bare } (sets:
 // for each instrument, the tiles that hold a note), or null for silence.
 // `voices`, if given, is for each instrument what is played in its place: a
 // sound recorded ({ rate, pcm, hz }: jam/sample.js), another of the four
 // instruments ({ lent: one of LAYERS }), or null for its own. It is asked
 // afresh for every step, so what is played can change under it at any time.
 // `long` plays the loop in its long form (jam/form.js): otherwise it is played
-// as it is written, round and round, through the four chords.
+// as it is written, round and round, through the four chords. `bare` leaves
+// out the chord held under each bar (a lesson's one drum: jam/learn.js).
 export function createLoop(life, read) {
   let bus = null; // this screen's own volume, so leaving can fade it out
   let room = null; // where the tuned instruments go: the same, with an echo behind them
@@ -183,7 +184,7 @@ export function createLoop(life, read) {
       // the off-steps come a hair late, and the beats are struck harder than what falls between
       const at = nextTime - now + (nextStep % 2 ? length * 0.1 : 0);
       const weight = nextStep % 4 === 0 ? 1 : nextStep % 2 === 0 ? 0.86 : 0.7;
-      if (nextStep === 0 && playing.sets.some((set) => set.size > 0)) {
+      if (nextStep === 0 && !playing.bare && playing.sets.some((set) => set.size > 0)) {
         // the chord itself, held under the whole bar: it swells in, and out again
         const whole = length * STEPS;
         for (const semitones of chord.triad) {

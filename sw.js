@@ -92,6 +92,9 @@ const PRECACHE = [
   '/jam/taste-model.js',
   '/jam/taste.css',
   '/jam/jam.css',
+  '/jam/learn.js',
+  '/jam/lessons.js',
+  '/jam/learn.css',
   '/postmarks/ui.js',
 ];
 

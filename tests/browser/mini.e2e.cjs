@@ -203,6 +203,9 @@ async function states() {
       await page.locator('.jam-board .pad').nth(n).click(); // (a note for it, so its light is on the board)
     }
   };
+  // A lesson: all of it is seen at once; and its tiles, one after another, as a finger would tap them.
+  const LESSON = ['.learn-head', '#learn-listen', '#learn-row', '#learn-counts', '#learn-play', '#learn-nudge'];
+  const tiles = async (page, steps) => { for (const step of steps) await page.locator('.learn-row .pad').nth(step).click(); };
   const PADS = ['^button\\.pad', 'eight tiles across a screen 375 wide, with the page\'s margins: 39 is the room there is', 38];
   const NIGHT = { 'tags:found:v1': ['night'] }; // somebody who has found the night
   // The night, once the way through to it is over: the only screen there is, with nothing left over it; and its picture drawn for the size it is shown at.
@@ -476,6 +479,13 @@ async function states() {
     { name: 'the music maker, a deck of eight', screen: 'jam', at: '/jam/', init: HUM, ready: '.jam-board .pad', then: eight, settle: '.layer.more[hidden]', small: [PADS] },
     { name: 'the music maker, the microphone refused', screen: 'jam', at: '/jam/', init: REFUSED, ready: '.jam-board .pad', then: async (page) => { await drawer(page); await page.locator('#jam-record').click(); },
       settle: '#jam-mic-error.oops:not(:empty)' },
+    // A lesson (jam/learn.js), reached by the cap at the top of the music maker: one row of its board, a drum, and
+    // something to hear and then make. To begin with; while Listen plays it; with the right shape begun between the
+    // beats, and the line that says so; and made: named, said in two short sentences, and counted under its notes.
+    { name: 'a lesson, to begin with', screen: 'learn', at: '/jam/?learn', ready: '.learn-row .pad', whole: LESSON, small: [PADS] },
+    { name: 'a lesson, listening', screen: 'learn', at: '/jam/?learn', ready: '.learn-row .pad', then: (page) => page.locator('#learn-listen').click(), settle: '#learn-listen[aria-pressed="true"]', whole: LESSON, small: [PADS] },
+    { name: 'a lesson, begun between the beats', screen: 'learn', at: '/jam/?learn', ready: '.learn-row .pad', then: (page) => tiles(page, [1, 3, 5, 7]), settle: '#learn-nudge:not(:empty)', whole: LESSON, small: [PADS] },
+    { name: 'a lesson, made: the pulse, named and counted', screen: 'learn', at: '/jam/?learn', ready: '.learn-row .pad', then: (page) => tiles(page, [0, 2, 4, 6]), settle: '.learn.done #learn-means:not([hidden])', whole: LESSON, small: [PADS] },
     // Penny's Radio: a work in a gallery, played and read about. Its story is told once; these are its stills.
     // (told: nobody comes to show how, and nothing opens by itself.)
     { name: 'Penny’s Radio', screen: 'taste', at: '/jam/?taste', storage: told, ready: '.radio .dot', whole: SET },

@@ -1,0 +1,38 @@
+/* A lesson (jam/learn.js): one row of the music maker's board, something to hear, and room for its name. */
+
+.learn { --c: #2aa198; width: 100%; max-width: 30rem; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding-top: 1rem; }
+.learn-step { margin: 0; font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-medium); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+
+/* What is asked; and, once it is made, its name and what it is. The room for the longer of the two is kept from the
+   start, so nothing below it moves when the name comes. */
+.learn-head { width: 100%; min-height: 8.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
+.learn-ask { margin: 0; font-size: var(--text-lead); line-height: var(--leading-snug); }
+.learn-head h2 { margin: 0; font-size: var(--text-large); font-weight: var(--weight-regular); letter-spacing: var(--track-tight); color: var(--ink); }
+.learn-means { margin: 0; max-width: 19rem; font-size: var(--text-body); line-height: var(--leading-loose); color: var(--muted); text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  .learn.done .learn-head > * { animation: learn-named 900ms ease both; }
+  .learn.done .learn-means { animation-delay: 350ms; }
+  .learn.done .learn-counts span { animation: learn-named 900ms ease 600ms both; }
+}
+@keyframes learn-named { from { opacity: 0; transform: translateY(0.3rem); } to { opacity: 1; transform: none; } }
+
+/* Listen, and play: each a button with its mark and (Listen) its word. */
+.learn button.quiet { height: 2.9rem; min-width: 2.9rem; padding: 0 1.1rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; background: var(--card); color: var(--ink); border: 0; box-shadow: 0 0.2rem 0 var(--lip); transition: transform 70ms ease, box-shadow 120ms ease, opacity 200ms ease; -webkit-tap-highlight-color: transparent; }
+.learn button.quiet svg { width: 1.2rem; height: 1.2rem; }
+.learn button.quiet:active { transform: translateY(0.16rem); box-shadow: 0 0.04rem 0 var(--lip); }
+.learn button.quiet[aria-pressed="true"] { box-shadow: 0 0.2rem 0 var(--c), inset 0 0 0 2px var(--c); }
+.learn button.quiet:disabled { opacity: 0.4; }
+#learn-play { padding: 0; }
+#learn-play .pause, #learn-play.playing .go-on { display: none; }
+#learn-play.playing .pause { display: block; }
+
+/* The row: the drum's name over eight tiles (the music maker's own: jam.css), and under them the beats, counted once it is made. */
+.learn-bar { width: 100%; display: flex; flex-direction: column; gap: 0.5rem; }
+.learn-sound { margin: 0; text-align: left; font-family: var(--font-text); font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--muted); }
+.learn-row, .learn-counts { display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(3px, 1.2vw, 6px); }
+.learn-row .pad { aspect-ratio: auto; height: 4.6rem; border-radius: 0.7rem; }
+.learn-row .pad[aria-disabled="true"] { cursor: default; }
+.learn-counts { min-height: 1.3rem; }
+.learn-counts span { font-family: var(--font-text); font-size: var(--text-small); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.learn-nudge { margin: 0; min-height: 1.3rem; font-family: var(--font-text); font-size: var(--text-small); color: var(--muted); }
