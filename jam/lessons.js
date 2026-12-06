@@ -1,7 +1,8 @@
 // The lessons: music, learnt by making it.
 //
 // A lesson is something to hear and then to make on a row of the board: the
-// steps that hold a note. Nobody teaches, and nothing is named beforehand:
+// steps that hold a note. A later lesson is made over what came before it,
+// which is there already on a row of its own (`given`) and plays under it. Nobody teaches, and nothing is named beforehand:
 // what was made is named once it has been made, with a line or two saying
 // what it is, in words a ten-year-old reads easily. These are the rules; the
 // screen is jam/learn.js.
@@ -19,8 +20,25 @@ export const LESSONS = [
     steps: [0, 2, 4, 6],
     means: 'The pulse is the steady beat of a song. It is the part you tap your foot to.',
     counts: ['1', '2', '3', '4'], // what is written under its notes once it is made
+    nudges: { shifted: 'So close. Start on the first tile.' },
+  },
+  {
+    id: 'backbeat',
+    name: 'Backbeat',
+    sound: 'Snare',
+    steps: [2, 6],
+    given: [{ sound: 'Kick', steps: [0, 2, 4, 6] }], // what is there already, and plays under it: the lesson before
+    means: 'The backbeat is a snare on beats 2 and 4. It makes you want to clap along.',
+    counts: ['2', '4'],
   },
 ];
+
+// Which lessons have been made is kept on the device (jam/learn.js), by their ids. The lesson to open: the one asked
+// for by its number, from 1 (/jam/?learn=2); or else the first not yet made; or, with all of them made, the first.
+export function lessonFor(asked, made = []) {
+  const byNumber = LESSONS[Number(asked) - 1];
+  return byNumber ?? LESSONS.find((lesson) => !made.includes(lesson.id)) ?? LESSONS[0];
+}
 
 // What has been made of a lesson so far (`made`: the steps that hold a note):
 //   'done'     it is the lesson's own;
@@ -38,7 +56,9 @@ export function judge(lesson, made) {
 }
 
 // What is said about it, gently, while it is not yet right (nothing, mostly).
+// A lesson can say its own (`nudges`), where it can be plainer about it.
 export const NUDGES = {
-  shifted: 'So close. Start on the first tile.',
+  shifted: 'So close. Listen for where it lands.',
   many: 'Too many. Listen again.',
 };
+export const nudgeFor = (lesson, verdict) => lesson.nudges?.[verdict] ?? NUDGES[verdict] ?? '';

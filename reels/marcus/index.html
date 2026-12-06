@@ -641,7 +641,7 @@
     <main>
       <h1 class="sr-only">A lesson</h1>
       <div class="learn">
-        <p class="learn-step">Lesson 1</p>
+        <p id="learn-step" class="learn-step"></p>
         <div class="learn-head" aria-live="polite">
           <p id="learn-ask" class="learn-ask">Listen. Then make it.</p>
           <h2 id="learn-name" hidden></h2>
@@ -651,16 +651,24 @@
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.8v4.4h3.3l4.4 3.6V6.2L7.8 9.8z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
           <span>Listen</span>
         </button>
+        <!-- The rows (jam/learn.js makes them): the one to make, and with it whatever earlier lessons have left there
+             already, in the order the music maker's board has them; and under them the beats, counted once it is made. -->
         <div class="learn-bar">
-          <p id="learn-sound" class="learn-sound"></p>
-          <div id="learn-row" class="learn-row" role="group" aria-label="One bar: eight steps"></div>
+          <div id="learn-rows" class="learn-rows"></div>
           <div id="learn-counts" class="learn-counts" aria-hidden="true"></div>
         </div>
         <button type="button" id="learn-play" class="quiet" aria-label="Play yours" aria-pressed="false">
           <svg class="go-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6l11-6.8z" fill="currentColor"/></svg>
           <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg>
         </button>
-        <p id="learn-nudge" class="learn-nudge" role="status"></p>
+        <!-- What is said of a row nearly right; and, in its place once the lesson is made, the way on to the next. -->
+        <div class="learn-after">
+          <p id="learn-nudge" class="learn-nudge" role="status"></p>
+          <button type="button" id="learn-next" class="quiet" hidden>
+            <span>Next</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6.5L18 12l-5.5 5.5"/></svg>
+          </button>
+        </div>
       </div>
     </main>
   </template>
