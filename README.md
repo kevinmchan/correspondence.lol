@@ -852,13 +852,26 @@ there are in it. Anything else is left alone, to be listened to again. The
 loop is the music maker's own, played bare: without the chord it holds under
 each bar (`bare`, in `jam/engine.js`).
 
-There is one lesson, the smallest there could be:
+There are two lessons, the first the smallest there could be:
 
-| Lesson | To make | Then said |
-| --- | --- | --- |
-| 1. Pulse | A kick on each of the four beats | "The pulse is the steady beat of a song. It is the part you tap your foot to." |
+| Lesson | To make | Over | Then said |
+| --- | --- | --- | --- |
+| 1. Pulse | A kick on each of the four beats | | "The pulse is the steady beat of a song. It is the part you tap your foot to." |
+| 2. Backbeat | A snare on beats two and four | The pulse | "The backbeat is a snare on beats 2 and 4. It makes you want to clap along." |
 
-Nothing is kept of a lesson done: it can be made again whenever it is opened.
+**A lesson is made over the ones before it** (the owner having made the
+first, 6 December 2026). What they made is there already, on a row of its
+own under the one to make, as the music maker's board has them (the snare
+over the kick): lower, paler, not to be pressed, and playing under yours and
+under Listen (`given`, in `jam/lessons.js`).
+
+**The way on.** Which lessons have been made is kept on the device
+(`jam:learned:v1`, their ids). `/jam/?learn` opens the first not yet made
+(with all of them made, the first again), and `/jam/?learn=2` the one asked
+for by number, made or not. Once a lesson is made, "Next" comes under it, in
+the place of the line for a row nearly right, where there is a lesson after
+it. Starting the story over leaves the lessons made as they are: they are
+not the story's.
 
 ## Liv Radio
 

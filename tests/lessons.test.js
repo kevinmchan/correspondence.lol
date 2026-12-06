@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LESSONS, NUDGES, STEPS, judge } from '../jam/lessons.js';
+import { LESSONS, NUDGES, STEPS, judge, lessonFor, nudgeFor } from '../jam/lessons.js';
 import { STEPS as BOARD } from '../jam/beat.js';
 
 const pulse = LESSONS.find((lesson) => lesson.id === 'pulse');
@@ -11,6 +11,7 @@ test('a lesson is a row of the board', () => {
     assert.ok(lesson.steps.length > 0 && lesson.steps.every((step) => Number.isInteger(step) && step >= 0 && step < STEPS), lesson.id);
     assert.equal(lesson.counts.length, lesson.steps.length, lesson.id);
     assert.equal(judge(lesson, lesson.steps), 'done', lesson.id);
+    for (const row of lesson.given ?? []) assert.notEqual(row.sound, lesson.sound, `${lesson.id}: what is given is on a row of its own`);
   }
 });
 
@@ -26,9 +27,33 @@ test('the pulse is a note on each of the four beats, and nothing else', () => {
 });
 
 test('what is said about a lesson is short, and easy to read', () => {
-  for (const line of [...LESSONS.map((lesson) => lesson.means), ...Object.values(NUDGES)]) {
+  for (const line of [...LESSONS.map((lesson) => lesson.means), ...LESSONS.flatMap((lesson) => Object.values(lesson.nudges ?? {})), ...Object.values(NUDGES)]) {
     assert.ok(line.length <= 90, line);
     const sentences = line.split(/[.?!]\s*/).filter(Boolean);
     for (const sentence of sentences) assert.ok(sentence.split(/\s+/).length <= 12, `a long sentence: ${sentence}`);
   }
+});
+
+test('the backbeat is a snare on beats two and four, over the pulse', () => {
+  const backbeat = LESSONS.find((lesson) => lesson.id === 'backbeat');
+  assert.deepEqual(backbeat.steps, [2, 6]);
+  assert.deepEqual(backbeat.given, [{ sound: pulse.sound, steps: pulse.steps }], 'the lesson before is there already');
+  assert.equal(judge(backbeat, [2, 6]), 'done');
+  assert.equal(judge(backbeat, [0, 4]), 'shifted', 'on one and three');
+  assert.equal(judge(backbeat, [2]), 'on');
+  assert.equal(judge(backbeat, [2, 5]), 'on');
+  assert.equal(judge(backbeat, [2, 4, 6]), 'many');
+  assert.equal(nudgeFor(backbeat, 'shifted'), NUDGES.shifted);
+  assert.match(nudgeFor(pulse, 'shifted'), /first tile/, 'the pulse says its own');
+  assert.equal(nudgeFor(pulse, 'on'), '');
+});
+
+test('the lesson that opens: the one asked for by number, or else the first not yet made', () => {
+  const [first, second] = LESSONS;
+  assert.equal(lessonFor(null, []), first);
+  assert.equal(lessonFor(null, [first.id]), second);
+  assert.equal(lessonFor('1', [first.id]), first, 'one made already can be asked for again');
+  assert.equal(lessonFor('2', []), second);
+  assert.equal(lessonFor('99', [first.id]), second, 'a number there is no lesson for');
+  assert.equal(lessonFor('', LESSONS.map((lesson) => lesson.id)), first, 'all made: from the first again');
 });

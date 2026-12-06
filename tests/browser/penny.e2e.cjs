@@ -1752,7 +1752,7 @@ async function main() {
       assert.equal(await last(), 0.3, 'home again: the background music comes back');
     }),
 
-    check('a lesson: heard, then made; nothing is named until it is made, a row nearly right is told so, and once made it is named, counted and left alone', {}, async (page) => {
+    check('a lesson: heard, then made; nothing is named until it is made, a row nearly right is told so, and once made it is named, counted and left alone; and the next is made over it', {}, async (page) => {
       const tile = (step) => page.locator('.learn-row .pad').nth(step);
       const nudge = () => page.locator('#learn-nudge').textContent();
       await page.goto(`${origin}/jam/`);
@@ -1784,6 +1784,23 @@ async function main() {
       assert.deepEqual(await page.locator('#learn-counts span').allTextContents(), ['1', '', '2', '', '3', '', '4', '']);
       await tile(0).click({ force: true }); // (it says it cannot be pressed)
       assert.equal(await page.locator('.learn-row .pad.on').count(), 4, 'a tap changed a row that was made');
+      // made, it is kept, and there is a way on: the second lesson, made over the first, which is there already and cannot be changed
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('jam:learned:v1'))), ['pulse']);
+      await page.locator('#learn-next').click();
+      await page.waitForSelector('.learn-given .pad.on');
+      assert.equal(await page.locator('#learn-step').last().textContent(), 'Lesson 2');
+      assert.ok(/learn=2/.test(page.url()));
+      await page.waitForFunction(() => document.querySelectorAll('#screens .screen').length === 1); // (the first lesson has gone)
+      assert.deepEqual(await page.locator('.learn-given .pad').evaluateAll((all) => all.map((one) => one.matches('.on') && one.tagName === 'SPAN')), [true, false, true, false, true, false, true, false]);
+      assert.equal(await page.locator('#learn-name').isVisible(), false);
+      for (const step of [0, 4]) await tile(step).click();
+      assert.match(await nudge(), /where it lands/, 'on one and three');
+      for (const step of [0, 4, 2, 6]) await tile(step).click();
+      await page.waitForSelector('.learn.done');
+      assert.equal(await page.locator('#learn-name').textContent(), 'Backbeat');
+      assert.deepEqual(await page.locator('#learn-counts span').allTextContents(), ['', '', '2', '', '', '', '4', '']);
+      assert.equal(await page.locator('#learn-next').isVisible(), false, 'there is no lesson after the last');
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('jam:learned:v1'))), ['pulse', 'backbeat']);
       // and back to the music maker, by the link at the top
       await page.locator('.screen-learn .topbar a').click();
       await page.waitForSelector('.jam-board .pad');
